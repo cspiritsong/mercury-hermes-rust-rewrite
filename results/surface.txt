@@ -1,0 +1,6 @@
+== memory_provider: 249 values compared, 0 differ
+== plugin: 146 values compared, 0 differ
+== records: 898 values compared, 0 differ
+== signatures: 751 values compared, 0 differ
+== spawn_import: 4 values compared, 0 differ
+== typing: 1 values compared, 0 differ

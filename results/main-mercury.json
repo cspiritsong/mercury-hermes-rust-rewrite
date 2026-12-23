@@ -1,0 +1,99 @@
+{
+  "after_load": {
+    "setup": 1
+  },
+  "call_after_unload": {
+    "message": "the host process has ended",
+    "raised": "RuntimeError"
+  },
+  "callback_runs": {
+    "allowed": 1,
+    "blocked": 0,
+    "missing": 0,
+    "reserved_name": 0,
+    "tool_error": 0,
+    "two_problems": 0,
+    "unknown_name": 0,
+    "whole_float": 1,
+    "wrong_choice": 0,
+    "wrong_type": 0
+  },
+  "cancelled_call": "{\"interrupted\": true}",
+  "cleanup_after_unload": 1,
+  "cleanup_before_unload": 0,
+  "direct_call": {
+    "allowed": "{\"answer\": 6}",
+    "missing": "{\"error\": \"b2a_probe: invalid arguments. value: Field required (An integer to double). The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+    "reserved_name": "{\"error\": \"b2a_probe: invalid arguments. ctx: supplied by Hermes. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+    "tool_error": "{\"error\": \"fixture error\", \"kind\": \"expected\"}",
+    "two_problems": "{\"error\": \"b2a_probe: invalid arguments. value: Input should be a valid integer (An integer to double); got NoneType None; mode: Input should be 'double', 'wait' or 'error'; got int 5. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+    "unknown_name": "{\"error\": \"b2a_probe: invalid arguments. extra: Extra inputs are not permitted; got bool True. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+    "whole_float": "{\"answer\": 6}",
+    "wrong_choice": "{\"error\": \"b2a_probe: invalid arguments. mode: Input should be 'double', 'wait' or 'error'; got str 'other'. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+    "wrong_type": "{\"error\": \"b2a_probe: invalid arguments. value: Input should be a valid integer (An integer to double); got str 'bad'. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}"
+  },
+  "guard": {
+    "allowed": [],
+    "blocked": [
+      {
+        "action": "block",
+        "message": "negative values blocked"
+      }
+    ],
+    "missing": [],
+    "reserved_name": [],
+    "tool_error": [],
+    "two_problems": [],
+    "unknown_name": [],
+    "whole_float": [],
+    "wrong_choice": [],
+    "wrong_type": []
+  },
+  "guarded_call": {
+    "allowed": "{\"answer\": 6}",
+    "blocked": "not called",
+    "missing": "{\"error\": \"b2a_probe: invalid arguments. value: Field required (An integer to double). The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+    "reserved_name": "{\"error\": \"b2a_probe: invalid arguments. ctx: supplied by Hermes. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+    "tool_error": "{\"error\": \"fixture error\", \"kind\": \"expected\"}",
+    "two_problems": "{\"error\": \"b2a_probe: invalid arguments. value: Input should be a valid integer (An integer to double); got NoneType None; mode: Input should be 'double', 'wait' or 'error'; got int 5. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+    "unknown_name": "{\"error\": \"b2a_probe: invalid arguments. extra: Extra inputs are not permitted; got bool True. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+    "whole_float": "{\"answer\": 6}",
+    "wrong_choice": "{\"error\": \"b2a_probe: invalid arguments. mode: Input should be 'double', 'wait' or 'error'; got str 'other'. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+    "wrong_type": "{\"error\": \"b2a_probe: invalid arguments. value: Input should be a valid integer (An integer to double); got str 'bad'. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}"
+  },
+  "setup_runs": 1,
+  "source_sha256": {
+    "__init__.py": "7317770ad16f7786d4123b7c7c10dd28363d59c020859a8cc6db20bfb7bf3ea9",
+    "plugin.yaml": "05ed441b043d1a78b175480c5944fd70a5eb137b885c6a7cb429d3faa007ebd7"
+  },
+  "tools": {
+    "b2a_probe": {
+      "description": "b2a_probe",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "default": "double",
+            "enum": [
+              "double",
+              "wait",
+              "error"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "description": "An integer to double",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "unload": {
+    "clean": true
+  }
+}

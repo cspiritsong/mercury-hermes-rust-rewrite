@@ -1,0 +1,247 @@
+{
+  "first": {
+    "calls": [
+      {
+        "arguments": {},
+        "direct_call": "{\"items\": []}",
+        "guard_step": [],
+        "result": "{\"items\": []}",
+        "tool": "packing_list_show"
+      },
+      {
+        "arguments": {
+          "item": "passport"
+        },
+        "direct_call": "{\"added\": \"passport\", \"count\": 1}",
+        "guard_step": [],
+        "result": "{\"added\": \"passport\", \"count\": 1}",
+        "tool": "packing_list_add"
+      },
+      {
+        "arguments": {},
+        "direct_call": "{\"items\": [\"passport\"]}",
+        "guard_step": [],
+        "result": "{\"items\": [\"passport\"]}",
+        "tool": "packing_list_show"
+      },
+      {
+        "arguments": {
+          "item": 17
+        },
+        "direct_call": "{\"error\": \"packing_list_add: invalid arguments. item: Input should be a valid string (What to add); got int 17. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+        "guard_step": [],
+        "result": "{\"error\": \"packing_list_add: invalid arguments. item: Input should be a valid string (What to add); got int 17. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+        "tool": "packing_list_add"
+      },
+      {
+        "arguments": {
+          "item": ""
+        },
+        "direct_call": "{\"error\": \"packing_list_add: invalid arguments. item: String should have at least 1 character (What to add); got str ''. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+        "guard_step": [],
+        "result": "{\"error\": \"packing_list_add: invalid arguments. item: String should have at least 1 character (What to add); got str ''. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+        "tool": "packing_list_add"
+      },
+      {
+        "arguments": {},
+        "direct_call": "{\"error\": \"packing_list_add: invalid arguments. item: Field required (What to add). The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+        "guard_step": [],
+        "result": "{\"error\": \"packing_list_add: invalid arguments. item: Field required (What to add). The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}",
+        "tool": "packing_list_add"
+      },
+      {
+        "arguments": {
+          "item": "passport"
+        },
+        "direct_call": "{\"error\": \"That item is already on the list\", \"item\": \"passport\"}",
+        "guard_step": [],
+        "result": "{\"error\": \"That item is already on the list\", \"item\": \"passport\"}",
+        "tool": "packing_list_add"
+      },
+      {
+        "arguments": {},
+        "direct_call": "{\"items\": [\"passport\"]}",
+        "guard_step": [],
+        "result": "{\"items\": [\"passport\"]}",
+        "tool": "packing_list_show"
+      }
+    ],
+    "tools": {
+      "packing_list_add": {
+        "description": "Add one item to the saved list. Use it when the user asks to remember an item.",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "item": {
+              "description": "What to add",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "item"
+          ],
+          "type": "object"
+        }
+      },
+      "packing_list_show": {
+        "description": "Show every saved item.",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "required": [],
+          "type": "object"
+        }
+      }
+    },
+    "unload": {
+      "clean": true
+    }
+  },
+  "first_profile_again": {
+    "calls": [
+      {
+        "arguments": {},
+        "direct_call": "{\"items\": [\"passport\"]}",
+        "guard_step": [],
+        "result": "{\"items\": [\"passport\"]}",
+        "tool": "packing_list_show"
+      }
+    ],
+    "tools": {
+      "packing_list_add": {
+        "description": "Add one item to the saved list. Use it when the user asks to remember an item.",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "item": {
+              "description": "What to add",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "item"
+          ],
+          "type": "object"
+        }
+      },
+      "packing_list_show": {
+        "description": "Show every saved item.",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "required": [],
+          "type": "object"
+        }
+      }
+    },
+    "unload": {
+      "clean": true
+    }
+  },
+  "reload": {
+    "calls": [
+      {
+        "arguments": {},
+        "direct_call": "{\"items\": [\"passport\"]}",
+        "guard_step": [],
+        "result": "{\"items\": [\"passport\"]}",
+        "tool": "packing_list_show"
+      }
+    ],
+    "tools": {
+      "packing_list_add": {
+        "description": "Add one item to the saved list. Use it when the user asks to remember an item.",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "item": {
+              "description": "What to add",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "item"
+          ],
+          "type": "object"
+        }
+      },
+      "packing_list_show": {
+        "description": "Show every saved item.",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "required": [],
+          "type": "object"
+        }
+      }
+    },
+    "unload": {
+      "clean": true
+    }
+  },
+  "second_profile": {
+    "calls": [
+      {
+        "arguments": {},
+        "direct_call": "{\"items\": []}",
+        "guard_step": [],
+        "result": "{\"items\": []}",
+        "tool": "packing_list_show"
+      },
+      {
+        "arguments": {
+          "item": "water"
+        },
+        "direct_call": "{\"added\": \"water\", \"count\": 1}",
+        "guard_step": [],
+        "result": "{\"added\": \"water\", \"count\": 1}",
+        "tool": "packing_list_add"
+      },
+      {
+        "arguments": {},
+        "direct_call": "{\"items\": [\"water\"]}",
+        "guard_step": [],
+        "result": "{\"items\": [\"water\"]}",
+        "tool": "packing_list_show"
+      }
+    ],
+    "tools": {
+      "packing_list_add": {
+        "description": "Add one item to the saved list. Use it when the user asks to remember an item.",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "item": {
+              "description": "What to add",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "item"
+          ],
+          "type": "object"
+        }
+      },
+      "packing_list_show": {
+        "description": "Show every saved item.",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "required": [],
+          "type": "object"
+        }
+      }
+    },
+    "unload": {
+      "clean": true
+    }
+  }
+}

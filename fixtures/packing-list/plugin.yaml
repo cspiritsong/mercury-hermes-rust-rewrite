@@ -1,0 +1,6 @@
+name: packing-list
+version: 0.1.0
+description: Keep a packing list for each trip.
+provides_tools:
+- packing_list_add
+- packing_list_show

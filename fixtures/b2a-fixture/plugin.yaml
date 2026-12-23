@@ -1,0 +1,7 @@
+name: b2a-fixture
+version: 0.1.0
+description: Local SDK compatibility fixture
+provides_tools:
+  - b2a_probe
+provides_hooks:
+  - pre_tool_call

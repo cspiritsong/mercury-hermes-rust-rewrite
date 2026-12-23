@@ -1,0 +1,3879 @@
+{
+ "memory_provider": {
+  "abstract": [
+   "get_tool_schemas",
+   "initialize",
+   "is_available",
+   "name"
+  ],
+  "defaults": {
+   "backup_paths": {
+    "value": []
+   },
+   "bind_store": {
+    "value": null
+   },
+   "get_config_schema": {
+    "value": []
+   },
+   "get_tool_schemas": {
+    "value": []
+   },
+   "handle_tool_call": {
+    "error": "NotImplementedError",
+    "message": "Provider mine does not handle tool t"
+   },
+   "identity_signature": {
+    "value": {}
+   },
+   "initialize": {
+    "error": "TypeError",
+    "message": "Provider.initialize() missing 1 required positional argument: 'session_id'"
+   },
+   "is_available": {
+    "value": true
+   },
+   "on_delegation": {
+    "value": null
+   },
+   "on_memory_write": {
+    "value": null
+   },
+   "on_pre_compress": {
+    "value": ""
+   },
+   "on_profile_created": {
+    "value": null
+   },
+   "on_profile_renamed": {
+    "value": null
+   },
+   "on_session_end": {
+    "value": null
+   },
+   "on_session_switch": {
+    "value": null
+   },
+   "on_turn_start": {
+    "value": null
+   },
+   "prefetch": {
+    "value": ""
+   },
+   "queue_prefetch": {
+    "value": null
+   },
+   "read_config_fields": {
+    "value": {
+     "placeholders": {},
+     "values": {}
+    }
+   },
+   "recall_status": {
+    "value": null
+   },
+   "save_config": {
+    "value": null
+   },
+   "shutdown": {
+    "value": null
+   },
+   "sync_turn": {
+    "value": null
+   },
+   "system_prompt_block": {
+    "value": ""
+   },
+   "unavailable_reason": {
+    "value": ""
+   },
+   "write_config_fields": {
+    "error": "NotImplementedError",
+    "message": "memory provider mine declares storage=provider but cannot write it"
+   }
+  },
+  "isinstance": true,
+  "members": {
+   "backup_paths": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "bind_store": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "store",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "get_config_schema": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "get_tool_schemas": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "handle_tool_call": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "tool_name",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "args",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "kwargs",
+     "VAR_KEYWORD",
+     "none"
+    ]
+   ],
+   "identity_signature": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "initialize": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "session_id",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "kwargs",
+     "VAR_KEYWORD",
+     "none"
+    ]
+   ],
+   "is_available": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "name": "property",
+   "on_delegation": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "task",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "result",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "child_session_id",
+     "KEYWORD_ONLY",
+     "''"
+    ],
+    [
+     "kwargs",
+     "VAR_KEYWORD",
+     "none"
+    ]
+   ],
+   "on_memory_write": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "action",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "target",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "content",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "metadata",
+     "POSITIONAL_OR_KEYWORD",
+     "None"
+    ]
+   ],
+   "on_pre_compress": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "messages",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "on_profile_created": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "profile_name",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "hermes_home",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "on_profile_renamed": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "old_name",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "new_name",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "hermes_home",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "on_session_end": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "messages",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "on_session_switch": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "new_session_id",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "parent_session_id",
+     "KEYWORD_ONLY",
+     "''"
+    ],
+    [
+     "reset",
+     "KEYWORD_ONLY",
+     "False"
+    ],
+    [
+     "rewound",
+     "KEYWORD_ONLY",
+     "False"
+    ],
+    [
+     "kwargs",
+     "VAR_KEYWORD",
+     "none"
+    ]
+   ],
+   "on_turn_start": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "turn_number",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "message",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "kwargs",
+     "VAR_KEYWORD",
+     "none"
+    ]
+   ],
+   "prefetch": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "query",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "session_id",
+     "KEYWORD_ONLY",
+     "''"
+    ]
+   ],
+   "queue_prefetch": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "query",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "session_id",
+     "KEYWORD_ONLY",
+     "''"
+    ]
+   ],
+   "read_config_fields": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "hermes_home",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "recall_status": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "save_config": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "values",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "hermes_home",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "shutdown": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "sync_turn": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "user_content",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "assistant_content",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "session_id",
+     "KEYWORD_ONLY",
+     "''"
+    ],
+    [
+     "messages",
+     "KEYWORD_ONLY",
+     "None"
+    ],
+    [
+     "turn_author",
+     "KEYWORD_ONLY",
+     "None"
+    ]
+   ],
+   "system_prompt_block": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "unavailable_reason": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ],
+   "write_config_fields": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "values",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ],
+    [
+     "hermes_home",
+     "POSITIONAL_OR_KEYWORD",
+     "none"
+    ]
+   ]
+  },
+  "module": "agent.memory_provider",
+  "mro": [
+   "MemoryProvider",
+   "ABC",
+   "object"
+  ],
+  "qualname": "MemoryProvider",
+  "refused": [
+   {
+    "error": "TypeError",
+    "message": "Can't instantiate abstract class MemoryProvider without an implementation for abstract methods 'get_tool_schemas', 'initialize', 'is_available', 'name'"
+   },
+   {
+    "error": "TypeError",
+    "message": "Can't instantiate abstract class Partial without an implementation for abstract methods 'get_tool_schemas', 'initialize', 'name'"
+   }
+  ],
+  "started": [
+   [
+    "s",
+    [
+     "platform"
+    ],
+    null
+   ]
+  ]
+ },
+ "plugin": {
+  "class": [
+   "hermes_sdk.plugin",
+   "Plugin"
+  ],
+  "guards": {
+   "asynchronous_guard": {
+    "error": "TypeError",
+    "message": "asynchronous_guard: expected a synchronous function returning a value"
+   },
+   "keyword_event": {
+    "error": "TypeError",
+    "message": "keyword_event: expected (ctx: HookContext, event: ToolProposed)"
+   },
+   "one": {
+    "error": "TypeError",
+    "message": "one: expected (ctx: HookContext, event: ToolProposed)"
+   },
+   "plain": {
+    "value": [
+     true,
+     true,
+     true,
+     false
+    ]
+   },
+   "positional": {
+    "value": [
+     true,
+     true,
+     true,
+     false
+    ]
+   },
+   "three": {
+    "error": "TypeError",
+    "message": "three: expected (ctx: HookContext, event: ToolProposed)"
+   },
+   "typed_guard": {
+    "value": [
+     true,
+     true,
+     true,
+     false
+    ]
+   },
+   "wrong_context": {
+    "error": "TypeError",
+    "message": "wrong_context: expected (ctx: HookContext, event: ToolProposed)"
+   },
+   "wrong_event": {
+    "error": "TypeError",
+    "message": "wrong_event: expected (ctx: HookContext, event: ToolProposed)"
+   }
+  },
+  "held": [
+   {
+    "value": [
+     true,
+     true,
+     true,
+     false
+    ]
+   },
+   {
+    "error": "ValueError",
+    "message": "Only model.output can hold the stream"
+   },
+   {
+    "error": "ValueError",
+    "message": "Only model.output can hold the stream"
+   },
+   {
+    "value": [
+     true,
+     true,
+     true,
+     0
+    ]
+   },
+   {
+    "value": [
+     true,
+     true,
+     true,
+     null
+    ]
+   }
+  ],
+  "not_a_function": [
+   {
+    "error": "TypeError",
+    "message": "Use a named function or bound method"
+   },
+   {
+    "error": "TypeError",
+    "message": "Use a named function or bound method"
+   },
+   {
+    "error": "TypeError",
+    "message": "Use a named function or bound method"
+   }
+  ],
+  "not_a_hook": {
+   "error": "TypeError",
+   "message": "Select a hook from a domain, such as model.output"
+  },
+  "options": [
+   [
+    "{}",
+    {
+     "value": [
+      "probe",
+      null,
+      "",
+      "",
+      [],
+      false
+     ]
+    }
+   ],
+   [
+    "{'toolset': 't', 'summary': ' one line ', 'emoji': 'e', 'requires_env': ('A',)}",
+    {
+     "value": [
+      "probe",
+      "t",
+      "one line",
+      "e",
+      [
+       "A"
+      ],
+      false
+     ]
+    }
+   ],
+   [
+    "{'toolset': None}",
+    {
+     "value": [
+      "probe",
+      null,
+      "",
+      "",
+      [],
+      false
+     ]
+    }
+   ],
+   [
+    "{'toolset': ''}",
+    {
+     "error": "ValueError",
+     "message": "toolset must be a nonempty name"
+    }
+   ],
+   [
+    "{'toolset': ' '}",
+    {
+     "error": "ValueError",
+     "message": "toolset must be a nonempty name"
+    }
+   ],
+   [
+    "{'toolset': 5}",
+    {
+     "error": "ValueError",
+     "message": "toolset must be a nonempty name"
+    }
+   ],
+   [
+    "{'summary': ''}",
+    {
+     "value": [
+      "probe",
+      null,
+      "",
+      "",
+      [],
+      false
+     ]
+    }
+   ],
+   [
+    "{'summary': ' '}",
+    {
+     "error": "ValueError",
+     "message": "summary must be a single line of text"
+    }
+   ],
+   [
+    "{'summary': 'a\\nb'}",
+    {
+     "error": "ValueError",
+     "message": "summary must be a single line of text"
+    }
+   ],
+   [
+    "{'summary': None}",
+    {
+     "error": "ValueError",
+     "message": "summary must be a single line of text"
+    }
+   ],
+   [
+    "{'emoji': None}",
+    {
+     "error": "TypeError",
+     "message": "emoji must be a string"
+    }
+   ],
+   [
+    "{'emoji': 1}",
+    {
+     "error": "TypeError",
+     "message": "emoji must be a string"
+    }
+   ],
+   [
+    "{'requires_env': ['A']}",
+    {
+     "error": "TypeError",
+     "message": "requires_env must be a tuple of environment names"
+    }
+   ],
+   [
+    "{'requires_env': ('A', ' ')}",
+    {
+     "error": "TypeError",
+     "message": "requires_env must be a tuple of environment names"
+    }
+   ],
+   [
+    "{'requires_env': (1,)}",
+    {
+     "error": "TypeError",
+     "message": "requires_env must be a tuple of environment names"
+    }
+   ],
+   [
+    "{'requires_env': ()}",
+    {
+     "value": [
+      "probe",
+      null,
+      "",
+      "",
+      [],
+      false
+     ]
+    }
+   ],
+   [
+    "{'available': 'empty'}",
+    {
+     "value": [
+      "probe",
+      null,
+      "",
+      "",
+      [],
+      true
+     ]
+    }
+   ],
+   [
+    "{'available': 'asynchronous'}",
+    {
+     "error": "TypeError",
+     "message": "available must be a synchronous predicate"
+    }
+   ],
+   [
+    "{'available': 'two_arguments'}",
+    {
+     "error": "TypeError",
+     "message": "available expects () or (services)"
+    }
+   ],
+   [
+    "{'available': None}",
+    {
+     "value": [
+      "probe",
+      null,
+      "",
+      "",
+      [],
+      false
+     ]
+    }
+   ]
+  ],
+  "setup": [
+   {
+    "value": true
+   },
+   {
+    "value": true
+   },
+   {
+    "error": "ValueError",
+    "message": "Only one setup function is allowed per plugin"
+   },
+   {
+    "error": "TypeError",
+    "message": "wrong_setup: setup expects (ctx: SetupContext)"
+   },
+   {
+    "error": "TypeError",
+    "message": "keyword_setup: setup expects one positional context"
+   },
+   {
+    "error": "TypeError",
+    "message": "empty: setup expects (ctx: SetupContext)"
+   },
+   {
+    "error": "TypeError",
+    "message": "plain: setup expects (ctx: SetupContext)"
+   }
+  ],
+  "twice": {
+   "error": "ValueError",
+   "message": "Duplicate tool: empty"
+  }
+ },
+ "records": {
+  "before_call": [
+   "pre_tool_call",
+   "ToolProposed",
+   [
+    "ToolBlock",
+    "RequestApproval"
+   ],
+   "decide"
+  ],
+  "detached": {
+   "inner": [
+    1
+   ]
+  },
+  "equality": [
+   true,
+   true,
+   "ToolBlock(message='stop')",
+   "ToolCall(session_id='s', task_id=None)"
+  ],
+  "frozen": [
+   {
+    "error": "FrozenInstanceError",
+    "message": "cannot assign to field 'message'"
+   },
+   {
+    "error": "FrozenInstanceError",
+    "message": "cannot assign to field 'args'"
+   },
+   {
+    "error": "FrozenInstanceError",
+    "message": "cannot assign to field 'other'"
+   }
+  ],
+  "isinstance": [
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true
+  ],
+  "patterns": [
+   [
+    "ToolBlock positional",
+    "positional"
+   ],
+   [
+    "ToolBlock keyword",
+    "stop"
+   ],
+   [
+    "ToolBlock keyword",
+    "changed"
+   ],
+   [
+    "RequestApproval",
+    "m",
+    "k"
+   ],
+   [
+    "ToolCall",
+    "s",
+    "t"
+   ],
+   [
+    "no match"
+   ],
+   [
+    "ToolProposed",
+    "n",
+    "/x"
+   ],
+   [
+    "Event",
+    "ToolProposed"
+   ],
+   [
+    "no match"
+   ]
+  ],
+  "properties": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "reflection": {
+   "Call": {
+    "fields": [
+     [
+      "present",
+      "frozenset[str]",
+      "frozenset()",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "empty_ids",
+      "frozenset[str]",
+      "frozenset()",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "tool_name",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "args",
+      "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]",
+      "MISSING",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "task_id",
+      "hermes_sdk.ids.TaskId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "session_id",
+      "hermes_sdk.ids.SessionId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "tool_call_id",
+      "hermes_sdk.ids.ToolCallId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "turn_id",
+      "hermes_sdk.ids.TurnId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "api_request_id",
+      "hermes_sdk.ids.ApiRequestId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "conversation_id",
+      "hermes_sdk.ids.ConversationId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [],
+    "module": "hermes_sdk.snapshots",
+    "mro": [
+     "Call",
+     "Event",
+     "object"
+    ],
+    "qualname": "Call",
+    "signature": "(*, present: frozenset[str] = frozenset(), empty_ids: frozenset[str] = frozenset(), tool_name: str, args: dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']], task_id: hermes_sdk.ids.TaskId | None = None, session_id: hermes_sdk.ids.SessionId | None = None, tool_call_id: hermes_sdk.ids.ToolCallId | None = None, turn_id: hermes_sdk.ids.TurnId | None = None, api_request_id: hermes_sdk.ids.ApiRequestId | None = None, conversation_id: hermes_sdk.ids.ConversationId | None = None) -> None",
+    "slots": [
+     "tool_name",
+     "args",
+     "task_id",
+     "session_id",
+     "tool_call_id",
+     "turn_id",
+     "api_request_id",
+     "conversation_id"
+    ]
+   },
+   "CommandContext": {
+    "fields": [
+     [
+      "_services",
+      "hermes_sdk.services.Services | None",
+      "None",
+      "MISSING",
+      true,
+      false,
+      true
+     ],
+     [
+      "_session",
+      "hermes_sdk.services.SessionService | None",
+      "None",
+      "MISSING",
+      true,
+      false,
+      true
+     ],
+     [
+      "session_id",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "session_key",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "platform",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "source",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [
+     "session_id",
+     "session_key",
+     "platform",
+     "source"
+    ],
+    "module": "hermes_sdk.invocation",
+    "mro": [
+     "CommandContext",
+     "_Invocation",
+     "object"
+    ],
+    "qualname": "CommandContext",
+    "signature": "(session_id: str, session_key: str, platform: str, source: str, *, _services: hermes_sdk.services.Services | None = None, _session: hermes_sdk.services.SessionService | None = None) -> None",
+    "slots": [
+     "session_id",
+     "session_key",
+     "platform",
+     "source"
+    ]
+   },
+   "Event": {
+    "fields": [
+     [
+      "present",
+      "frozenset[str]",
+      "frozenset()",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "empty_ids",
+      "frozenset[str]",
+      "frozenset()",
+      "MISSING",
+      true,
+      true,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [],
+    "module": "hermes_sdk.projection",
+    "mro": [
+     "Event",
+     "object"
+    ],
+    "qualname": "Event",
+    "signature": "(*, present: frozenset[str] = frozenset(), empty_ids: frozenset[str] = frozenset()) -> None",
+    "slots": [
+     "present",
+     "empty_ids"
+    ]
+   },
+   "Hook": {
+    "fields": [
+     [
+      "name",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "event",
+      "type[+_E_co]",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "actions",
+      "tuple[type, ...]",
+      "()",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "phase",
+      "typing.Literal['observe', 'transform', 'edit', 'decide']",
+      "'observe'",
+      "MISSING",
+      false,
+      true,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [
+     "name",
+     "event",
+     "actions",
+     "phase"
+    ],
+    "module": "hermes_sdk.hooks",
+    "mro": [
+     "Hook",
+     "Generic",
+     "object"
+    ],
+    "qualname": "Hook",
+    "signature": "(name: str, event: type[+_E_co], actions: tuple[type, ...] = (), phase: Literal['observe', 'transform', 'edit', 'decide'] = 'observe') -> None",
+    "slots": [
+     "name",
+     "event",
+     "actions",
+     "phase"
+    ]
+   },
+   "HookContext": {
+    "fields": [
+     [
+      "_services",
+      "hermes_sdk.services.Services | None",
+      "None",
+      "MISSING",
+      true,
+      false,
+      true
+     ],
+     [
+      "_session",
+      "hermes_sdk.services.SessionService | None",
+      "None",
+      "MISSING",
+      true,
+      false,
+      true
+     ],
+     [
+      "plugin_id",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [
+     "plugin_id"
+    ],
+    "module": "hermes_sdk.invocation",
+    "mro": [
+     "HookContext",
+     "_Invocation",
+     "object"
+    ],
+    "qualname": "HookContext",
+    "signature": "(plugin_id: str, *, _services: hermes_sdk.services.Services | None = None, _session: hermes_sdk.services.SessionService | None = None) -> None",
+    "slots": [
+     "plugin_id"
+    ]
+   },
+   "RequestApproval": {
+    "fields": [
+     [
+      "message",
+      "str | None",
+      "None",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "rule_key",
+      "str | None",
+      "None",
+      "MISSING",
+      false,
+      true,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [
+     "message",
+     "rule_key"
+    ],
+    "module": "hermes_sdk.actions",
+    "mro": [
+     "RequestApproval",
+     "object"
+    ],
+    "qualname": "RequestApproval",
+    "signature": "(message: str | None = None, rule_key: str | None = None) -> None",
+    "slots": [
+     "message",
+     "rule_key"
+    ]
+   },
+   "Services": {
+    "fields": [
+     [
+      "settings",
+      "<class 'hermes_sdk.services.SettingsService'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "secrets",
+      "<class 'hermes_sdk.services.SecretsService'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "llm",
+      "<class 'hermes_sdk.services.LlmService'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "redaction",
+      "<class 'hermes_sdk.services.RedactionService'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "policy",
+      "<class 'hermes_sdk.services.PolicyService'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "oauth",
+      "<class 'hermes_sdk.services.OAuthService'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "sessions",
+      "<class 'hermes_sdk.services.SessionReader'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "backends",
+      "<class 'hermes_sdk.services.Backends'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "http",
+      "<class 'hermes_sdk.services.HttpService'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "models",
+      "<class 'hermes_sdk.models.ModelFacts'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "_media_service",
+      "collections.abc.Callable[[], hermes_sdk.services.MediaService]",
+      "MISSING",
+      "MISSING",
+      false,
+      false,
+      true
+     ],
+     [
+      "_directory",
+      "collections.abc.Callable[[], pathlib.Path]",
+      "MISSING",
+      "MISSING",
+      false,
+      false,
+      true
+     ],
+     [
+      "_home",
+      "collections.abc.Callable[[], pathlib.Path]",
+      "MISSING",
+      "MISSING",
+      false,
+      false,
+      true
+     ],
+     [
+      "_media",
+      "collections.abc.Callable[[typing.Literal['audio', 'images', 'videos']], pathlib.Path]",
+      "MISSING",
+      "MISSING",
+      false,
+      false,
+      true
+     ],
+     [
+      "_has_provider",
+      "collections.abc.Callable[[str, str], bool]",
+      "MISSING",
+      "MISSING",
+      false,
+      false,
+      true
+     ],
+     [
+      "_inventory",
+      "collections.abc.Callable[[], 'PluginInventory']",
+      "MISSING",
+      "MISSING",
+      false,
+      false,
+      true
+     ],
+     [
+      "tools",
+      "<class 'hermes_sdk.services.ToolsService'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "cron",
+      "<class 'hermes_sdk.services.CronService'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "_profiles",
+      "collections.abc.Callable[[], hermes_sdk.services.Profiles]",
+      "MISSING",
+      "MISSING",
+      false,
+      false,
+      true
+     ],
+     [
+      "_process_role",
+      "collections.abc.Callable[[], typing.Literal['gateway', 'tui', 'cli', 'worker']]",
+      "MISSING",
+      "MISSING",
+      false,
+      false,
+      true
+     ],
+     [
+      "mcp",
+      "<class 'hermes_sdk.services.McpService'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "host_settings",
+      "<class 'hermes_sdk.services.HostSettings'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "_skills",
+      "collections.abc.Callable[[], tuple[hermes_sdk.services.SkillInfo, ...]]",
+      "MISSING",
+      "MISSING",
+      false,
+      false,
+      true
+     ],
+     [
+      "state",
+      "<class 'hermes_sdk.services.StateService'>",
+      "MISSING",
+      "_unavailable_state",
+      true,
+      true,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [
+     "settings",
+     "secrets",
+     "llm",
+     "redaction",
+     "policy",
+     "oauth",
+     "sessions",
+     "backends",
+     "http",
+     "models",
+     "_media_service",
+     "_directory",
+     "_home",
+     "_media",
+     "_has_provider",
+     "_inventory",
+     "tools",
+     "cron",
+     "_profiles",
+     "_process_role",
+     "mcp",
+     "host_settings",
+     "_skills"
+    ],
+    "module": "hermes_sdk.services",
+    "mro": [
+     "Services",
+     "object"
+    ],
+    "qualname": "Services",
+    "signature": "(settings: hermes_sdk.services.SettingsService, secrets: hermes_sdk.services.SecretsService, llm: hermes_sdk.services.LlmService, redaction: hermes_sdk.services.RedactionService, policy: hermes_sdk.services.PolicyService, oauth: hermes_sdk.services.OAuthService, sessions: hermes_sdk.services.SessionReader, backends: hermes_sdk.services.Backends, http: hermes_sdk.services.HttpService, models: hermes_sdk.models.ModelFacts, _media_service: collections.abc.Callable[[], hermes_sdk.services.MediaService], _directory: collections.abc.Callable[[], pathlib.Path], _home: collections.abc.Callable[[], pathlib.Path], _media: collections.abc.Callable[[typing.Literal['audio', 'images', 'videos']], pathlib.Path], _has_provider: collections.abc.Callable[[str, str], bool], _inventory: collections.abc.Callable[[], 'PluginInventory'], tools: hermes_sdk.services.ToolsService, cron: hermes_sdk.services.CronService, _profiles: collections.abc.Callable[[], hermes_sdk.services.Profiles], _process_role: collections.abc.Callable[[], typing.Literal['gateway', 'tui', 'cli', 'worker']], mcp: hermes_sdk.services.McpService, host_settings: hermes_sdk.services.HostSettings, _skills: collections.abc.Callable[[], tuple[hermes_sdk.services.SkillInfo, ...]], *, state: hermes_sdk.services.StateService = <factory>) -> None",
+    "slots": [
+     "settings",
+     "secrets",
+     "llm",
+     "redaction",
+     "policy",
+     "oauth",
+     "sessions",
+     "backends",
+     "http",
+     "models",
+     "_media_service",
+     "_directory",
+     "_home",
+     "_media",
+     "_has_provider",
+     "_inventory",
+     "tools",
+     "cron",
+     "_profiles",
+     "_process_role",
+     "mcp",
+     "host_settings",
+     "_skills",
+     "state"
+    ]
+   },
+   "SetupContext": {
+    "fields": [
+     [
+      "plugin_id",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "services",
+      "<class 'hermes_sdk.services.Services'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "_on_unload",
+      "collections.abc.Callable[[collections.abc.Callable[[], None]], object]",
+      "MISSING",
+      "MISSING",
+      false,
+      false,
+      true
+     ],
+     [
+      "_spawn",
+      "collections.abc.Callable[[collections.abc.Coroutine[object, object, object], str | None], None]",
+      "MISSING",
+      "MISSING",
+      false,
+      false,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [
+     "plugin_id",
+     "services",
+     "_on_unload",
+     "_spawn"
+    ],
+    "module": "hermes_sdk.services",
+    "mro": [
+     "SetupContext",
+     "object"
+    ],
+    "qualname": "SetupContext",
+    "signature": "(plugin_id: str, services: hermes_sdk.services.Services, _on_unload: collections.abc.Callable[[collections.abc.Callable[[], None]], object], _spawn: collections.abc.Callable[[collections.abc.Coroutine[object, object, object], str | None], None]) -> None",
+    "slots": [
+     "plugin_id",
+     "services",
+     "_on_unload",
+     "_spawn"
+    ]
+   },
+   "Subscription": {
+    "fields": [
+     [
+      "hook",
+      "hermes_sdk.hooks.Hook[object, object]",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "callback",
+      "collections.abc.Callable[..., object]",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "hold_stream",
+      "<class 'bool'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [
+     "hook",
+     "callback",
+     "hold_stream"
+    ],
+    "module": "hermes_sdk.plugin",
+    "mro": [
+     "Subscription",
+     "object"
+    ],
+    "qualname": "Subscription",
+    "signature": "(hook: hermes_sdk.hooks.Hook[object, object], callback: collections.abc.Callable[..., object], hold_stream: bool) -> None",
+    "slots": [
+     "hook",
+     "callback",
+     "hold_stream"
+    ]
+   },
+   "ToolBlock": {
+    "fields": [
+     [
+      "message",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [
+     "message"
+    ],
+    "module": "hermes_sdk.actions",
+    "mro": [
+     "ToolBlock",
+     "object"
+    ],
+    "qualname": "ToolBlock",
+    "signature": "(message: str) -> None",
+    "slots": [
+     "message"
+    ]
+   },
+   "ToolCall": {
+    "fields": [
+     [
+      "_services",
+      "hermes_sdk.services.Services | None",
+      "None",
+      "MISSING",
+      true,
+      false,
+      true
+     ],
+     [
+      "_session",
+      "hermes_sdk.services.SessionService | None",
+      "None",
+      "MISSING",
+      true,
+      false,
+      true
+     ],
+     [
+      "session_id",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "task_id",
+      "str | None",
+      "None",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "_interrupted",
+      "collections.abc.Callable[[], bool]",
+      "bool",
+      "MISSING",
+      true,
+      false,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [
+     "session_id",
+     "task_id"
+    ],
+    "module": "hermes_sdk.invocation",
+    "mro": [
+     "ToolCall",
+     "_Invocation",
+     "object"
+    ],
+    "qualname": "ToolCall",
+    "signature": "(session_id: str, task_id: str | None = None, *, _services: hermes_sdk.services.Services | None = None, _session: hermes_sdk.services.SessionService | None = None, _interrupted: collections.abc.Callable[[], bool] = <class 'bool'>) -> None",
+    "slots": [
+     "session_id",
+     "task_id",
+     "_interrupted"
+    ]
+   },
+   "ToolError": {
+    "fields": [
+     [
+      "message",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      false,
+      true,
+      true
+     ],
+     [
+      "details",
+      "collections.abc.Mapping[str, str | int | float | bool | None]",
+      "MISSING",
+      "<lambda>",
+      false,
+      true,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [
+     "message",
+     "details"
+    ],
+    "module": "hermes_sdk.tools",
+    "mro": [
+     "ToolError",
+     "object"
+    ],
+    "qualname": "ToolError",
+    "signature": "(message: str, details: collections.abc.Mapping[str, str | int | float | bool | None] = <factory>) -> None",
+    "slots": [
+     "message",
+     "details"
+    ]
+   },
+   "ToolProposed": {
+    "fields": [
+     [
+      "present",
+      "frozenset[str]",
+      "frozenset()",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "empty_ids",
+      "frozenset[str]",
+      "frozenset()",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "tool_name",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "args",
+      "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]",
+      "MISSING",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "task_id",
+      "hermes_sdk.ids.TaskId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "session_id",
+      "hermes_sdk.ids.SessionId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "tool_call_id",
+      "hermes_sdk.ids.ToolCallId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "turn_id",
+      "hermes_sdk.ids.TurnId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "api_request_id",
+      "hermes_sdk.ids.ApiRequestId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "conversation_id",
+      "hermes_sdk.ids.ConversationId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "middleware_trace",
+      "list[dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]] | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [],
+    "module": "hermes_sdk.snapshots",
+    "mro": [
+     "ToolProposed",
+     "TracedCall",
+     "Call",
+     "Event",
+     "object"
+    ],
+    "qualname": "ToolProposed",
+    "signature": "(*, present: frozenset[str] = frozenset(), empty_ids: frozenset[str] = frozenset(), tool_name: str, args: dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']], task_id: hermes_sdk.ids.TaskId | None = None, session_id: hermes_sdk.ids.SessionId | None = None, tool_call_id: hermes_sdk.ids.ToolCallId | None = None, turn_id: hermes_sdk.ids.TurnId | None = None, api_request_id: hermes_sdk.ids.ApiRequestId | None = None, conversation_id: hermes_sdk.ids.ConversationId | None = None, middleware_trace: list[dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]] | None = None) -> None",
+    "slots": []
+   },
+   "TracedCall": {
+    "fields": [
+     [
+      "present",
+      "frozenset[str]",
+      "frozenset()",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "empty_ids",
+      "frozenset[str]",
+      "frozenset()",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "tool_name",
+      "<class 'str'>",
+      "MISSING",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "args",
+      "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]",
+      "MISSING",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "task_id",
+      "hermes_sdk.ids.TaskId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "session_id",
+      "hermes_sdk.ids.SessionId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "tool_call_id",
+      "hermes_sdk.ids.ToolCallId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "turn_id",
+      "hermes_sdk.ids.TurnId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "api_request_id",
+      "hermes_sdk.ids.ApiRequestId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "conversation_id",
+      "hermes_sdk.ids.ConversationId | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ],
+     [
+      "middleware_trace",
+      "list[dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]] | None",
+      "None",
+      "MISSING",
+      true,
+      true,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [],
+    "module": "hermes_sdk.snapshots",
+    "mro": [
+     "TracedCall",
+     "Call",
+     "Event",
+     "object"
+    ],
+    "qualname": "TracedCall",
+    "signature": "(*, present: frozenset[str] = frozenset(), empty_ids: frozenset[str] = frozenset(), tool_name: str, args: dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']], task_id: hermes_sdk.ids.TaskId | None = None, session_id: hermes_sdk.ids.SessionId | None = None, tool_call_id: hermes_sdk.ids.ToolCallId | None = None, turn_id: hermes_sdk.ids.TurnId | None = None, api_request_id: hermes_sdk.ids.ApiRequestId | None = None, conversation_id: hermes_sdk.ids.ConversationId | None = None, middleware_trace: list[dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]] | None = None) -> None",
+    "slots": [
+     "middleware_trace"
+    ]
+   },
+   "_Invocation": {
+    "fields": [
+     [
+      "_services",
+      "hermes_sdk.services.Services | None",
+      "None",
+      "MISSING",
+      true,
+      false,
+      true
+     ],
+     [
+      "_session",
+      "hermes_sdk.services.SessionService | None",
+      "None",
+      "MISSING",
+      true,
+      false,
+      true
+     ]
+    ],
+    "frozen": true,
+    "match_args": [],
+    "module": "hermes_sdk.invocation",
+    "mro": [
+     "_Invocation",
+     "object"
+    ],
+    "qualname": "_Invocation",
+    "signature": "(*, _services: hermes_sdk.services.Services | None = None, _session: hermes_sdk.services.SessionService | None = None) -> None",
+    "slots": [
+     "_services",
+     "_session"
+    ]
+   }
+  },
+  "unbound_context": [
+   {
+    "error": "RuntimeError",
+    "message": "No profile services bound to this invocation"
+   },
+   {
+    "error": "RuntimeError",
+    "message": "No session bound to this invocation"
+   },
+   false,
+   true
+  ],
+  "wrong_values": [
+   {
+    "error": "TypeError",
+    "message": "ToolProposed: invalid tool_name"
+   },
+   {
+    "error": "TypeError",
+    "message": "ToolProposed.__init__() missing 1 required keyword-only argument: 'tool_name'"
+   },
+   {
+    "error": "TypeError",
+    "message": "not finite JSON data"
+   },
+   {
+    "error": "TypeError",
+    "message": "ToolBlock.__init__() missing 1 required positional argument: 'message'"
+   }
+  ]
+ },
+ "signatures": {
+  "call_with_context": [
+   true,
+   true,
+   7
+  ],
+  "count": 23,
+  "definitions": {
+   "annotated": {
+    "description": "annotated",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "description": "nonnegative",
+       "minimum": 0,
+       "type": "integer"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "array": {
+    "description": "array",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "closed": {
+    "description": "closed",
+    "parameters": {
+     "$defs": {
+      "Local": {
+       "additionalProperties": false,
+       "properties": {
+        "number": {
+         "title": "Number",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "number"
+       ],
+       "title": "Local",
+       "type": "object"
+      }
+     },
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "$ref": "#/$defs/Local"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "closed_group": {
+    "description": "closed_group",
+    "parameters": {
+     "$defs": {
+      "Local": {
+       "additionalProperties": false,
+       "properties": {
+        "number": {
+         "title": "Number",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "number"
+       ],
+       "title": "Local",
+       "type": "object"
+      }
+     },
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "$ref": "#/$defs/Local",
+       "description": "local"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "context": {
+    "description": "context",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "default": {
+    "description": "default",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "default": 2,
+       "type": "integer"
+      }
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "documented": {
+    "description": "The first line.\n\nMore text.",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "empty": {
+    "description": "empty",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {},
+     "required": [],
+     "type": "object"
+    }
+   },
+   "flag": {
+    "description": "flag",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "grouped": {
+    "description": "grouped",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "v": {
+       "minimum": 0,
+       "type": "integer"
+      }
+     },
+     "required": [
+      "v"
+     ],
+     "type": "object"
+    }
+   },
+   "integer": {
+    "description": "integer",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "keyword": {
+    "description": "keyword",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "literal": {
+    "description": "literal",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "enum": [
+        "a",
+        "b"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "mapping": {
+    "description": "mapping",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "additionalProperties": {
+        "type": "integer"
+       },
+       "type": "object"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "nested": {
+    "description": "nested",
+    "parameters": {
+     "$defs": {
+      "Nested": {
+       "additionalProperties": false,
+       "properties": {
+        "count": {
+         "default": 1,
+         "title": "Count",
+         "type": "integer"
+        },
+        "name": {
+         "title": "Name",
+         "type": "string"
+        }
+       },
+       "required": [
+        "name"
+       ],
+       "title": "Nested",
+       "type": "object"
+      }
+     },
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "$ref": "#/$defs/Nested"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "new_type": {
+    "description": "new_type",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "old_optional": {
+    "description": "old_optional",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      }
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "optional": {
+    "description": "optional",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      }
+     },
+     "required": [],
+     "type": "object"
+    }
+   },
+   "real": {
+    "description": "real",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "text": {
+    "description": "text",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "tupled": {
+    "description": "tupled",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ],
+       "type": "array"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "typed": {
+    "description": "typed",
+    "parameters": {
+     "$defs": {
+      "Row": {
+       "additionalProperties": false,
+       "properties": {
+        "count": {
+         "title": "Count",
+         "type": "integer"
+        },
+        "name": {
+         "title": "Name",
+         "type": "string"
+        }
+       },
+       "required": [
+        "name",
+        "count"
+       ],
+       "title": "Row",
+       "type": "object"
+      }
+     },
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "$ref": "#/$defs/Row"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "union": {
+    "description": "union",
+    "parameters": {
+     "additionalProperties": false,
+     "properties": {
+      "value": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "type": "object"
+    }
+   }
+  },
+  "parsed": {
+   "annotated:context_name": {
+    "error": "ArgumentError",
+    "message": "annotated: invalid arguments. ctx: supplied by Hermes."
+   },
+   "annotated:empty": {
+    "error": "ArgumentError",
+    "message": "annotated: invalid arguments. value: Field required (nonnegative)."
+   },
+   "annotated:float": {
+    "error": "ArgumentError",
+    "message": "annotated: invalid arguments. value: Input should be a valid integer (nonnegative); got float 2.5."
+   },
+   "annotated:key": {
+    "error": "ArgumentError",
+    "message": "annotated: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "annotated:list": {
+    "error": "ArgumentError",
+    "message": "annotated: invalid arguments. value: Input should be a valid integer (nonnegative); got list [1, 'x']."
+   },
+   "annotated:nan": {
+    "error": "ArgumentError",
+    "message": "annotated: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "annotated:none": {
+    "error": "ArgumentError",
+    "message": "annotated: invalid arguments. value: Input should be a valid integer (nonnegative); got NoneType None."
+   },
+   "annotated:not_an_object": {
+    "error": "ArgumentError",
+    "message": "annotated: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "annotated:number": {
+    "error": "ArgumentError",
+    "message": "annotated: invalid arguments. value: Input should be greater than or equal to 0 (nonnegative); got int -1."
+   },
+   "annotated:object": {
+    "error": "ArgumentError",
+    "message": "annotated: invalid arguments. value: Input should be a valid integer (nonnegative); got dict {'name': 'n', 'count': 'x'}."
+   },
+   "annotated:text": {
+    "error": "ArgumentError",
+    "message": "annotated: invalid arguments. value: Input should be a valid integer (nonnegative); got str 'a'."
+   },
+   "annotated:whole_float": {
+    "value": {
+     "value": 2
+    }
+   },
+   "annotated:wrong": {
+    "error": "ArgumentError",
+    "message": "annotated: invalid arguments. value: Input should be a valid integer (nonnegative); got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "array:context_name": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. ctx: supplied by Hermes."
+   },
+   "array:empty": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. value: Field required."
+   },
+   "array:float": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. value: Input should be a valid array; got float 2.5."
+   },
+   "array:key": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "array:list": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. value.1: Input should be a valid integer; got str 'x'."
+   },
+   "array:nan": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "array:none": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. value: Input should be a valid array; got NoneType None."
+   },
+   "array:not_an_object": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "array:number": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. value: Input should be a valid array; got int -1."
+   },
+   "array:object": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. value: Input should be a valid array; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "array:text": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. value: Input should be a valid array; got str 'a'."
+   },
+   "array:whole_float": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. value: Input should be a valid array; got float 2.0."
+   },
+   "array:wrong": {
+    "error": "ArgumentError",
+    "message": "array: invalid arguments. value: Input should be a valid array; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "closed:context_name": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. ctx: supplied by Hermes."
+   },
+   "closed:empty": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. value: Field required."
+   },
+   "closed:float": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. value: Input should be an object; got float 2.5."
+   },
+   "closed:key": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "closed:list": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. value: Input should be an object; got list [1, 'x']."
+   },
+   "closed:nan": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "closed:none": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. value: Input should be an object; got NoneType None."
+   },
+   "closed:not_an_object": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "closed:number": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. value: Input should be an object; got int -1."
+   },
+   "closed:object": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. value.number: Field required; value.name: Unexpected keyword argument; got str 'n'; value.count: Unexpected keyword argument; got str 'x'."
+   },
+   "closed:text": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. value: Input should be an object; got str 'a'."
+   },
+   "closed:whole_float": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. value: Input should be an object; got float 2.0."
+   },
+   "closed:wrong": {
+    "error": "ArgumentError",
+    "message": "closed: invalid arguments. value: Input should be an object; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "closed_group:context_name": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. ctx: supplied by Hermes."
+   },
+   "closed_group:empty": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. value: Field required (local)."
+   },
+   "closed_group:float": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. value: Input should be an object (local); got float 2.5."
+   },
+   "closed_group:key": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "closed_group:list": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. value: Input should be an object (local); got list [1, 'x']."
+   },
+   "closed_group:nan": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "closed_group:none": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. value: Input should be an object (local); got NoneType None."
+   },
+   "closed_group:not_an_object": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "closed_group:number": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. value: Input should be an object (local); got int -1."
+   },
+   "closed_group:object": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. value.number: Field required (local); value.name: Unexpected keyword argument (local); got str 'n'; value.count: Unexpected keyword argument (local); got str 'x'."
+   },
+   "closed_group:text": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. value: Input should be an object (local); got str 'a'."
+   },
+   "closed_group:whole_float": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. value: Input should be an object (local); got float 2.0."
+   },
+   "closed_group:wrong": {
+    "error": "ArgumentError",
+    "message": "closed_group: invalid arguments. value: Input should be an object (local); got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "context:context_name": {
+    "error": "ArgumentError",
+    "message": "context: invalid arguments. ctx: supplied by Hermes."
+   },
+   "context:empty": {
+    "error": "ArgumentError",
+    "message": "context: invalid arguments. value: Field required."
+   },
+   "context:float": {
+    "error": "ArgumentError",
+    "message": "context: invalid arguments. value: Input should be a valid integer; got float 2.5."
+   },
+   "context:key": {
+    "error": "ArgumentError",
+    "message": "context: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "context:list": {
+    "error": "ArgumentError",
+    "message": "context: invalid arguments. value: Input should be a valid integer; got list [1, 'x']."
+   },
+   "context:nan": {
+    "error": "ArgumentError",
+    "message": "context: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "context:none": {
+    "error": "ArgumentError",
+    "message": "context: invalid arguments. value: Input should be a valid integer; got NoneType None."
+   },
+   "context:not_an_object": {
+    "error": "ArgumentError",
+    "message": "context: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "context:number": {
+    "value": {
+     "value": -1
+    }
+   },
+   "context:object": {
+    "error": "ArgumentError",
+    "message": "context: invalid arguments. value: Input should be a valid integer; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "context:text": {
+    "error": "ArgumentError",
+    "message": "context: invalid arguments. value: Input should be a valid integer; got str 'a'."
+   },
+   "context:whole_float": {
+    "value": {
+     "value": 2
+    }
+   },
+   "context:wrong": {
+    "error": "ArgumentError",
+    "message": "context: invalid arguments. value: Input should be a valid integer; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "default:context_name": {
+    "error": "ArgumentError",
+    "message": "default: invalid arguments. ctx: supplied by Hermes."
+   },
+   "default:empty": {
+    "value": {
+     "value": 2
+    }
+   },
+   "default:float": {
+    "error": "ArgumentError",
+    "message": "default: invalid arguments. value: Input should be a valid integer; got float 2.5."
+   },
+   "default:key": {
+    "error": "ArgumentError",
+    "message": "default: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "default:list": {
+    "error": "ArgumentError",
+    "message": "default: invalid arguments. value: Input should be a valid integer; got list [1, 'x']."
+   },
+   "default:nan": {
+    "error": "ArgumentError",
+    "message": "default: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "default:none": {
+    "error": "ArgumentError",
+    "message": "default: invalid arguments. value: Input should be a valid integer; got NoneType None."
+   },
+   "default:not_an_object": {
+    "error": "ArgumentError",
+    "message": "default: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "default:number": {
+    "value": {
+     "value": -1
+    }
+   },
+   "default:object": {
+    "error": "ArgumentError",
+    "message": "default: invalid arguments. value: Input should be a valid integer; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "default:text": {
+    "error": "ArgumentError",
+    "message": "default: invalid arguments. value: Input should be a valid integer; got str 'a'."
+   },
+   "default:whole_float": {
+    "value": {
+     "value": 2
+    }
+   },
+   "default:wrong": {
+    "error": "ArgumentError",
+    "message": "default: invalid arguments. value: Input should be a valid integer; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "documented:context_name": {
+    "error": "ArgumentError",
+    "message": "documented: invalid arguments. ctx: supplied by Hermes."
+   },
+   "documented:empty": {
+    "error": "ArgumentError",
+    "message": "documented: invalid arguments. value: Field required."
+   },
+   "documented:float": {
+    "error": "ArgumentError",
+    "message": "documented: invalid arguments. value: Input should be a valid integer; got float 2.5."
+   },
+   "documented:key": {
+    "error": "ArgumentError",
+    "message": "documented: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "documented:list": {
+    "error": "ArgumentError",
+    "message": "documented: invalid arguments. value: Input should be a valid integer; got list [1, 'x']."
+   },
+   "documented:nan": {
+    "error": "ArgumentError",
+    "message": "documented: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "documented:none": {
+    "error": "ArgumentError",
+    "message": "documented: invalid arguments. value: Input should be a valid integer; got NoneType None."
+   },
+   "documented:not_an_object": {
+    "error": "ArgumentError",
+    "message": "documented: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "documented:number": {
+    "value": {
+     "value": -1
+    }
+   },
+   "documented:object": {
+    "error": "ArgumentError",
+    "message": "documented: invalid arguments. value: Input should be a valid integer; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "documented:text": {
+    "error": "ArgumentError",
+    "message": "documented: invalid arguments. value: Input should be a valid integer; got str 'a'."
+   },
+   "documented:whole_float": {
+    "value": {
+     "value": 2
+    }
+   },
+   "documented:wrong": {
+    "error": "ArgumentError",
+    "message": "documented: invalid arguments. value: Input should be a valid integer; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "empty:context_name": {
+    "error": "ArgumentError",
+    "message": "empty: invalid arguments. ctx: supplied by Hermes."
+   },
+   "empty:empty": {
+    "value": {}
+   },
+   "empty:float": {
+    "error": "ArgumentError",
+    "message": "empty: invalid arguments. value: Extra inputs are not permitted; got float 2.5."
+   },
+   "empty:key": {
+    "error": "ArgumentError",
+    "message": "empty: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "empty:list": {
+    "error": "ArgumentError",
+    "message": "empty: invalid arguments. value: Extra inputs are not permitted; got list [1, 'x']."
+   },
+   "empty:nan": {
+    "error": "ArgumentError",
+    "message": "empty: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "empty:none": {
+    "error": "ArgumentError",
+    "message": "empty: invalid arguments. value: Extra inputs are not permitted; got NoneType None."
+   },
+   "empty:not_an_object": {
+    "error": "ArgumentError",
+    "message": "empty: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "empty:number": {
+    "error": "ArgumentError",
+    "message": "empty: invalid arguments. value: Extra inputs are not permitted; got int -1."
+   },
+   "empty:object": {
+    "error": "ArgumentError",
+    "message": "empty: invalid arguments. value: Extra inputs are not permitted; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "empty:text": {
+    "error": "ArgumentError",
+    "message": "empty: invalid arguments. value: Extra inputs are not permitted; got str 'a'."
+   },
+   "empty:whole_float": {
+    "error": "ArgumentError",
+    "message": "empty: invalid arguments. value: Extra inputs are not permitted; got float 2.0."
+   },
+   "empty:wrong": {
+    "error": "ArgumentError",
+    "message": "empty: invalid arguments. value: Extra inputs are not permitted; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "flag:context_name": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. ctx: supplied by Hermes."
+   },
+   "flag:empty": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. value: Field required."
+   },
+   "flag:float": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. value: Input should be a valid boolean; got float 2.5."
+   },
+   "flag:key": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "flag:list": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. value: Input should be a valid boolean; got list [1, 'x']."
+   },
+   "flag:nan": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "flag:none": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. value: Input should be a valid boolean; got NoneType None."
+   },
+   "flag:not_an_object": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "flag:number": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. value: Input should be a valid boolean; got int -1."
+   },
+   "flag:object": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. value: Input should be a valid boolean; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "flag:text": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. value: Input should be a valid boolean; got str 'a'."
+   },
+   "flag:whole_float": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. value: Input should be a valid boolean; got float 2.0."
+   },
+   "flag:wrong": {
+    "error": "ArgumentError",
+    "message": "flag: invalid arguments. value: Input should be a valid boolean; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "grouped:context_name": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. ctx: supplied by Hermes."
+   },
+   "grouped:empty": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. v: Field required."
+   },
+   "grouped:float": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. v: Field required; value: Extra inputs are not permitted; got float 2.5."
+   },
+   "grouped:key": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "grouped:list": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. v: Field required; value: Extra inputs are not permitted; got list [1, 'x']."
+   },
+   "grouped:nan": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "grouped:none": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. v: Field required; value: Extra inputs are not permitted; got NoneType None."
+   },
+   "grouped:not_an_object": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "grouped:number": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. v: Field required; value: Extra inputs are not permitted; got int -1."
+   },
+   "grouped:object": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. v: Field required; value: Extra inputs are not permitted; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "grouped:text": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. v: Field required; value: Extra inputs are not permitted; got str 'a'."
+   },
+   "grouped:whole_float": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. v: Field required; value: Extra inputs are not permitted; got float 2.0."
+   },
+   "grouped:wrong": {
+    "error": "ArgumentError",
+    "message": "grouped: invalid arguments. v: Field required; value: Extra inputs are not permitted; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "integer:context_name": {
+    "error": "ArgumentError",
+    "message": "integer: invalid arguments. ctx: supplied by Hermes."
+   },
+   "integer:empty": {
+    "error": "ArgumentError",
+    "message": "integer: invalid arguments. value: Field required."
+   },
+   "integer:float": {
+    "error": "ArgumentError",
+    "message": "integer: invalid arguments. value: Input should be a valid integer; got float 2.5."
+   },
+   "integer:key": {
+    "error": "ArgumentError",
+    "message": "integer: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "integer:list": {
+    "error": "ArgumentError",
+    "message": "integer: invalid arguments. value: Input should be a valid integer; got list [1, 'x']."
+   },
+   "integer:nan": {
+    "error": "ArgumentError",
+    "message": "integer: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "integer:none": {
+    "error": "ArgumentError",
+    "message": "integer: invalid arguments. value: Input should be a valid integer; got NoneType None."
+   },
+   "integer:not_an_object": {
+    "error": "ArgumentError",
+    "message": "integer: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "integer:number": {
+    "value": {
+     "value": -1
+    }
+   },
+   "integer:object": {
+    "error": "ArgumentError",
+    "message": "integer: invalid arguments. value: Input should be a valid integer; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "integer:text": {
+    "error": "ArgumentError",
+    "message": "integer: invalid arguments. value: Input should be a valid integer; got str 'a'."
+   },
+   "integer:whole_float": {
+    "value": {
+     "value": 2
+    }
+   },
+   "integer:wrong": {
+    "error": "ArgumentError",
+    "message": "integer: invalid arguments. value: Input should be a valid integer; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "keyword:context_name": {
+    "error": "ArgumentError",
+    "message": "keyword: invalid arguments. ctx: supplied by Hermes."
+   },
+   "keyword:empty": {
+    "error": "ArgumentError",
+    "message": "keyword: invalid arguments. value: Field required."
+   },
+   "keyword:float": {
+    "error": "ArgumentError",
+    "message": "keyword: invalid arguments. value: Input should be a valid integer; got float 2.5."
+   },
+   "keyword:key": {
+    "error": "ArgumentError",
+    "message": "keyword: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "keyword:list": {
+    "error": "ArgumentError",
+    "message": "keyword: invalid arguments. value: Input should be a valid integer; got list [1, 'x']."
+   },
+   "keyword:nan": {
+    "error": "ArgumentError",
+    "message": "keyword: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "keyword:none": {
+    "error": "ArgumentError",
+    "message": "keyword: invalid arguments. value: Input should be a valid integer; got NoneType None."
+   },
+   "keyword:not_an_object": {
+    "error": "ArgumentError",
+    "message": "keyword: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "keyword:number": {
+    "value": {
+     "value": -1
+    }
+   },
+   "keyword:object": {
+    "error": "ArgumentError",
+    "message": "keyword: invalid arguments. value: Input should be a valid integer; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "keyword:text": {
+    "error": "ArgumentError",
+    "message": "keyword: invalid arguments. value: Input should be a valid integer; got str 'a'."
+   },
+   "keyword:whole_float": {
+    "value": {
+     "value": 2
+    }
+   },
+   "keyword:wrong": {
+    "error": "ArgumentError",
+    "message": "keyword: invalid arguments. value: Input should be a valid integer; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "literal:context_name": {
+    "error": "ArgumentError",
+    "message": "literal: invalid arguments. ctx: supplied by Hermes."
+   },
+   "literal:empty": {
+    "error": "ArgumentError",
+    "message": "literal: invalid arguments. value: Field required."
+   },
+   "literal:float": {
+    "error": "ArgumentError",
+    "message": "literal: invalid arguments. value: Input should be 'a' or 'b'; got float 2.5."
+   },
+   "literal:key": {
+    "error": "ArgumentError",
+    "message": "literal: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "literal:list": {
+    "error": "ArgumentError",
+    "message": "literal: invalid arguments. value: Input should be 'a' or 'b'; got list [1, 'x']."
+   },
+   "literal:nan": {
+    "error": "ArgumentError",
+    "message": "literal: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "literal:none": {
+    "error": "ArgumentError",
+    "message": "literal: invalid arguments. value: Input should be 'a' or 'b'; got NoneType None."
+   },
+   "literal:not_an_object": {
+    "error": "ArgumentError",
+    "message": "literal: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "literal:number": {
+    "error": "ArgumentError",
+    "message": "literal: invalid arguments. value: Input should be 'a' or 'b'; got int -1."
+   },
+   "literal:object": {
+    "error": "ArgumentError",
+    "message": "literal: invalid arguments. value: Input should be 'a' or 'b'; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "literal:text": {
+    "value": {
+     "value": "a"
+    }
+   },
+   "literal:whole_float": {
+    "error": "ArgumentError",
+    "message": "literal: invalid arguments. value: Input should be 'a' or 'b'; got float 2.0."
+   },
+   "literal:wrong": {
+    "error": "ArgumentError",
+    "message": "literal: invalid arguments. value: Input should be 'a' or 'b'; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "mapping:context_name": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. ctx: supplied by Hermes."
+   },
+   "mapping:empty": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. value: Field required."
+   },
+   "mapping:float": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. value: Input should be an object; got float 2.5."
+   },
+   "mapping:key": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "mapping:list": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. value: Input should be an object; got list [1, 'x']."
+   },
+   "mapping:nan": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "mapping:none": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. value: Input should be an object; got NoneType None."
+   },
+   "mapping:not_an_object": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "mapping:number": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. value: Input should be an object; got int -1."
+   },
+   "mapping:object": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. value.name: Input should be a valid integer; got str 'n'; value.count: Input should be a valid integer; got str 'x'."
+   },
+   "mapping:text": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. value: Input should be an object; got str 'a'."
+   },
+   "mapping:whole_float": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. value: Input should be an object; got float 2.0."
+   },
+   "mapping:wrong": {
+    "error": "ArgumentError",
+    "message": "mapping: invalid arguments. value: Input should be an object; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "nested:context_name": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. ctx: supplied by Hermes."
+   },
+   "nested:empty": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. value: Field required."
+   },
+   "nested:float": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. value: Input should be an object; got float 2.5."
+   },
+   "nested:key": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "nested:list": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. value: Input should be an object; got list [1, 'x']."
+   },
+   "nested:nan": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "nested:none": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. value: Input should be an object; got NoneType None."
+   },
+   "nested:not_an_object": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "nested:number": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. value: Input should be an object; got int -1."
+   },
+   "nested:object": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. value.count: Input should be a valid integer; got str 'x'."
+   },
+   "nested:text": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. value: Input should be an object; got str 'a'."
+   },
+   "nested:whole_float": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. value: Input should be an object; got float 2.0."
+   },
+   "nested:wrong": {
+    "error": "ArgumentError",
+    "message": "nested: invalid arguments. value: Input should be an object; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "new_type:context_name": {
+    "error": "ArgumentError",
+    "message": "new_type: invalid arguments. ctx: supplied by Hermes."
+   },
+   "new_type:empty": {
+    "error": "ArgumentError",
+    "message": "new_type: invalid arguments. value: Field required."
+   },
+   "new_type:float": {
+    "error": "ArgumentError",
+    "message": "new_type: invalid arguments. value: Input should be a valid string; got float 2.5."
+   },
+   "new_type:key": {
+    "error": "ArgumentError",
+    "message": "new_type: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "new_type:list": {
+    "error": "ArgumentError",
+    "message": "new_type: invalid arguments. value: Input should be a valid string; got list [1, 'x']."
+   },
+   "new_type:nan": {
+    "error": "ArgumentError",
+    "message": "new_type: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "new_type:none": {
+    "error": "ArgumentError",
+    "message": "new_type: invalid arguments. value: Input should be a valid string; got NoneType None."
+   },
+   "new_type:not_an_object": {
+    "error": "ArgumentError",
+    "message": "new_type: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "new_type:number": {
+    "error": "ArgumentError",
+    "message": "new_type: invalid arguments. value: Input should be a valid string; got int -1."
+   },
+   "new_type:object": {
+    "error": "ArgumentError",
+    "message": "new_type: invalid arguments. value: Input should be a valid string; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "new_type:text": {
+    "value": {
+     "value": "a"
+    }
+   },
+   "new_type:whole_float": {
+    "error": "ArgumentError",
+    "message": "new_type: invalid arguments. value: Input should be a valid string; got float 2.0."
+   },
+   "new_type:wrong": {
+    "error": "ArgumentError",
+    "message": "new_type: invalid arguments. extra: Extra inputs are not permitted; got int 1."
+   },
+   "old_optional:context_name": {
+    "error": "ArgumentError",
+    "message": "old_optional: invalid arguments. ctx: supplied by Hermes."
+   },
+   "old_optional:empty": {
+    "value": {
+     "value": null
+    }
+   },
+   "old_optional:float": {
+    "error": "ArgumentError",
+    "message": "old_optional: invalid arguments. value: Input should be a valid string; got float 2.5."
+   },
+   "old_optional:key": {
+    "error": "ArgumentError",
+    "message": "old_optional: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "old_optional:list": {
+    "error": "ArgumentError",
+    "message": "old_optional: invalid arguments. value: Input should be a valid string; got list [1, 'x']."
+   },
+   "old_optional:nan": {
+    "error": "ArgumentError",
+    "message": "old_optional: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "old_optional:none": {
+    "value": {
+     "value": null
+    }
+   },
+   "old_optional:not_an_object": {
+    "error": "ArgumentError",
+    "message": "old_optional: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "old_optional:number": {
+    "error": "ArgumentError",
+    "message": "old_optional: invalid arguments. value: Input should be a valid string; got int -1."
+   },
+   "old_optional:object": {
+    "error": "ArgumentError",
+    "message": "old_optional: invalid arguments. value: Input should be a valid string; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "old_optional:text": {
+    "value": {
+     "value": "a"
+    }
+   },
+   "old_optional:whole_float": {
+    "error": "ArgumentError",
+    "message": "old_optional: invalid arguments. value: Input should be a valid string; got float 2.0."
+   },
+   "old_optional:wrong": {
+    "error": "ArgumentError",
+    "message": "old_optional: invalid arguments. extra: Extra inputs are not permitted; got int 1."
+   },
+   "optional:context_name": {
+    "error": "ArgumentError",
+    "message": "optional: invalid arguments. ctx: supplied by Hermes."
+   },
+   "optional:empty": {
+    "value": {
+     "value": null
+    }
+   },
+   "optional:float": {
+    "error": "ArgumentError",
+    "message": "optional: invalid arguments. value: Input should be a valid integer; got float 2.5."
+   },
+   "optional:key": {
+    "error": "ArgumentError",
+    "message": "optional: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "optional:list": {
+    "error": "ArgumentError",
+    "message": "optional: invalid arguments. value: Input should be a valid integer; got list [1, 'x']."
+   },
+   "optional:nan": {
+    "error": "ArgumentError",
+    "message": "optional: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "optional:none": {
+    "value": {
+     "value": null
+    }
+   },
+   "optional:not_an_object": {
+    "error": "ArgumentError",
+    "message": "optional: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "optional:number": {
+    "value": {
+     "value": -1
+    }
+   },
+   "optional:object": {
+    "error": "ArgumentError",
+    "message": "optional: invalid arguments. value: Input should be a valid integer; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "optional:text": {
+    "error": "ArgumentError",
+    "message": "optional: invalid arguments. value: Input should be a valid integer; got str 'a'."
+   },
+   "optional:whole_float": {
+    "value": {
+     "value": 2
+    }
+   },
+   "optional:wrong": {
+    "error": "ArgumentError",
+    "message": "optional: invalid arguments. value: Input should be a valid integer; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "real:context_name": {
+    "error": "ArgumentError",
+    "message": "real: invalid arguments. ctx: supplied by Hermes."
+   },
+   "real:empty": {
+    "error": "ArgumentError",
+    "message": "real: invalid arguments. value: Field required."
+   },
+   "real:float": {
+    "value": {
+     "value": 2.5
+    }
+   },
+   "real:key": {
+    "error": "ArgumentError",
+    "message": "real: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "real:list": {
+    "error": "ArgumentError",
+    "message": "real: invalid arguments. value: Input should be a valid number; got list [1, 'x']."
+   },
+   "real:nan": {
+    "error": "ArgumentError",
+    "message": "real: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "real:none": {
+    "error": "ArgumentError",
+    "message": "real: invalid arguments. value: Input should be a valid number; got NoneType None."
+   },
+   "real:not_an_object": {
+    "error": "ArgumentError",
+    "message": "real: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "real:number": {
+    "value": {
+     "value": -1.0
+    }
+   },
+   "real:object": {
+    "error": "ArgumentError",
+    "message": "real: invalid arguments. value: Input should be a valid number; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "real:text": {
+    "error": "ArgumentError",
+    "message": "real: invalid arguments. value: Input should be a valid number; got str 'a'."
+   },
+   "real:whole_float": {
+    "value": {
+     "value": 2.0
+    }
+   },
+   "real:wrong": {
+    "error": "ArgumentError",
+    "message": "real: invalid arguments. value: Input should be a valid number; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "text:context_name": {
+    "error": "ArgumentError",
+    "message": "text: invalid arguments. ctx: supplied by Hermes."
+   },
+   "text:empty": {
+    "error": "ArgumentError",
+    "message": "text: invalid arguments. value: Field required."
+   },
+   "text:float": {
+    "error": "ArgumentError",
+    "message": "text: invalid arguments. value: Input should be a valid string; got float 2.5."
+   },
+   "text:key": {
+    "error": "ArgumentError",
+    "message": "text: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "text:list": {
+    "error": "ArgumentError",
+    "message": "text: invalid arguments. value: Input should be a valid string; got list [1, 'x']."
+   },
+   "text:nan": {
+    "error": "ArgumentError",
+    "message": "text: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "text:none": {
+    "error": "ArgumentError",
+    "message": "text: invalid arguments. value: Input should be a valid string; got NoneType None."
+   },
+   "text:not_an_object": {
+    "error": "ArgumentError",
+    "message": "text: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "text:number": {
+    "error": "ArgumentError",
+    "message": "text: invalid arguments. value: Input should be a valid string; got int -1."
+   },
+   "text:object": {
+    "error": "ArgumentError",
+    "message": "text: invalid arguments. value: Input should be a valid string; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "text:text": {
+    "value": {
+     "value": "a"
+    }
+   },
+   "text:whole_float": {
+    "error": "ArgumentError",
+    "message": "text: invalid arguments. value: Input should be a valid string; got float 2.0."
+   },
+   "text:wrong": {
+    "error": "ArgumentError",
+    "message": "text: invalid arguments. extra: Extra inputs are not permitted; got int 1."
+   },
+   "tupled:context_name": {
+    "error": "ArgumentError",
+    "message": "tupled: invalid arguments. ctx: supplied by Hermes."
+   },
+   "tupled:empty": {
+    "error": "ArgumentError",
+    "message": "tupled: invalid arguments. value: Field required."
+   },
+   "tupled:float": {
+    "error": "ArgumentError",
+    "message": "tupled: invalid arguments. value: Input should be a valid array; got float 2.5."
+   },
+   "tupled:key": {
+    "error": "ArgumentError",
+    "message": "tupled: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "tupled:list": {
+    "value": {
+     "value": [
+      "tuple",
+      [
+       1,
+       "x"
+      ]
+     ]
+    }
+   },
+   "tupled:nan": {
+    "error": "ArgumentError",
+    "message": "tupled: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "tupled:none": {
+    "error": "ArgumentError",
+    "message": "tupled: invalid arguments. value: Input should be a valid array; got NoneType None."
+   },
+   "tupled:not_an_object": {
+    "error": "ArgumentError",
+    "message": "tupled: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "tupled:number": {
+    "error": "ArgumentError",
+    "message": "tupled: invalid arguments. value: Input should be a valid array; got int -1."
+   },
+   "tupled:object": {
+    "error": "ArgumentError",
+    "message": "tupled: invalid arguments. value: Input should be a valid array; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "tupled:text": {
+    "error": "ArgumentError",
+    "message": "tupled: invalid arguments. value: Input should be a valid array; got str 'a'."
+   },
+   "tupled:whole_float": {
+    "error": "ArgumentError",
+    "message": "tupled: invalid arguments. value: Input should be a valid array; got float 2.0."
+   },
+   "tupled:wrong": {
+    "error": "ArgumentError",
+    "message": "tupled: invalid arguments. value: Input should be a valid array; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "typed:context_name": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. ctx: supplied by Hermes."
+   },
+   "typed:empty": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. value: Field required."
+   },
+   "typed:float": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. value: Input should be an object; got float 2.5."
+   },
+   "typed:key": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "typed:list": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. value: Input should be an object; got list [1, 'x']."
+   },
+   "typed:nan": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "typed:none": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. value: Input should be an object; got NoneType None."
+   },
+   "typed:not_an_object": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "typed:number": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. value: Input should be an object; got int -1."
+   },
+   "typed:object": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. value.count: Input should be a valid integer; got str 'x'."
+   },
+   "typed:text": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. value: Input should be an object; got str 'a'."
+   },
+   "typed:whole_float": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. value: Input should be an object; got float 2.0."
+   },
+   "typed:wrong": {
+    "error": "ArgumentError",
+    "message": "typed: invalid arguments. value: Input should be an object; got str 'bad'; extra: Extra inputs are not permitted; got int 1."
+   },
+   "union:context_name": {
+    "error": "ArgumentError",
+    "message": "union: invalid arguments. ctx: supplied by Hermes."
+   },
+   "union:empty": {
+    "error": "ArgumentError",
+    "message": "union: invalid arguments. value: Field required."
+   },
+   "union:float": {
+    "error": "ArgumentError",
+    "message": "union: invalid arguments. value.int: Input should be a valid integer; got float 2.5; value.str: Input should be a valid string; got float 2.5."
+   },
+   "union:key": {
+    "error": "ArgumentError",
+    "message": "union: invalid arguments. arguments: object keys must be strings; got int 1."
+   },
+   "union:list": {
+    "error": "ArgumentError",
+    "message": "union: invalid arguments. value.int: Input should be a valid integer; got list [1, 'x']; value.str: Input should be a valid string; got list [1, 'x']."
+   },
+   "union:nan": {
+    "error": "ArgumentError",
+    "message": "union: invalid arguments. arguments: Out of range float values are not JSON compliant: nan."
+   },
+   "union:none": {
+    "error": "ArgumentError",
+    "message": "union: invalid arguments. value.int: Input should be a valid integer; got NoneType None; value.str: Input should be a valid string; got NoneType None."
+   },
+   "union:not_an_object": {
+    "error": "ArgumentError",
+    "message": "union: invalid arguments. arguments: Input should be a valid dictionary; got list [1]."
+   },
+   "union:number": {
+    "value": {
+     "value": -1
+    }
+   },
+   "union:object": {
+    "error": "ArgumentError",
+    "message": "union: invalid arguments. value.int: Input should be a valid integer; got dict {'name': 'n', 'count': 'x'}; value.str: Input should be a valid string; got dict {'name': 'n', 'count': 'x'}."
+   },
+   "union:text": {
+    "value": {
+     "value": "a"
+    }
+   },
+   "union:whole_float": {
+    "value": {
+     "value": 2
+    }
+   },
+   "union:wrong": {
+    "error": "ArgumentError",
+    "message": "union: invalid arguments. extra: Extra inputs are not permitted; got int 1."
+   }
+  },
+  "refused": {
+   "asynchronous": {
+    "error": "TypeError",
+    "message": "asynchronous: expected a synchronous function returning a value"
+   },
+   "bad_default": {
+    "error": "TypeError",
+    "message": "bad_default: invalid default for value"
+   },
+   "binary": {
+    "error": "TypeError",
+    "message": "binary: value cannot use bytes; pass a base64-encoded str instead"
+   },
+   "generator": {
+    "error": "TypeError",
+    "message": "generator: expected a synchronous function returning a value"
+   },
+   "hidden": {
+    "error": "TypeError",
+    "message": "hidden: _value needs a public name and an input annotation"
+   },
+   "misplaced": {
+    "error": "TypeError",
+    "message": "misplaced: move ctx: ToolCall to the first position"
+   },
+   "missing": {
+    "error": "TypeError",
+    "message": "missing: value needs a public name and an input annotation"
+   },
+   "reserved": {
+    "error": "TypeError",
+    "message": "reserved: ctx is reserved for the first ToolCall parameter"
+   },
+   "unknown": {
+    "error": "TypeError",
+    "message": "unknown: cannot resolve input annotation: name 'NotDefinedAnywhere' is not defined"
+   },
+   "variadic": {
+    "error": "TypeError",
+    "message": "variadic: replace variadic values with named parameters"
+   }
+  }
+ },
+ "spawn_import": [
+  true,
+  1,
+  1,
+  "hermes_sdk.services"
+ ],
+ "typing": 5
+}

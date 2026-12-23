@@ -1,0 +1,74 @@
+== coverage, counted from the imported Nous modules
+modules imported: 22
+record-like classes found by import: 160
+{"dataclass": {"generated": 153, "listed": 2}, "enum": {"generated": 1}, "pydantic-model": {"listed": 1}, "typeddict": {"generated": 3}}
+not generated: hermes_sdk.tools.Tool: defined in tools.py, which the route ships unchanged from Nous (B2a criterion 5)
+not generated: hermes_sdk.tools.ToolError: defined in tools.py, which the route ships unchanged from Nous (B2a criterion 5)
+not generated: hermes_sdk.tools.ToolParams: defined in tools.py, which the route ships unchanged from Nous (B2a criterion 5)
+unaccounted: []
+in the report but not found by import: []
+generated classes whose full sample Nous itself refuses (weaker coverage): ['hermes_sdk.actions:FailoverReason']
+== declarations: 157 classes compared, 14 differ (in a docstring only: 14)
+differences: 14
+  hermes_sdk.middleware:ModelRequest: 1
+      .doc
+        nous: "Editable model fields only. Transport options and clients stay in Hermes.\n\n`base_url` identifies a local model route, without credentials, query or fragment.\nRemote routes have no visible URL.\n"
+        rust: "Editable model fields only. Transport options and clients stay in Mercury.\n\n`base_url` identifies a local model route, without credentials, query or fragment.\nRemote routes have no visible URL.\n"
+  hermes_sdk.middleware:ReplaceRequest: 1
+      .doc
+        nous: "Replace the visible model fields while retaining private transport options.\n\nOn a local model route, `extra_headers` may add `x-initiator` (`user` or `agent`),\n`x-hermes-request-id` (this API request ID), `x-<router>-client` (`hermes`) or\n`x-<router>-session-id` (this session ID). The plugin's own `x-<namespace>-client`,\n`-session`, `-turn` and `-request-id` tags may replace stale values when the new\nvalues match Hermes's current attribution. Other existing headers take precedence.\n"
+        rust: "Replace the visible model fields while retaining private transport options.\n\nOn a local model route, `extra_headers` may add `x-initiator` (`user` or `agent`),\n`x-hermes-request-id` (this API request ID), `x-<router>-client` (`hermes`) or\n`x-<router>-session-id` (this session ID). The plugin's own `x-<namespace>-client`,\n`-session`, `-turn` and `-request-id` tags may replace stale values when the new\nvalues match Mercury's current attribution. Other existing headers take precedence.\n"
+  hermes_sdk.models:CallUsage: 1
+      .doc
+        nous: "The tokens one model call used, as Hermes counted them for pricing.\n\n`input_tokens` excludes cached reads and writes. `reported` is the usage object the provider's\nreply carried, as plain data (a client may add its own fields there, such as a native cost).\n"
+        rust: "The tokens one model call used, as Mercury counted them for pricing.\n\n`input_tokens` excludes cached reads and writes. `reported` is the usage object the provider's\nreply carried, as plain data (a client may add its own fields there, such as a native cost).\n"
+  hermes_sdk.models:ProviderRow: 1
+      .doc
+        nous: "A model provider the profile can use now: Hermes' own or a plugin's with credentials present, or\na custom endpoint (`custom` True, `base_url` set without credentials, query or fragment)."
+        rust: "A model provider the profile can use now: Mercury's own or a plugin's with credentials present, or\na custom endpoint (`custom` True, `base_url` set without credentials, query or fragment)."
+  hermes_sdk.models:UsageCost: 1
+      .doc
+        nous: "The price of one model call: Hermes' own, or the one a `ModelProvider.usage_cost` hook returns.\n\n`amount_usd` is None when the price is unknown; `included` is a subscription route with no\nper-call invoice. `label` is the text Hermes shows (`~$0.0046`, `included`, `n/a`). `notes` say\nwhat the amount is not (`not subscription invoice`).\n"
+        rust: "The price of one model call: Mercury's own, or the one a `ModelProvider.usage_cost` hook returns.\n\n`amount_usd` is None when the price is unknown; `included` is a subscription route with no\nper-call invoice. `label` is the text Mercury shows (`~$0.0046`, `included`, `n/a`). `notes` say\nwhat the amount is not (`not subscription invoice`).\n"
+  hermes_sdk.platform:Platform: 1
+      .doc
+        nous: "Declare a gateway transport for one profile.\n\n`available` checks dependencies with zero arguments or the plugin's services.\n`create` builds a new `PlatformAdapter` for each gateway adapter. Hermes passes it\n`dispatch` and `report_failure` on every connect; both stop working once that\nconnection ends. Set `cards` when `send` renders approval and clarification buttons.\n\n`access_policy` drops inbound messages that the platform's `dm_policy`, `group_policy`,\n`allow_from` and `group_allow_from` settings refuse, before the gateway's own\nallowlists run. A missing policy means `pairing`. An `open` policy needs\n`GATEWAY_ALLOW_ALL_USERS` or `<NAME>_ALLOW_ALL_USERS`, or the gateway refuses to start.\n`streaming_voice` plays spoken replies while they are generated; `create` must then\nreturn a `VoiceTransport`.\n"
+        rust: "Declare a gateway transport for one profile.\n\n`available` checks dependencies with zero arguments or the plugin's services.\n`create` builds a new `PlatformAdapter` for each gateway adapter. Mercury passes it\n`dispatch` and `report_failure` on every connect; both stop working once that\nconnection ends. Set `cards` when `send` renders approval and clarification buttons.\n\n`access_policy` drops inbound messages that the platform's `dm_policy`, `group_policy`,\n`allow_from` and `group_allow_from` settings refuse, before the gateway's own\nallowlists run. A missing policy means `pairing`. An `open` policy needs\n`GATEWAY_ALLOW_ALL_USERS` or `<NAME>_ALLOW_ALL_USERS`, or the gateway refuses to start.\n`streaming_voice` plays spoken replies while they are generated; `create` must then\nreturn a `VoiceTransport`.\n"
+  hermes_sdk.services:BackendInfo: 1
+      .doc
+        nous: "One selectable backend of a family: Hermes' own or an enabled plugin's.\n\n`available` False carries the `reason` it cannot run (the user-facing fix). `route_keys` are a\ndelegation backend's own route-entry keys an editor may write.\n"
+        rust: "One selectable backend of a family: Mercury's own or an enabled plugin's.\n\n`available` False carries the `reason` it cannot run (the user-facing fix). `route_keys` are a\ndelegation backend's own route-entry keys an editor may write.\n"
+  hermes_sdk.services:Completion: 1
+      .doc
+        nous: "One structured answer. `data` is the parsed JSON value when the answer is one, else None.\n\n`provider` and `model` name the route that answered. `cost` is Hermes' price for the call.\n"
+        rust: "One structured answer. `data` is the parsed JSON value when the answer is one, else None.\n\n`provider` and `model` name the route that answered. `cost` is Mercury's price for the call.\n"
+  hermes_sdk.services:CronJob: 1
+      .doc
+        nous: "A scheduled job this plugin created, as the serving profile stores it now.\n\n`schedule` is the form Hermes displays (`every 30m`, `0 9 * * *`). `state` is `scheduled`,\n`paused`, `completed` or `error`. Times are ISO 8601 in the profile's time zone.\n"
+        rust: "A scheduled job this plugin created, as the serving profile stores it now.\n\n`schedule` is the form Mercury displays (`every 30m`, `0 9 * * *`). `state` is `scheduled`,\n`paused`, `completed` or `error`. Times are ISO 8601 in the profile's time zone.\n"
+  hermes_sdk.services:HttpResponse: 1
+      .doc
+        nous: "The server's answer. Hermes replaces a credential it attached with `[REDACTED]`."
+        rust: "The server's answer. Mercury replaces a credential it attached with `[REDACTED]`."
+  hermes_sdk.services:McpResult: 1
+      .doc
+        nous: "One MCP tool answer. `ok` False carries the error Hermes or the server reported.\n\n`structured` is the tool's `structuredContent` when it sent one. `truncated` marks an answer\ncut at 64 KB.\n"
+        rust: "One MCP tool answer. `ok` False carries the error Mercury or the server reported.\n\n`structured` is the tool's `structuredContent` when it sent one. `truncated` marks an answer\ncut at 64 KB.\n"
+  hermes_sdk.services:SessionService: 1
+      .doc
+        nous: "The session a call serves: its identity, workspace and chat.\n\nEvery chat operation reaches only this session, as Hermes bound it for the current call.\n"
+        rust: "The session a call serves: its identity, workspace and chat.\n\nEvery chat operation reaches only this session, as Mercury bound it for the current call.\n"
+  hermes_sdk.snapshots:ModelOutput: 1
+      .doc
+        nous: "The assistant reply before Hermes stores it for the turn."
+        rust: "The assistant reply before Mercury stores it for the turn."
+  hermes_sdk.surface:ApprovalRequest: 1
+      .doc
+        nous: "Redacted display text and the scopes Hermes permits for this request."
+        rust: "Redacted display text and the scopes Mercury permits for this request."
+== construction as shipped: 157 classes compared, 0 differ (in a docstring only: 0)
+differences: 0
+construction cases on generated classes: 21186
+== construction with unported __post_init__ switched off on both sides: 6 classes compared, 0 differ (in a docstring only: 0)
+differences: 0
+== generated classes with no accepted case in Rust: 0

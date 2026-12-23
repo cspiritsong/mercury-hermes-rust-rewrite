@@ -1,0 +1,165 @@
+{
+  "events": {
+    "empty_ids": {
+      "args": {
+        "guard": "facts",
+        "kind": "none"
+      },
+      "empty_ids": [
+        "session_id",
+        "task_id",
+        "turn_id"
+      ],
+      "plugin_id": "edge-cases",
+      "present": [
+        "args",
+        "session_id",
+        "task_id",
+        "tool_call_id",
+        "tool_name",
+        "turn_id"
+      ],
+      "session_id": null,
+      "task_id": null,
+      "tool_call_id": "c1",
+      "tool_name": "edge_probe",
+      "turn_id": null,
+      "type": "ToolProposed"
+    },
+    "ids": {
+      "args": {
+        "guard": "facts",
+        "kind": "none"
+      },
+      "empty_ids": [],
+      "plugin_id": "edge-cases",
+      "present": [
+        "args",
+        "session_id",
+        "task_id",
+        "tool_call_id",
+        "tool_name",
+        "turn_id"
+      ],
+      "session_id": "s1",
+      "task_id": "t1",
+      "tool_call_id": "c1",
+      "tool_name": "edge_probe",
+      "turn_id": "u1",
+      "type": "ToolProposed"
+    },
+    "no_ids": {
+      "args": {
+        "guard": "facts",
+        "kind": "none"
+      },
+      "empty_ids": [],
+      "plugin_id": "edge-cases",
+      "present": [
+        "args",
+        "tool_name"
+      ],
+      "session_id": null,
+      "task_id": null,
+      "tool_call_id": null,
+      "tool_name": "edge_probe",
+      "turn_id": null,
+      "type": "ToolProposed"
+    }
+  },
+  "guards": {
+    "allow": [],
+    "approve": [
+      {
+        "action": "approve",
+        "message": "please check",
+        "rule_key": "edge-rule"
+      }
+    ],
+    "approve_plain": [
+      {
+        "action": "approve"
+      }
+    ],
+    "empty": {
+      "message": "InvalidResult: block requires a nonempty message",
+      "raised": "RuntimeError"
+    },
+    "other_tool": [
+      {
+        "action": "approve",
+        "message": "please check",
+        "rule_key": "edge-rule"
+      }
+    ],
+    "raise": {
+      "message": "RuntimeError: the guard failed",
+      "raised": "RuntimeError"
+    },
+    "wrong": {
+      "message": "InvalidResult: pre_tool_call: wrong action",
+      "raised": "RuntimeError"
+    }
+  },
+  "identity": {
+    "absent": "{\"session_id\": \"\", \"task_id\": null, \"interrupted\": false}",
+    "given": "{\"session_id\": \"s1\", \"task_id\": \"t1\", \"interrupted\": false}"
+  },
+  "results": {
+    "dict": "{\"text\": \"\u00e9 \u2028\", \"count\": 1}",
+    "list": "[\"\u00e9 \u2028\", 1]",
+    "long_error": "{\"error\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\u2026 [truncated]\", \"kind\": \"long\"}",
+    "nan": "{\"error\": \"Out of range float values are not JSON compliant: nan\"}",
+    "none": "null",
+    "number": "1",
+    "object": "{\"error\": \"Object of type type is not JSON serializable\"}",
+    "raise": "{\"error\": \"the tool failed\"}",
+    "session": "{\"error\": \"SDK part SessionService.cwd is not offered by Mercury\"}",
+    "text": "\u00e9 \u2028"
+  },
+  "tools": {
+    "edge_probe": {
+      "description": "Return one kind of value.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "default": 1,
+            "type": "integer"
+          },
+          "guard": {
+            "default": "",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "dict",
+              "text",
+              "list",
+              "none",
+              "number",
+              "nan",
+              "object",
+              "raise",
+              "long_error",
+              "identity",
+              "session"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "unload": {
+    "clean": true
+  }
+}

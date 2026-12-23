@@ -1,0 +1,165 @@
+== main: 59 values compared, 17 differ between Mercury and Hermes
+  /call_after_unload
+      hermes   "{\"error\": \"Unknown tool: b2a_probe\"}"
+      mercury  "<absent>"
+      testhost "<absent>"
+  /direct_call/reserved_name
+      hermes   "{\"error\": \"ctx: not a parameter of b2a_probe. The tool was NOT invoked. Valid parameters: value, mode.\", \"error_type\": \"invalid_arguments\"}"
+      mercury  "{\"error\": \"b2a_probe: invalid arguments. ctx: supplied by Hermes. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}"
+      testhost "<absent>"
+  /direct_call/unknown_name
+      hermes   "{\"error\": \"extra: not a parameter of b2a_probe. The tool was NOT invoked. Valid parameters: value, mode.\", \"error_type\": \"invalid_arguments\"}"
+      mercury  "{\"error\": \"b2a_probe: invalid arguments. extra: Extra inputs are not permitted; got bool True. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}"
+      testhost "<absent>"
+  /guard/missing
+      hermes   [{"action": "block", "message": "Invalid final tool arguments: b2a_probe: invalid arguments. value: Field required (An integer to double)."}]
+      mercury  []
+      testhost []
+  /guard/reserved_name
+      hermes   [{"action": "block", "message": "{\"error\": \"ctx: not a parameter of b2a_probe. The tool was NOT invoked. Valid parameters: value, mode.\", \"error_type\": \"invalid_arguments\"}"}]
+      mercury  []
+      testhost []
+  /guard/two_problems
+      hermes   [{"action": "block", "message": "Invalid final tool arguments: b2a_probe: invalid arguments. value: Input should be a valid integer (An integer to double); got NoneType None; mode: Input should be 'double', 'wait' or 'error'; got int 5."}]
+      mercury  []
+      testhost []
+  /guard/unknown_name
+      hermes   [{"action": "block", "message": "{\"error\": \"extra: not a parameter of b2a_probe. The tool was NOT invoked. Valid parameters: value, mode.\", \"error_type\": \"invalid_arguments\"}"}]
+      mercury  []
+      testhost []
+  /guard/wrong_choice
+      hermes   [{"action": "block", "message": "Invalid final tool arguments: b2a_probe: invalid arguments. mode: Input should be 'double', 'wait' or 'error'; got str 'other'."}]
+      mercury  []
+      testhost []
+  /guard/wrong_type
+      hermes   [{"action": "block", "message": "Invalid final tool arguments: b2a_probe: invalid arguments. value: Input should be a valid integer (An integer to double); got str 'bad'."}]
+      mercury  []
+      testhost []
+  /guarded_call/missing
+      hermes   "not called"
+      mercury  "{\"error\": \"b2a_probe: invalid arguments. value: Field required (An integer to double). The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}"
+      testhost "<absent>"
+  /guarded_call/reserved_name
+      hermes   "not called"
+      mercury  "{\"error\": \"b2a_probe: invalid arguments. ctx: supplied by Hermes. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}"
+      testhost "<absent>"
+  /guarded_call/two_problems
+      hermes   "not called"
+      mercury  "{\"error\": \"b2a_probe: invalid arguments. value: Input should be a valid integer (An integer to double); got NoneType None; mode: Input should be 'double', 'wait' or 'error'; got int 5. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}"
+      testhost "<absent>"
+  /guarded_call/unknown_name
+      hermes   "not called"
+      mercury  "{\"error\": \"b2a_probe: invalid arguments. extra: Extra inputs are not permitted; got bool True. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}"
+      testhost "<absent>"
+  /guarded_call/wrong_choice
+      hermes   "not called"
+      mercury  "{\"error\": \"b2a_probe: invalid arguments. mode: Input should be 'double', 'wait' or 'error'; got str 'other'. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}"
+      testhost "<absent>"
+  /guarded_call/wrong_type
+      hermes   "not called"
+      mercury  "{\"error\": \"b2a_probe: invalid arguments. value: Input should be a valid integer (An integer to double); got str 'bad'. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}"
+      testhost "<absent>"
+  /call_after_unload/message
+      hermes   "<absent>"
+      mercury  "the host process has ended"
+      testhost "TestHost has been disposed"
+  /call_after_unload/raised
+      hermes   "<absent>"
+      mercury  "RuntimeError"
+      testhost "RuntimeError"
+   45 of 59 values are equal between Mercury and TestHost
+differences, main plugin: exit=0 (expected 0)
+== edge: 71 values compared, 22 differ between Mercury and Hermes
+  /events/empty_ids/empty_ids
+      hermes   ["api_request_id", "conversation_id", "session_id", "task_id", "turn_id"]
+      mercury  ["session_id", "task_id", "turn_id"]
+      testhost ["session_id", "task_id", "turn_id"]
+  /events/empty_ids/present
+      hermes   ["api_request_id", "args", "conversation_id", "middleware_trace", "session_id", "task_id", "tool_call_id", "tool_name", "turn_id"]
+      mercury  ["args", "session_id", "task_id", "tool_call_id", "tool_name", "turn_id"]
+      testhost ["args", "session_id", "task_id", "tool_call_id", "tool_name", "turn_id"]
+  /events/ids/empty_ids
+      hermes   ["api_request_id", "conversation_id"]
+      mercury  []
+      testhost []
+  /events/ids/present
+      hermes   ["api_request_id", "args", "conversation_id", "middleware_trace", "session_id", "task_id", "tool_call_id", "tool_name", "turn_id"]
+      mercury  ["args", "session_id", "task_id", "tool_call_id", "tool_name", "turn_id"]
+      testhost ["args", "session_id", "task_id", "tool_call_id", "tool_name", "turn_id"]
+  /events/no_ids/empty_ids
+      hermes   ["api_request_id", "conversation_id", "session_id", "task_id", "tool_call_id", "turn_id"]
+      mercury  []
+      testhost []
+  /events/no_ids/present
+      hermes   ["api_request_id", "args", "conversation_id", "middleware_trace", "session_id", "task_id", "tool_call_id", "tool_name", "turn_id"]
+      mercury  ["args", "tool_name"]
+      testhost ["args", "tool_name"]
+  /guards/approve
+      hermes   [{"action": "approve", "message": "please check"}]
+      mercury  [{"action": "approve", "message": "please check", "rule_key": "edge-rule"}]
+      testhost [{"action": "approve", "message": "please check", "rule_key": "edge-rule"}]
+  /guards/approve_plain
+      hermes   [{"action": "approve", "message": null}]
+      mercury  [{"action": "approve"}]
+      testhost [{"action": "approve"}]
+  /guards/empty
+      hermes   [{"action": "block", "message": "pre_tool_call plugin callback SdkCallback(callback=<function Activation.hook_handler.<locals>.apply at 0x7fa50c1a21f0>, hook=Hook(name='pre_tool_call', event=<class 'h ... ) raised InvalidResult: block requires a nonempty message"}] (448 characters)
+      mercury  "<absent>"
+      testhost "<absent>"
+  /guards/other_tool
+      hermes   [{"action": "approve", "message": "please check"}]
+      mercury  [{"action": "approve", "message": "please check", "rule_key": "edge-rule"}]
+      testhost [{"action": "approve", "message": "please check", "rule_key": "edge-rule"}]
+  /guards/raise
+      hermes   [{"action": "block", "message": "pre_tool_call plugin callback SdkCallback(callback=<function Activation.hook_handler.<locals>.apply at 0x7fa50c1a21f0>, hook=Hook(name='pre_tool_call', event=<class 'h ... lugin 'edge-cases') raised RuntimeError: the guard failed"}] (430 characters)
+      mercury  "<absent>"
+      testhost "<absent>"
+  /guards/wrong
+      hermes   [{"action": "block", "message": "pre_tool_call plugin callback SdkCallback(callback=<function Activation.hook_handler.<locals>.apply at 0x7fa50c1a21f0>, hook=Hook(name='pre_tool_call', event=<class 'h ... cases') raised InvalidResult: pre_tool_call: wrong action"}] (442 characters)
+      mercury  "<absent>"
+      testhost "<absent>"
+  /results/nan
+      hermes   "{\"error\": \"[TOOL_ERROR] Tool execution failed: ValueError: Out of range float values are not JSON compliant: nan\"}"
+      mercury  "{\"error\": \"Out of range float values are not JSON compliant: nan\"}"
+      testhost "<absent>"
+  /results/object
+      hermes   "{\"error\": \"[TOOL_ERROR] Tool execution failed: TypeError: Object of type type is not JSON serializable\"}"
+      mercury  "{\"error\": \"Object of type type is not JSON serializable\"}"
+      testhost "<absent>"
+  /results/raise
+      hermes   "{\"error\": \"[TOOL_ERROR] Tool execution failed: RuntimeError: the tool failed\"}"
+      mercury  "{\"error\": \"the tool failed\"}"
+      testhost "<absent>"
+  /results/session
+      hermes   "{\"cwd_type\": \"str\"}"
+      mercury  "{\"error\": \"SDK part SessionService.cwd is not offered by Mercury\"}"
+      testhost "{\"cwd_type\": \"str\"}"
+  /guards/empty/message
+      hermes   "<absent>"
+      mercury  "InvalidResult: block requires a nonempty message"
+      testhost "block requires a nonempty message"
+  /guards/empty/raised
+      hermes   "<absent>"
+      mercury  "RuntimeError"
+      testhost "InvalidResult"
+  /guards/raise/message
+      hermes   "<absent>"
+      mercury  "RuntimeError: the guard failed"
+      testhost "the guard failed"
+  /guards/raise/raised
+      hermes   "<absent>"
+      mercury  "RuntimeError"
+      testhost "RuntimeError"
+  /guards/wrong/message
+      hermes   "<absent>"
+      mercury  "InvalidResult: pre_tool_call: wrong action"
+      testhost "pre_tool_call: wrong action"
+  /guards/wrong/raised
+      hermes   "<absent>"
+      mercury  "RuntimeError"
+      testhost "InvalidResult"
+   60 of 71 values are equal between Mercury and TestHost
+differences, edge cases: exit=0 (expected 0)
+== packing: 121 values compared, 0 differ between Mercury and Hermes
+   111 of 121 values are equal between Mercury and TestHost
+differences, packing-list: exit=0 (expected 0)

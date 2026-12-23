@@ -1,0 +1,54 @@
+== guard on hermes
+  model got [0] {"answer": 6}
+  model got [1] {"error": "negative values blocked"}
+  model got [2] {"error": "Invalid final tool arguments: b2a_probe: invalid arguments. value: Input should be a valid integer (An integer to double); got str 'bad'."}
+  plugin callbacks: {'cleanup': 1, 'invoked': 1, 'setup': 1}
+  TURN text DONE
+  TURN interrupted False
+  TURN unloaded True
+== guard on mercury
+  model got [0] {"content":[{"text":"{\"answer\": 6}","type":"text"}],"isError":false}
+  model got [1] {"error":"negative values blocked"}
+  model got [2] {"content":[{"text":"{\"error\": \"b2a_probe: invalid arguments. value: Input should be a valid integer (An integer to double); got str 'bad'. The tool was NOT invoked.\", \"error_type\": \"invalid_arguments\"}","type":"text"}],"isError":true}
+  plugin callbacks: {'cleanup': 1, 'invoked': 1, 'setup': 1}
+  TURN ended
+  TURN text DONE
+  ok   the allowed call gives the tool's value
+  ok   the guard's text is the result of the blocked call
+  ok   the callback ran once: the engine enforces the guard
+  ok   setup ran once and cleanup ran once
+== cancel on hermes
+  plugin callbacks: {'cleanup': 1, 'setup': 1, 'started': 1}
+  TURN text None
+  TURN interrupted True
+  TURN unloaded True
+== cancel on mercury
+  plugin callbacks: {'cleanup': 1, 'setup': 1, 'started': 1}
+  TURN ended
+  TURN text 
+  ok   the engine sent one cancellation to the plugin host
+  ok   the running tool saw it and stopped
+  ok   cleanup ran once
+== guard-fails on hermes
+  model got [0] {"session_id": "20261223_173725_b7dfdd", "task_id": "4c94b50e-f40b-4fab-aec4-dd8935af8161", "interrupted": false}
+  model got [1] {"error": "pre_tool_call plugin callback SdkCallback(callback=<function Activation.hook_handler.<locals>.apply at 0x7fb2e0b45590>, hook=Hook(name='pre_tool_call', event=<class 'hermes_sdk.snapshots.ToolProposed'>, actions=(<class 'hermes_sdk.actions.ToolBlock'>, <class 'hermes_sdk.actions.RequestApproval'>), phase='decide'), hold_stream=False) (plugin 'edge-cases') raised RuntimeError: the guard failed"}
+  model got [2] {"error": "pre_tool_call plugin callback SdkCallback(callback=<function Activation.hook_handler.<locals>.apply at 0x7fb2e0b45590>, hook=Hook(name='pre_tool_call', event=<class 'hermes_sdk.snapshots.ToolProposed'>, actions=(<class 'hermes_sdk.actions.ToolBlock'>, <class 'hermes_sdk.actions.RequestApproval'>), phase='decide'), hold_stream=False) (plugin 'edge-cases') raised InvalidResult: block requires a nonempty message"}
+  model got [3] {"error": "{\"args\": {\"guard\": \"facts\", \"kind\": \"dict\"}, \"empty_ids\": [], \"plugin_id\": \"edge-cases\", \"present\": [\"api_request_id\", \"args\", \"conversation_id\", \"middleware_trace\", \"session_id\", \"task_id\", \"tool_call_id\", \"tool_name\", \"turn_id\"], \"session_id\": \"20261223_173725_b7dfdd\", \"task_id\": \"4c94b50e-f40b-4fab-aec4-dd8935af8161\", \"tool_call_id\": \"call_4\", \"tool_name\": \"edge_probe\", \"turn_id\": \"20261223_173725_b7dfdd:4c94b50e-f40b-4fab-aec4
+  model got [4] {"error": "[TOOL_ERROR] Tool execution failed: RuntimeError: the tool failed"}
+  plugin callbacks: {}
+  TURN text DONE
+  TURN interrupted False
+  TURN unloaded True
+== guard-fails on mercury
+  model got [0] {"content":[{"text":"{\"session_id\": \"ses_012c768e77895e559e89feecfbab27e89d89755603d1a57ab261a279853d9527\", \"task_id\": \"9e224a45fa3af5634cc849513316ae6a\", \"interrupted\": false}","type":"text"}],"isError":false}
+  model got [1] {"error":"A plugin's pre_tool_call hook failed, so the call was blocked: RuntimeError: the guard failed"}
+  model got [2] {"error":"A plugin's pre_tool_call hook failed, so the call was blocked: InvalidResult: block requires a nonempty message"}
+  model got [3] {"error":"{\"args\": {\"guard\": \"facts\", \"kind\": \"dict\"}, \"empty_ids\": [], \"plugin_id\": \"edge-cases\", \"present\": [\"args\", \"session_id\", \"task_id\", \"tool_call_id\", \"tool_name\"], \"session_id\": \"ses_012c768e77895e559e89feecfbab27e89d89755603d1a57ab261a279853d9527\", \"task_id\": \"b4362327abc5ae90ab36ea44500b5f82\", \"tool_call_id\": \"call_4\", \"tool_name\": \"edge_probe\", \"turn_id\": null, \"type\": \"ToolProposed\"}"}
+  model got [4] {"content":[{"text":"{\"error\": \"the tool failed\"}","type":"text"}],"isError":true}
+  plugin callbacks: {}
+  TURN ended
+  TURN text DONE
+  ok   a guard that raises blocks the call
+  ok   a guard with an invalid answer blocks the call
+  ok   only the two calls without a block reached the tool
+failures: 0

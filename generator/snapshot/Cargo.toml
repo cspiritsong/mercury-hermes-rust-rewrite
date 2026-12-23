@@ -1,0 +1,30 @@
+[package]
+name = "sdk-snapshot"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+pyo3 = "0.30"
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+# Ownership: borrow, do not copy.
+clone_on_ref_ptr = "deny"
+redundant_clone = "deny"
+unnecessary_to_owned = "deny"
+needless_pass_by_value = "deny"
+# Panics: propagate errors with `?`.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+# Shortcuts: no placeholders, no muted lints, no dropped results.
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+let_underscore_must_use = "deny"

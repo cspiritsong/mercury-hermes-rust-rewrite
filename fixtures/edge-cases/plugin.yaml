@@ -1,0 +1,8 @@
+name: edge-cases
+version: 0.1.0
+description: Edge cases for the tool path and the guard path
+provides_tools:
+  - edge_probe
+  - edge_hidden
+provides_hooks:
+  - pre_tool_call

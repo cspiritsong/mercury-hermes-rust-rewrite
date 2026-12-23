@@ -1,0 +1,1498 @@
+== annotations_as_text: 637 values compared, 212 differ
+  annotations_as_text/hermes_sdk.actions:Classification/error_context
+      hermes   "Mapping[str, InputJson] | None"
+      mercury  "collections.abc.Mapping[str, bool | int | float | str | None | list['InputJson'] | tuple['InputJson', ...] | collections.abc.Mapping[str, 'InputJson']] | None"
+  annotations_as_text/hermes_sdk.actions:Classification/reason
+      hermes   "FailoverReason"
+      mercury  "hermes_sdk.actions.FailoverReason"
+  annotations_as_text/hermes_sdk.actions:ModifyArgs/patch
+      hermes   "Mapping[str, InputJson]"
+      mercury  "collections.abc.Mapping[str, bool | int | float | str | None | list['InputJson'] | tuple['InputJson', ...] | collections.abc.Mapping[str, 'InputJson']]"
+  annotations_as_text/hermes_sdk.commands:CliArgument/choices
+      hermes   "tuple[CliScalar, ...]"
+      mercury  "tuple[str | int | float | bool, ...]"
+  annotations_as_text/hermes_sdk.commands:CliArgument/default
+      hermes   "CliValue"
+      mercury  "str | int | float | bool | tuple[str | int | float | bool, ...] | None"
+  annotations_as_text/hermes_sdk.commands:CliCommand/arguments
+      hermes   "tuple[CliArgument, ...]"
+      mercury  "tuple[hermes_sdk.commands.CliArgument, ...]"
+  annotations_as_text/hermes_sdk.commands:CliCommand/callback
+      hermes   "CliHandler"
+      mercury  "collections.abc.Callable[[hermes_sdk.commands.CliContext, collections.abc.Mapping[str, str | int | float | bool | tuple[str | int | float | bool, ...] | None]], str | hermes_sdk.commands.CliResult | None]"
+  annotations_as_text/hermes_sdk.commands:CliContext/_echo
+      hermes   "Callable[[str], object]"
+      mercury  "collections.abc.Callable[[str], object]"
+  annotations_as_text/hermes_sdk.commands:CliContext/_wait
+      hermes   "Callable[[float | None], object]"
+      mercury  "collections.abc.Callable[[float | None], object]"
+  annotations_as_text/hermes_sdk.commands:CliContext/services
+      hermes   "Services"
+      mercury  "hermes_sdk.services.Services"
+  annotations_as_text/hermes_sdk.commands:CliContext/ui
+      hermes   "CliUI | None"
+      mercury  "hermes_sdk.commands.CliUI | None"
+  annotations_as_text/hermes_sdk.commands:CliUI/_ask
+      hermes   "Callable[[str, str, bool], str | None]"
+      mercury  "collections.abc.Callable[[str, str, bool], str | None]"
+  annotations_as_text/hermes_sdk.commands:CliUI/_checklist
+      hermes   "Callable[[str, list[str], list[int]], Sequence[int] | None]"
+      mercury  "collections.abc.Callable[[str, list[str], list[int]], collections.abc.Sequence[int] | None]"
+  annotations_as_text/hermes_sdk.commands:CliUI/_choose
+      hermes   "Callable[[str, list[str], int], int | None]"
+      mercury  "collections.abc.Callable[[str, list[str], int], int | None]"
+  annotations_as_text/hermes_sdk.commands:CliUI/_confirm
+      hermes   "Callable[[str, bool], bool]"
+      mercury  "collections.abc.Callable[[str, bool], bool]"
+  annotations_as_text/hermes_sdk.commands:CliUI/_model
+      hermes   "Callable[[list[str], str, str], str | None]"
+      mercury  "collections.abc.Callable[[list[str], str, str], str | None]"
+  annotations_as_text/hermes_sdk.commands:IdleTask/callback
+      hermes   "IdleHandler"
+      mercury  "collections.abc.Callable[[hermes_sdk.services.Services, 'IdleTaskRun'], str | None]"
+  annotations_as_text/hermes_sdk.commands:IdleTask/first_run
+      hermes   "Literal['defer', 'immediate']"
+      mercury  "typing.Literal['defer', 'immediate']"
+  annotations_as_text/hermes_sdk.commands:LocaleDir/path
+      hermes   "Path"
+      mercury  "pathlib.Path"
+  annotations_as_text/hermes_sdk.commands:Rpc/callback
+      hermes   "RpcHandler"
+      mercury  "collections.abc.Callable[[hermes_sdk.commands.RpcContext, collections.abc.Mapping[str, object]], object]"
+  annotations_as_text/hermes_sdk.commands:RpcContext/services
+      hermes   "Services"
+      mercury  "hermes_sdk.services.Services"
+  annotations_as_text/hermes_sdk.commands:Skill/path
+      hermes   "Path"
+      mercury  "pathlib.Path"
+  annotations_as_text/hermes_sdk.commands:SlashCommand/argument_mode
+      hermes   "Literal['options', 'text', 'mixed'] | None"
+      mercury  "typing.Literal['options', 'text', 'mixed'] | None"
+  annotations_as_text/hermes_sdk.commands:SlashCommand/busy_policy
+      hermes   "Literal['dispatch'] | None"
+      mercury  "typing.Literal['dispatch'] | None"
+  annotations_as_text/hermes_sdk.commands:SlashCommand/callback
+      hermes   "SlashHandler"
+      mercury  "collections.abc.Callable[[hermes_sdk.invocation.CommandContext, str], str | None | collections.abc.Awaitable[str | None]]"
+  annotations_as_text/hermes_sdk.hooks:Hook/event
+      hermes   "type[_E_co]"
+      mercury  "type[+_E_co]"
+  annotations_as_text/hermes_sdk.hooks:Hook/phase
+      hermes   "Literal['observe', 'transform', 'edit', 'decide']"
+      mercury  "typing.Literal['observe', 'transform', 'edit', 'decide']"
+  annotations_as_text/hermes_sdk.invocation:ToolCall/_interrupted
+      hermes   "Callable[[], bool]"
+      mercury  "collections.abc.Callable[[], bool]"
+  annotations_as_text/hermes_sdk.invocation:_Invocation/_services
+      hermes   "Services | None"
+      mercury  "hermes_sdk.services.Services | None"
+  annotations_as_text/hermes_sdk.invocation:_Invocation/_session
+      hermes   "SessionService | None"
+      mercury  "hermes_sdk.services.SessionService | None"
+  annotations_as_text/hermes_sdk.jobs:DispatchTick/result
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.jobs:Job/task_id
+      hermes   "TaskId"
+      mercury  "hermes_sdk.ids.TaskId"
+  annotations_as_text/hermes_sdk.messaging:Admitted/session_key
+      hermes   "SessionKey"
+      mercury  "hermes_sdk.ids.SessionKey"
+  annotations_as_text/hermes_sdk.messaging:Admitted/source_view
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.messaging:Approval/request_id
+      hermes   "RequestId | None"
+      mercury  "hermes_sdk.ids.RequestId | None"
+  annotations_as_text/hermes_sdk.messaging:Approval/session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.messaging:Approval/session_key
+      hermes   "SessionKey | None"
+      mercury  "hermes_sdk.ids.SessionKey | None"
+  annotations_as_text/hermes_sdk.messaging:Approval/tool_call_id
+      hermes   "ToolCallId | None"
+      mercury  "hermes_sdk.ids.ToolCallId | None"
+  annotations_as_text/hermes_sdk.messaging:Approval/turn_id
+      hermes   "TurnId | None"
+      mercury  "hermes_sdk.ids.TurnId | None"
+  annotations_as_text/hermes_sdk.messaging:ApprovalReported/cancelled
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.messaging:CommandSeen/session_key
+      hermes   "SessionKey | None"
+      mercury  "hermes_sdk.ids.SessionKey | None"
+  annotations_as_text/hermes_sdk.messaging:Inbound/ingress_variant
+      hermes   "Literal['messaging', 'producer', 'unknown']"
+      mercury  "typing.Literal['messaging', 'producer', 'unknown']"
+  annotations_as_text/hermes_sdk.messaging:Inbound/source_view
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.messaging:LoopStopped/session_key
+      hermes   "SessionKey"
+      mercury  "hermes_sdk.ids.SessionKey"
+  annotations_as_text/hermes_sdk.messaging:PlatformEvent/payload_view
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.messaging:Prompt/session_id
+      hermes   "SessionId"
+      mercury  "hermes_sdk.ids.SessionId"
+  annotations_as_text/hermes_sdk.messaging:PromptOpened/redacted_params
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.messaging:RoomActivity/member_id
+      hermes   "MemberId"
+      mercury  "hermes_sdk.ids.MemberId"
+  annotations_as_text/hermes_sdk.messaging:RoomActivity/payload_view
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.messaging:RoomActivity/room_id
+      hermes   "RoomId"
+      mercury  "hermes_sdk.ids.RoomId"
+  annotations_as_text/hermes_sdk.messaging:RoomActivity/task_id
+      hermes   "TaskId | None"
+      mercury  "hermes_sdk.ids.TaskId | None"
+  annotations_as_text/hermes_sdk.messaging:RoomActivity/thread_id
+      hermes   "ThreadId"
+      mercury  "hermes_sdk.ids.ThreadId"
+  annotations_as_text/hermes_sdk.messaging:RoomActivity/turn_id
+      hermes   "TurnId | None"
+      mercury  "hermes_sdk.ids.TurnId | None"
+  annotations_as_text/hermes_sdk.messaging:Wait/questions
+      hermes   "list[ClarifyQuestion] | None"
+      mercury  "list[hermes_sdk.messaging.ClarifyQuestion] | None"
+  annotations_as_text/hermes_sdk.messaging:Wait/request_id
+      hermes   "RequestId"
+      mercury  "hermes_sdk.ids.RequestId"
+  annotations_as_text/hermes_sdk.messaging:Wait/session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.messaging:Wait/session_key
+      hermes   "SessionKey | None"
+      mercury  "hermes_sdk.ids.SessionKey | None"
+  annotations_as_text/hermes_sdk.middleware:EffortEdit/carrier
+      hermes   "EffortCarrier | None"
+      mercury  "typing.Literal['reasoning_effort', 'reasoning', 'output_config', 'extra_body.reasoning_effort', 'extra_body.reasoning'] | None"
+  annotations_as_text/hermes_sdk.middleware:EffortEdit/effort
+      hermes   "Effort | None"
+      mercury  "typing.Literal['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] | None"
+  annotations_as_text/hermes_sdk.middleware:Forward/value
+      hermes   "Json | Unavailable"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json'] | hermes_sdk.middleware.Unavailable"
+  annotations_as_text/hermes_sdk.middleware:Middleware/event
+      hermes   "type[ToolRequest | ModelRequest]"
+      mercury  "type[hermes_sdk.middleware.ToolRequest | hermes_sdk.middleware.ModelRequest]"
+  annotations_as_text/hermes_sdk.middleware:MiddlewareContext/services
+      hermes   "Services"
+      mercury  "hermes_sdk.services.Services"
+  annotations_as_text/hermes_sdk.middleware:MiddlewareContext/session
+      hermes   "SessionService"
+      mercury  "hermes_sdk.services.SessionService"
+  annotations_as_text/hermes_sdk.middleware:ModelRequest/api_request_id
+      hermes   "ApiRequestId | None"
+      mercury  "hermes_sdk.ids.ApiRequestId | None"
+  annotations_as_text/hermes_sdk.middleware:ModelRequest/effort_carrier
+      hermes   "EffortCarrier | None"
+      mercury  "typing.Literal['reasoning_effort', 'reasoning', 'output_config', 'extra_body.reasoning_effort', 'extra_body.reasoning'] | None"
+  annotations_as_text/hermes_sdk.middleware:ModelRequest/middleware_trace
+      hermes   "list[Arguments] | None"
+      mercury  "list[dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]] | None"
+  annotations_as_text/hermes_sdk.middleware:ModelRequest/original_request
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.middleware:ModelRequest/request
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.middleware:ModelRequest/route_locality
+      hermes   "Literal['loopback', 'private', 'remote'] | None"
+      mercury  "typing.Literal['loopback', 'private', 'remote'] | None"
+  annotations_as_text/hermes_sdk.middleware:ModelRequest/session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.middleware:ModelRequest/task_id
+      hermes   "TaskId | None"
+      mercury  "hermes_sdk.ids.TaskId | None"
+  annotations_as_text/hermes_sdk.middleware:ModelRequest/turn_id
+      hermes   "TurnId | None"
+      mercury  "hermes_sdk.ids.TurnId | None"
+  annotations_as_text/hermes_sdk.middleware:ReplaceArgs/args
+      hermes   "Mapping[str, InputJson]"
+      mercury  "collections.abc.Mapping[str, bool | int | float | str | None | list['InputJson'] | tuple['InputJson', ...] | collections.abc.Mapping[str, 'InputJson']]"
+  annotations_as_text/hermes_sdk.middleware:ReplaceRequest/reasoning
+      hermes   "EffortEdit | None"
+      mercury  "hermes_sdk.middleware.EffortEdit | None"
+  annotations_as_text/hermes_sdk.middleware:ReplaceRequest/request
+      hermes   "Mapping[str, InputJson]"
+      mercury  "collections.abc.Mapping[str, bool | int | float | str | None | list['InputJson'] | tuple['InputJson', ...] | collections.abc.Mapping[str, 'InputJson']]"
+  annotations_as_text/hermes_sdk.middleware:Return/value
+      hermes   "InputJson"
+      mercury  "bool | int | float | str | None | list['InputJson'] | tuple['InputJson', ...] | collections.abc.Mapping[str, 'InputJson']"
+  annotations_as_text/hermes_sdk.middleware:ToolRequest/original_args
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.models:AccountUsage/windows
+      hermes   "tuple[UsageWindow, ...]"
+      mercury  "tuple[hermes_sdk.models.UsageWindow, ...]"
+  annotations_as_text/hermes_sdk.models:CallUsage/reported
+      hermes   "Mapping[str, object]"
+      mercury  "collections.abc.Mapping[str, object]"
+  annotations_as_text/hermes_sdk.models:UsageCost/notes
+      hermes   "NotRequired[tuple[str, ...]]"
+      mercury  "typing.NotRequired[tuple[str, ...]]"
+  annotations_as_text/hermes_sdk.models:UsageCost/status
+      hermes   "Literal['actual', 'estimated', 'included', 'unknown']"
+      mercury  "typing.Literal['actual', 'estimated', 'included', 'unknown']"
+  annotations_as_text/hermes_sdk.models:UsageWindow/scope
+      hermes   "Literal['account', 'model']"
+      mercury  "typing.Literal['account', 'model']"
+  annotations_as_text/hermes_sdk.platform:Button/callback
+      hermes   "ButtonHandler"
+      mercury  "collections.abc.Callable[[hermes_sdk.services.Services, 'ButtonPress'], str | None | collections.abc.Awaitable[str | None]]"
+  annotations_as_text/hermes_sdk.platform:HttpRoute/callback
+      hermes   "RouteHandler"
+      mercury  "collections.abc.Callable[[hermes_sdk.services.Services, 'RouteRequest'], 'RouteResponse | Awaitable[RouteResponse]']"
+  annotations_as_text/hermes_sdk.platform:HttpRoute/method
+      hermes   "HttpMethod"
+      mercury  "typing.Literal['GET', 'POST', 'PUT', 'PATCH', 'DELETE']"
+  annotations_as_text/hermes_sdk.platform:Platform/available
+      hermes   "Callable[[], bool] | Callable[[Services], bool]"
+      mercury  "collections.abc.Callable[[], bool] | collections.abc.Callable[[hermes_sdk.services.Services], bool]"
+  annotations_as_text/hermes_sdk.platform:Platform/create
+      hermes   "Callable[[Services], 'PlatformAdapter']"
+      mercury  "collections.abc.Callable[[hermes_sdk.services.Services], 'PlatformAdapter']"
+  annotations_as_text/hermes_sdk.plugin:Subscription/callback
+      hermes   "Callable[..., object]"
+      mercury  "collections.abc.Callable[..., object]"
+  annotations_as_text/hermes_sdk.plugin:Subscription/hook
+      hermes   "Hook[object, object]"
+      mercury  "hermes_sdk.hooks.Hook[object, object]"
+  annotations_as_text/hermes_sdk.plugin:Wrapper/callback
+      hermes   "Callable[..., object]"
+      mercury  "collections.abc.Callable[..., object]"
+  annotations_as_text/hermes_sdk.plugin:Wrapper/target
+      hermes   "Middleware[Callable[..., object]]"
+      mercury  "hermes_sdk.middleware.Middleware[collections.abc.Callable[..., object]]"
+  annotations_as_text/hermes_sdk.services:Completion/cost
+      hermes   "UsageCost | None"
+      mercury  "hermes_sdk.models.UsageCost | None"
+  annotations_as_text/hermes_sdk.services:Completion/data
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.services:HttpResponse/headers
+      hermes   "Mapping[str, str]"
+      mercury  "collections.abc.Mapping[str, str]"
+  annotations_as_text/hermes_sdk.services:McpResult/result
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.services:McpResult/structured
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.services:ModelServices/_directory
+      hermes   "Callable[[], Path]"
+      mercury  "collections.abc.Callable[[], pathlib.Path]"
+  annotations_as_text/hermes_sdk.services:ModelServices/secrets
+      hermes   "SecretsReader"
+      mercury  "hermes_sdk.services.SecretsReader"
+  annotations_as_text/hermes_sdk.services:OAuthStatus/state
+      hermes   "OAuthState"
+      mercury  "typing.Literal['signed_in', 'signed_out', 'sign_in_needed', 'revoked']"
+  annotations_as_text/hermes_sdk.services:PostedMessage/_edit
+      hermes   "Callable[[str, str], 'PostedMessage']"
+      mercury  "collections.abc.Callable[[str, str], 'PostedMessage']"
+  annotations_as_text/hermes_sdk.services:Services/_directory
+      hermes   "Callable[[], Path]"
+      mercury  "collections.abc.Callable[[], pathlib.Path]"
+  annotations_as_text/hermes_sdk.services:Services/_has_provider
+      hermes   "Callable[[str, str], bool]"
+      mercury  "collections.abc.Callable[[str, str], bool]"
+  annotations_as_text/hermes_sdk.services:Services/_home
+      hermes   "Callable[[], Path]"
+      mercury  "collections.abc.Callable[[], pathlib.Path]"
+  annotations_as_text/hermes_sdk.services:Services/_inventory
+      hermes   "Callable[[], 'PluginInventory']"
+      mercury  "collections.abc.Callable[[], 'PluginInventory']"
+  annotations_as_text/hermes_sdk.services:Services/_media
+      hermes   "Callable[[MediaKind], Path]"
+      mercury  "collections.abc.Callable[[typing.Literal['audio', 'images', 'videos']], pathlib.Path]"
+  annotations_as_text/hermes_sdk.services:Services/_media_service
+      hermes   "Callable[[], MediaService]"
+      mercury  "collections.abc.Callable[[], hermes_sdk.services.MediaService]"
+  annotations_as_text/hermes_sdk.services:Services/_process_role
+      hermes   "Callable[[], ProcessRole]"
+      mercury  "collections.abc.Callable[[], typing.Literal['gateway', 'tui', 'cli', 'worker']]"
+  annotations_as_text/hermes_sdk.services:Services/_profiles
+      hermes   "Callable[[], Profiles]"
+      mercury  "collections.abc.Callable[[], hermes_sdk.services.Profiles]"
+  annotations_as_text/hermes_sdk.services:Services/_skills
+      hermes   "Callable[[], tuple[SkillInfo, ...]]"
+      mercury  "collections.abc.Callable[[], tuple[hermes_sdk.services.SkillInfo, ...]]"
+  annotations_as_text/hermes_sdk.services:Services/backends
+      hermes   "Backends"
+      mercury  "hermes_sdk.services.Backends"
+  annotations_as_text/hermes_sdk.services:Services/cron
+      hermes   "CronService"
+      mercury  "hermes_sdk.services.CronService"
+  annotations_as_text/hermes_sdk.services:Services/host_settings
+      hermes   "HostSettings"
+      mercury  "hermes_sdk.services.HostSettings"
+  annotations_as_text/hermes_sdk.services:Services/http
+      hermes   "HttpService"
+      mercury  "hermes_sdk.services.HttpService"
+  annotations_as_text/hermes_sdk.services:Services/llm
+      hermes   "LlmService"
+      mercury  "hermes_sdk.services.LlmService"
+  annotations_as_text/hermes_sdk.services:Services/mcp
+      hermes   "McpService"
+      mercury  "hermes_sdk.services.McpService"
+  annotations_as_text/hermes_sdk.services:Services/models
+      hermes   "ModelFacts"
+      mercury  "hermes_sdk.models.ModelFacts"
+  annotations_as_text/hermes_sdk.services:Services/oauth
+      hermes   "OAuthService"
+      mercury  "hermes_sdk.services.OAuthService"
+  annotations_as_text/hermes_sdk.services:Services/policy
+      hermes   "PolicyService"
+      mercury  "hermes_sdk.services.PolicyService"
+  annotations_as_text/hermes_sdk.services:Services/redaction
+      hermes   "RedactionService"
+      mercury  "hermes_sdk.services.RedactionService"
+  annotations_as_text/hermes_sdk.services:Services/secrets
+      hermes   "SecretsService"
+      mercury  "hermes_sdk.services.SecretsService"
+  annotations_as_text/hermes_sdk.services:Services/sessions
+      hermes   "SessionReader"
+      mercury  "hermes_sdk.services.SessionReader"
+  annotations_as_text/hermes_sdk.services:Services/settings
+      hermes   "SettingsService"
+      mercury  "hermes_sdk.services.SettingsService"
+  annotations_as_text/hermes_sdk.services:Services/state
+      hermes   "StateService"
+      mercury  "hermes_sdk.services.StateService"
+  annotations_as_text/hermes_sdk.services:Services/tools
+      hermes   "ToolsService"
+      mercury  "hermes_sdk.services.ToolsService"
+  annotations_as_text/hermes_sdk.services:SessionService/_ask
+      hermes   "Callable[[str, Sequence[Choice]], str | None]"
+      mercury  "collections.abc.Callable[[str, collections.abc.Sequence[hermes_sdk.services.Choice]], str | None]"
+  annotations_as_text/hermes_sdk.services:SessionService/_cron
+      hermes   "Callable[[], 'CronExecution | None']"
+      mercury  "collections.abc.Callable[[], 'CronExecution | None']"
+  annotations_as_text/hermes_sdk.services:SessionService/_cwd
+      hermes   "Callable[[], str]"
+      mercury  "collections.abc.Callable[[], str]"
+  annotations_as_text/hermes_sdk.services:SessionService/_identity
+      hermes   "Callable[[], tuple[str, SessionOrigin | None]]"
+      mercury  "collections.abc.Callable[[], tuple[str, hermes_sdk.services.SessionOrigin | None]]"
+  annotations_as_text/hermes_sdk.services:SessionService/_inject
+      hermes   "Callable[[str], bool]"
+      mercury  "collections.abc.Callable[[str], bool]"
+  annotations_as_text/hermes_sdk.services:SessionService/_post
+      hermes   "Callable[[str], PostedMessage]"
+      mercury  "collections.abc.Callable[[str], hermes_sdk.services.PostedMessage]"
+  annotations_as_text/hermes_sdk.services:SessionService/_surface
+      hermes   "Callable[[], str]"
+      mercury  "collections.abc.Callable[[], str]"
+  annotations_as_text/hermes_sdk.services:SetupContext/_on_unload
+      hermes   "Callable[[Callable[[], None]], object]"
+      mercury  "collections.abc.Callable[[collections.abc.Callable[[], None]], object]"
+  annotations_as_text/hermes_sdk.services:SetupContext/_spawn
+      hermes   "Callable[[Coroutine[object, object, object], str | None], None]"
+      mercury  "collections.abc.Callable[[collections.abc.Coroutine[object, object, object], str | None], None]"
+  annotations_as_text/hermes_sdk.services:SetupContext/services
+      hermes   "Services"
+      mercury  "hermes_sdk.services.Services"
+  annotations_as_text/hermes_sdk.services:SkillInfo/path
+      hermes   "Path"
+      mercury  "pathlib.Path"
+  annotations_as_text/hermes_sdk.snapshots:ApiFailed/error
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.snapshots:ApiFailed/request_preview
+      hermes   "Arguments | None"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']] | None"
+  annotations_as_text/hermes_sdk.snapshots:ApiReceived/assistant_message
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.snapshots:ApiReceived/cost
+      hermes   "UsageCost | None"
+      mercury  "hermes_sdk.models.UsageCost | None"
+  annotations_as_text/hermes_sdk.snapshots:ApiReceived/moa_references
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.snapshots:ApiReceived/response_preview
+      hermes   "Arguments | None"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']] | None"
+  annotations_as_text/hermes_sdk.snapshots:ApiReceived/usage
+      hermes   "Arguments | None"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']] | None"
+  annotations_as_text/hermes_sdk.snapshots:ApiSending/conversation_history
+      hermes   "list[Json]"
+      mercury  "list[bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.snapshots:ApiSending/middleware_trace
+      hermes   "list[Arguments] | None"
+      mercury  "list[dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]] | None"
+  annotations_as_text/hermes_sdk.snapshots:ApiSending/request_messages
+      hermes   "list[Json]"
+      mercury  "list[bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.snapshots:ApiSending/request_preview
+      hermes   "Arguments | None"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']] | None"
+  annotations_as_text/hermes_sdk.snapshots:ApiSending/system_prompt
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.snapshots:ApiSending/user_message
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.snapshots:Attempt/api_request_id
+      hermes   "ApiRequestId | None"
+      mercury  "hermes_sdk.ids.ApiRequestId | None"
+  annotations_as_text/hermes_sdk.snapshots:Aux/plugin_id
+      hermes   "PluginId | None"
+      mercury  "hermes_sdk.ids.PluginId | None"
+  annotations_as_text/hermes_sdk.snapshots:AuxFinished/cost
+      hermes   "UsageCost | None"
+      mercury  "hermes_sdk.models.UsageCost | None"
+  annotations_as_text/hermes_sdk.snapshots:AuxFinished/response_preview
+      hermes   "Arguments | None"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']] | None"
+  annotations_as_text/hermes_sdk.snapshots:AuxFinished/usage
+      hermes   "Arguments | None"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']] | None"
+  annotations_as_text/hermes_sdk.snapshots:AuxSending/request_messages
+      hermes   "list[Json]"
+      mercury  "list[bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.snapshots:AuxSending/request_preview
+      hermes   "Arguments | None"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']] | None"
+  annotations_as_text/hermes_sdk.snapshots:AuxSending/system_prompt
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.snapshots:BackgroundReview/session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:Call/api_request_id
+      hermes   "ApiRequestId | None"
+      mercury  "hermes_sdk.ids.ApiRequestId | None"
+  annotations_as_text/hermes_sdk.snapshots:Call/args
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.snapshots:Call/conversation_id
+      hermes   "ConversationId | None"
+      mercury  "hermes_sdk.ids.ConversationId | None"
+  annotations_as_text/hermes_sdk.snapshots:Call/session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:Call/task_id
+      hermes   "TaskId | None"
+      mercury  "hermes_sdk.ids.TaskId | None"
+  annotations_as_text/hermes_sdk.snapshots:Call/tool_call_id
+      hermes   "ToolCallId | None"
+      mercury  "hermes_sdk.ids.ToolCallId | None"
+  annotations_as_text/hermes_sdk.snapshots:Call/turn_id
+      hermes   "TurnId | None"
+      mercury  "hermes_sdk.ids.TurnId | None"
+  annotations_as_text/hermes_sdk.snapshots:Child/child_session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:Child/parent_session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:Child/parent_turn_id
+      hermes   "TurnId | None"
+      mercury  "hermes_sdk.ids.TurnId | None"
+  annotations_as_text/hermes_sdk.snapshots:ChildFinished/child_summary
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.snapshots:ChildFinished/tool_call_history
+      hermes   "list[Arguments]"
+      mercury  "list[dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]]"
+  annotations_as_text/hermes_sdk.snapshots:ChildRequested/child_subagent_id
+      hermes   "SubagentId"
+      mercury  "hermes_sdk.ids.SubagentId"
+  annotations_as_text/hermes_sdk.snapshots:ChildRequested/parent_subagent_id
+      hermes   "SubagentId | None"
+      mercury  "hermes_sdk.ids.SubagentId | None"
+  annotations_as_text/hermes_sdk.snapshots:ClassifyFailure/body_preview
+      hermes   "Arguments"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.snapshots:Compacted/old_session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:Compacted/session_id
+      hermes   "SessionId"
+      mercury  "hermes_sdk.ids.SessionId"
+  annotations_as_text/hermes_sdk.snapshots:SessionClosing/reason
+      hermes   "CloseReason | None"
+      mercury  "typing.Literal['shutdown', 'new_session', 'expired', 'closed'] | None"
+  annotations_as_text/hermes_sdk.snapshots:SessionClosing/session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:SessionOpened/reason
+      hermes   "Literal['create', 'resume']"
+      mercury  "typing.Literal['create', 'resume']"
+  annotations_as_text/hermes_sdk.snapshots:SessionOpened/session_id
+      hermes   "SessionId"
+      mercury  "hermes_sdk.ids.SessionId"
+  annotations_as_text/hermes_sdk.snapshots:SessionReset/new_session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:SessionReset/old_session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:SessionStarted/session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:SessionsDeleted/session_id
+      hermes   "SessionId"
+      mercury  "hermes_sdk.ids.SessionId"
+  annotations_as_text/hermes_sdk.snapshots:SkillChanged/provenance
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.snapshots:SkillChanged/session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:SkillChanged/task_id
+      hermes   "TaskId | None"
+      mercury  "hermes_sdk.ids.TaskId | None"
+  annotations_as_text/hermes_sdk.snapshots:SteerDrained/session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:SteerDrained/stage
+      hermes   "Literal['before_request', 'after_tools']"
+      mercury  "typing.Literal['before_request', 'after_tools']"
+  annotations_as_text/hermes_sdk.snapshots:SteerDrained/turn_id
+      hermes   "TurnId | None"
+      mercury  "hermes_sdk.ids.TurnId | None"
+  annotations_as_text/hermes_sdk.snapshots:Stream/session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:Stream/turn_id
+      hermes   "TurnId | None"
+      mercury  "hermes_sdk.ids.TurnId | None"
+  annotations_as_text/hermes_sdk.snapshots:StreamDelta/kind
+      hermes   "Literal['text', 'reasoning']"
+      mercury  "typing.Literal['text', 'reasoning']"
+  annotations_as_text/hermes_sdk.snapshots:TerminalOutput/task_id
+      hermes   "TaskId | None"
+      mercury  "hermes_sdk.ids.TaskId | None"
+  annotations_as_text/hermes_sdk.snapshots:TerminalOutput/tool_call_id
+      hermes   "ToolCallId | None"
+      mercury  "hermes_sdk.ids.ToolCallId | None"
+  annotations_as_text/hermes_sdk.snapshots:ToolFinished/result
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.snapshots:ToolResultReady/result
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.snapshots:TracedCall/middleware_trace
+      hermes   "list[Arguments] | None"
+      mercury  "list[dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]] | None"
+  annotations_as_text/hermes_sdk.snapshots:Turn/session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:Turn/task_id
+      hermes   "TaskId | None"
+      mercury  "hermes_sdk.ids.TaskId | None"
+  annotations_as_text/hermes_sdk.snapshots:Turn/turn_id
+      hermes   "TurnId | None"
+      mercury  "hermes_sdk.ids.TurnId | None"
+  annotations_as_text/hermes_sdk.snapshots:TurnInput/conversation_history
+      hermes   "list[Json]"
+      mercury  "list[bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.snapshots:TurnInput/parent_session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.snapshots:TurnInput/sender_id
+      hermes   "SenderId | None"
+      mercury  "hermes_sdk.ids.SenderId | None"
+  annotations_as_text/hermes_sdk.snapshots:TurnInput/user_message
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.snapshots:TurnReply/conversation_history
+      hermes   "list[Json]"
+      mercury  "list[bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+  annotations_as_text/hermes_sdk.snapshots:TurnReply/review_signals
+      hermes   "Arguments | None"
+      mercury  "dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']] | None"
+  annotations_as_text/hermes_sdk.snapshots:TurnReply/user_message
+      hermes   "Json"
+      mercury  "bool | int | float | str | None | list['Json'] | dict[str, 'Json']"
+  annotations_as_text/hermes_sdk.snapshots:VerifyStop/session_id
+      hermes   "SessionId | None"
+      mercury  "hermes_sdk.ids.SessionId | None"
+  annotations_as_text/hermes_sdk.surface:ApprovalDecision/choice
+      hermes   "ApprovalChoice"
+      mercury  "typing.Literal['once', 'session', 'always', 'deny']"
+  annotations_as_text/hermes_sdk.surface:ApprovalRequest/allowed_choices
+      hermes   "tuple[ApprovalChoice, ...]"
+      mercury  "tuple[typing.Literal['once', 'session', 'always', 'deny'], ...]"
+  annotations_as_text/hermes_sdk.surface:ApprovalTransport/present
+      hermes   "Presenter"
+      mercury  "collections.abc.Callable[[hermes_sdk.surface.ApprovalRequest], hermes_sdk.surface.ApprovalDecision | collections.abc.Awaitable[hermes_sdk.surface.ApprovalDecision]]"
+  annotations_as_text/hermes_sdk.surface:SessionEnv/resolver
+      hermes   "Resolver"
+      mercury  "collections.abc.Callable[[str], collections.abc.Mapping[str, str | None] | None]"
+  annotations_as_text/hermes_sdk.surface:SystemPromptSection/content
+      hermes   "PromptContent"
+      mercury  "str | collections.abc.Callable[[hermes_sdk.surface.PromptSession], str]"
+== class_dictionary_names: 3992 values compared, 174 differ
+  class_dictionary_names/hermes_sdk.actions:AddContext
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "text"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "text"]
+  class_dictionary_names/hermes_sdk.actions:Allow
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__"]
+  class_dictionary_names/hermes_sdk.actions:BlockTurn
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "message"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "message"]
+  class_dictionary_names/hermes_sdk.actions:Classification
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "error_context", "message", "reason", "retryable", "should_compress", "should_fall
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "error_context", "message", "reason", "retryable", "should_compress", "should_fallback", "should_rotate_credential"]
+  class_dictionary_names/hermes_sdk.actions:ContinueTurn
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "message"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "message"]
+  class_dictionary_names/hermes_sdk.actions:FailoverReason
+      hermes   ["__doc__", "__firstlineno__", "__format__", "__module__", "__new__", "__static_attributes__", "__str__", "_generate_next_value_", "_hashable_values_", "_member_map_", "_member_names_", "_member_type_", "_new_member_", "_unhashable_values_", "_unhashable_values_map_", "_use_args_", "_value2member_map_", "_value_repr_", "auth", "auth_permanent", "billing", "content_policy_blocked", "context_overflo
+      mercury  ["__doc__", "__format__", "__module__", "__new__", "__str__", "_generate_next_value_", "_hashable_values_", "_member_map_", "_member_names_", "_member_type_", "_new_member_", "_unhashable_values_", "_unhashable_values_map_", "_use_args_", "_value2member_map_", "_value_repr_", "auth", "auth_permanent", "billing", "content_policy_blocked", "context_overflow", "data_policy_denied", "format_error", "g
+  class_dictionary_names/hermes_sdk.actions:Handled
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "reply"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "reply"]
+  class_dictionary_names/hermes_sdk.actions:ModifyArgs
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "patch"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "patch"]
+  class_dictionary_names/hermes_sdk.actions:Notice
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "text"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "text"]
+  class_dictionary_names/hermes_sdk.actions:ReplaceOutput
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "text"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "text"]
+  class_dictionary_names/hermes_sdk.actions:ReplaceResult
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "text"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "text"]
+  class_dictionary_names/hermes_sdk.actions:RequestApproval
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "message", "rule_key"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "message", "rule_key"]
+  class_dictionary_names/hermes_sdk.actions:RewriteText
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "text"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "text"]
+  class_dictionary_names/hermes_sdk.actions:Skip
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "reason"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "reason"]
+  class_dictionary_names/hermes_sdk.actions:SkipSkills
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__"]
+  class_dictionary_names/hermes_sdk.actions:ToolBlock
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "message"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "message"]
+  class_dictionary_names/hermes_sdk.actions:TranscriptionOverrides
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "language", "model", "prompt"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "language", "model", "prompt"]
+  class_dictionary_names/hermes_sdk.commands:AuxiliaryTask
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "defaults", "description", "display_name", "inherit_from", "name"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "defaults", "description", "display_name", "inherit_from", "name"]
+  class_dictionary_names/hermes_sdk.commands:CliArgument
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__post_init__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "_validate_values", "choices", "default", "flag", "help", "kind",
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__post_init__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "_validate_values", "choices", "default", "flag", "help", "kind", "name", "negatable", "optional", "repeat"]
+  class_dictionary_names/hermes_sdk.commands:CliCommand
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "arguments", "callback", "description", "name"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "arguments", "callback", "description", "name"]
+  class_dictionary_names/hermes_sdk.commands:CliContext
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "_echo", "_wait", "echo", "plugin_id", "services", "ui", "wait"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "_echo", "_wait", "echo", "plugin_id", "services", "ui", "wait"]
+  class_dictionary_names/hermes_sdk.commands:CliResult
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__post_init__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "status", "text"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__post_init__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "status", "text"]
+  class_dictionary_names/hermes_sdk.commands:CliUI
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "_ask", "_checklist", "_choose", "_confirm", "_labels", "_model", "ask", "checklis
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "_ask", "_checklist", "_choose", "_confirm", "_labels", "_model", "ask", "checklist", "choose", "confirm", "prompt_model"]
+  class_dictionary_names/hermes_sdk.commands:IdleTask
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "callback", "first_run", "interval_hours", "min_idle_hours", "name"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "callback", "first_run", "interval_hours", "min_idle_hours", "name"]
+  class_dictionary_names/hermes_sdk.commands:LocaleDir
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "name", "path", "resolve"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "name", "path", "resolve"]
+  class_dictionary_names/hermes_sdk.commands:Rpc
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "callback", "name"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "callback", "name"]
+  class_dictionary_names/hermes_sdk.commands:RpcContext
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "services", "session_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "services", "session_id"]
+  class_dictionary_names/hermes_sdk.commands:Skill
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "description", "name", "path", "resolve"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "description", "name", "path", "resolve"]
+  class_dictionary_names/hermes_sdk.commands:SlashCommand
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "args_hint", "argument_mode", "busy_policy", "callback", "description", "name"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "args_hint", "argument_mode", "busy_policy", "callback", "description", "name"]
+  class_dictionary_names/hermes_sdk.hooks:Hook
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__orig_bases__", "__parameters__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "_accepts", "_event_type", "actions", "event",
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__orig_bases__", "__parameters__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "_accepts", "_event_type", "actions", "event", "name", "phase", "restore", "snapshot"]
+  class_dictionary_names/hermes_sdk.hooks:OutputHook
+      hermes   ["__dict__", "__doc__", "__firstlineno__", "__module__", "__orig_bases__", "__parameters__", "__static_attributes__", "__weakref__"]
+      mercury  ["__dict__", "__doc__", "__module__", "__orig_bases__", "__parameters__", "__weakref__"]
+  class_dictionary_names/hermes_sdk.invocation:CommandContext
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "ask_choice", "platform", "session_id", "session_key", "source"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "ask_choice", "platform", "session_id", "session_key", "source"]
+  class_dictionary_names/hermes_sdk.invocation:HookContext
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "plugin_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "plugin_id"]
+  class_dictionary_names/hermes_sdk.invocation:ToolCall
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "_interrupted", "interrupted", "session_id", "task_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "_interrupted", "interrupted", "session_id", "task_id"]
+  class_dictionary_names/hermes_sdk.invocation:_Invocation
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "_services", "_session", "services", "session"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "_services", "_session", "services", "session"]
+  class_dictionary_names/hermes_sdk.jobs:DispatchTick
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "board", "dry_run", "outcome", "profile_name", "result"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "board", "dry_run", "outcome", "profile_name", "result"]
+  class_dictionary_names/hermes_sdk.jobs:Job
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "assignee", "board", "profile_name", "run_id", "task_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "assignee", "board", "profile_name", "run_id", "task_id"]
+  class_dictionary_names/hermes_sdk.jobs:StaleClaim
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "heartbeat_stale", "retry_status", "worker_pid"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "heartbeat_stale", "retry_status", "worker_pid"]
+  class_dictionary_names/hermes_sdk.jobs:TaskBlocked
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "reason"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "reason"]
+  class_dictionary_names/hermes_sdk.jobs:TaskClaimed
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__"]
+  class_dictionary_names/hermes_sdk.jobs:TaskCompleted
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "summary"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "summary"]
+  class_dictionary_names/hermes_sdk.jobs:TaskUpdated
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "changed_fields"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "changed_fields"]
+  class_dictionary_names/hermes_sdk.jobs:WorkerExited
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "exit_code", "exit_kind", "outcome", "retry_status", "worker_pid"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "exit_code", "exit_kind", "outcome", "retry_status", "worker_pid"]
+  class_dictionary_names/hermes_sdk.jobs:WorkerSpawned
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "worker_pid"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "worker_pid"]
+  class_dictionary_names/hermes_sdk.messaging:Admitted
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "message_id", "platform", "session_key", "source_view", "text"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "message_id", "platform", "session_key", "source_view", "text"]
+  class_dictionary_names/hermes_sdk.messaging:Approval
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "coalesced", "command", "description", "pattern_key", "pattern_keys", "request_id"
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "coalesced", "command", "description", "pattern_key", "pattern_keys", "request_id", "session_id", "session_key", "surface", "t
+  class_dictionary_names/hermes_sdk.messaging:ApprovalReported
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "cancelled", "choice", "decided_by"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "cancelled", "choice", "decided_by"]
+  class_dictionary_names/hermes_sdk.messaging:ApprovalRequested
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__"]
+  class_dictionary_names/hermes_sdk.messaging:ClarifyQuestion
+      hermes   ["__annotate_func__", "__dict__", "__doc__", "__firstlineno__", "__module__", "__mutable_keys__", "__optional_keys__", "__orig_bases__", "__readonly_keys__", "__required_keys__", "__static_attributes__", "__total__", "__weakref__"]
+      mercury  ["__annotate_func__", "__dict__", "__doc__", "__module__", "__mutable_keys__", "__optional_keys__", "__orig_bases__", "__readonly_keys__", "__required_keys__", "__total__", "__weakref__"]
+  class_dictionary_names/hermes_sdk.messaging:CommandSeen
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "alias_used", "args_raw", "command", "platform", "session_key", "surface"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "alias_used", "args_raw", "command", "platform", "session_key", "surface"]
+  class_dictionary_names/hermes_sdk.messaging:HumanWaitEnded
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "outcome"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "outcome"]
+  class_dictionary_names/hermes_sdk.messaging:HumanWaitStarted
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__"]
+  class_dictionary_names/hermes_sdk.messaging:Inbound
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "ingress_variant", "kind", "media_descriptors", "message_id", "reply_ref", "source
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "ingress_variant", "kind", "media_descriptors", "message_id", "reply_ref", "source_view", "text"]
+  class_dictionary_names/hermes_sdk.messaging:LoopStopped
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "invalidation_reason", "platform", "reason", "session_key"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "invalidation_reason", "platform", "reason", "session_key"]
+  class_dictionary_names/hermes_sdk.messaging:PlatformEvent
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "event_type", "payload_view", "platform"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "event_type", "payload_view", "platform"]
+  class_dictionary_names/hermes_sdk.messaging:Prompt
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "execution_generation", "kind", "prompt_id", "session_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "execution_generation", "kind", "prompt_id", "session_id"]
+  class_dictionary_names/hermes_sdk.messaging:PromptOpened
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "redacted_params"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "redacted_params"]
+  class_dictionary_names/hermes_sdk.messaging:PromptSettled
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "reason"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "reason"]
+  class_dictionary_names/hermes_sdk.messaging:RoomActivity
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "execution_generation", "kind", "member_id", "payload_view", "room_id", "seq", "ta
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "execution_generation", "kind", "member_id", "payload_view", "room_id", "seq", "task_id", "thread_id", "turn_id"]
+  class_dictionary_names/hermes_sdk.messaging:Transcribing
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "language", "model", "prompt", "provider", "source"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "language", "model", "prompt", "provider", "source"]
+  class_dictionary_names/hermes_sdk.messaging:Wait
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "kind", "platform", "prompt", "questions", "request_id", "session_id", "session_ke
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "kind", "platform", "prompt", "questions", "request_id", "session_id", "session_key"]
+  class_dictionary_names/hermes_sdk.middleware:BlockRequest
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "message"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "message"]
+  class_dictionary_names/hermes_sdk.middleware:EffortEdit
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "carrier", "effort", "enabled"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "carrier", "effort", "enabled"]
+  class_dictionary_names/hermes_sdk.middleware:Forward
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__post_init__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "lossy", "value"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__post_init__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "lossy", "value"]
+  class_dictionary_names/hermes_sdk.middleware:Middleware
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__orig_bases__", "__parameters__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "event", "execution", "name"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__orig_bases__", "__parameters__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "event", "execution", "name"]
+  class_dictionary_names/hermes_sdk.middleware:MiddlewareContext
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "plugin_id", "services", "session"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "plugin_id", "services", "session"]
+  class_dictionary_names/hermes_sdk.middleware:ModelExecution
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__"]
+  class_dictionary_names/hermes_sdk.middleware:ModelRequest
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "api_call_count", "api_mode", "api_request_id", "base_url", "effort", "effort_carr
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "api_call_count", "api_mode", "api_request_id", "base_url", "effort", "effort_carrier", "has_private_fields", "middleware_trac
+  class_dictionary_names/hermes_sdk.middleware:ReplaceArgs
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "args"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "args"]
+  class_dictionary_names/hermes_sdk.middleware:ReplaceRequest
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "reasoning", "request"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "reasoning", "request"]
+  class_dictionary_names/hermes_sdk.middleware:Return
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "value"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "value"]
+  class_dictionary_names/hermes_sdk.middleware:ToolExecution
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "route"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "route"]
+  class_dictionary_names/hermes_sdk.middleware:ToolRequest
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "original_args"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "original_args"]
+  class_dictionary_names/hermes_sdk.middleware:Unavailable
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__"]
+  class_dictionary_names/hermes_sdk.middleware:_Trace
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "name", "reason", "source"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "name", "reason", "source"]
+  class_dictionary_names/hermes_sdk.models:AccountUsage
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "details", "fetched_at", "plan", "provider", "title", "unavailable_reason", "windo
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "details", "fetched_at", "plan", "provider", "title", "unavailable_reason", "windows"]
+  class_dictionary_names/hermes_sdk.models:CallUsage
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "cache_read_tokens", "cache_write_tokens", "input_tokens", "output_tokens", "reaso
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "cache_read_tokens", "cache_write_tokens", "input_tokens", "output_tokens", "reasoning_tokens", "reported"]
+  class_dictionary_names/hermes_sdk.models:ModelFacts
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "account_usage", "efforts", "known", "models", "providers", "route"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "account_usage", "efforts", "known", "models", "providers", "route"]
+  class_dictionary_names/hermes_sdk.models:ModelRoute
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "model", "provider"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "model", "provider"]
+  class_dictionary_names/hermes_sdk.models:ProviderRow
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "base_url", "custom", "id", "label"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "base_url", "custom", "id", "label"]
+  class_dictionary_names/hermes_sdk.models:RequestContext
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "auxiliary", "delegated_child", "effort", "model"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "auxiliary", "delegated_child", "effort", "model"]
+  class_dictionary_names/hermes_sdk.models:UsageCost
+      hermes   ["__annotate_func__", "__dict__", "__doc__", "__firstlineno__", "__module__", "__mutable_keys__", "__optional_keys__", "__orig_bases__", "__readonly_keys__", "__required_keys__", "__static_attributes__", "__total__", "__weakref__"]
+      mercury  ["__annotate_func__", "__dict__", "__doc__", "__module__", "__mutable_keys__", "__optional_keys__", "__orig_bases__", "__readonly_keys__", "__required_keys__", "__total__", "__weakref__"]
+  class_dictionary_names/hermes_sdk.models:UsageWindow
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "detail", "label", "reset_at", "scope", "used_percent"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "detail", "label", "reset_at", "scope", "used_percent"]
+  class_dictionary_names/hermes_sdk.platform:Button
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__post_init__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "callback", "prefix"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__post_init__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "callback", "prefix"]
+  class_dictionary_names/hermes_sdk.platform:HttpRoute
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__post_init__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "callback", "method", "path"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__post_init__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "callback", "method", "path"]
+  class_dictionary_names/hermes_sdk.platform:Platform
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__is_pydantic_dataclass__", "__match_args__", "__module__", "__post_init__", "__pydantic_complete__", "__pydantic_config__", "__pydantic_core_schema__", "__pydantic_decorators__", "__pydantic_fields__", "__pyd
+      mercury  ["__annotations__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__is_pydantic_dataclass__", "__match_args__", "__module__", "__post_init__", "__pydantic_complete__", "__pydantic_config__", "__pydantic_core_schema__", "__pydantic_decorators__", "__pydantic_fields__", "__pydantic_fields_complete__", "__pydantic_serializ
+  class_dictionary_names/hermes_sdk.plugin:Blueprint
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "category", "deliver_default", "description", "key", "prompt_template", "schedule_
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "category", "deliver_default", "description", "key", "prompt_template", "schedule_template", "skills", "slots", "tags", "title
+  class_dictionary_names/hermes_sdk.plugin:Subscription
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "callback", "hold_stream", "hook"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "callback", "hold_stream", "hook"]
+  class_dictionary_names/hermes_sdk.plugin:Wrapper
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "callback", "target"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "callback", "target"]
+  class_dictionary_names/hermes_sdk.projection:Event
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__post_init__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "empty_ids", "present"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__post_init__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "empty_ids", "present"]
+  class_dictionary_names/hermes_sdk.projection:_Copy
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__doc__", "__eq__", "__firstlineno__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__slots__", "__static_attributes__", "detach", "remaining"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__doc__", "__eq__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__slots__", "detach", "remaining"]
+  class_dictionary_names/hermes_sdk.services:BackendInfo
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "available", "label", "name", "reason", "route_keys", "summary"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "available", "label", "name", "reason", "route_keys", "summary"]
+  class_dictionary_names/hermes_sdk.services:Backends
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "config", "list", "section", "select", "selected", "update_config"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "config", "list", "section", "select", "selected", "update_config"]
+  class_dictionary_names/hermes_sdk.services:Choice
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "description", "label", "value"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "description", "label", "value"]
+  class_dictionary_names/hermes_sdk.services:Completion
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "cost", "data", "input_tokens", "model", "output_tokens", "provider", "text"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "cost", "data", "input_tokens", "model", "output_tokens", "provider", "text"]
+  class_dictionary_names/hermes_sdk.services:CronJob
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "deliver", "id", "last_run_at", "last_status", "name", "next_run_at", "prompt", "s
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "deliver", "id", "last_run_at", "last_status", "name", "next_run_at", "prompt", "schedule", "skills", "state"]
+  class_dictionary_names/hermes_sdk.services:CronService
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "create", "list", "pause", "remove", "resume", "update"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "create", "list", "pause", "remove", "resume", "update"]
+  class_dictionary_names/hermes_sdk.services:HostSettings
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "get"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "get"]
+  class_dictionary_names/hermes_sdk.services:HttpResponse
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "body", "headers", "json", "status", "text"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "body", "headers", "json", "status", "text"]
+  class_dictionary_names/hermes_sdk.services:HttpService
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "request"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "request"]
+  class_dictionary_names/hermes_sdk.services:LlmService
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "acomplete", "astructured", "complete", "structured"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "acomplete", "astructured", "complete", "structured"]
+  class_dictionary_names/hermes_sdk.services:McpResult
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "error", "ok", "result", "structured", "truncated"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "error", "ok", "result", "structured", "truncated"]
+  class_dictionary_names/hermes_sdk.services:McpService
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "call"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "call"]
+  class_dictionary_names/hermes_sdk.services:MediaService
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "accepts_images", "cache", "native_image", "save_inbound", "settings", "stream_pcm", "synthesize", "transcribe", "transcribe_local"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "accepts_images", "cache", "native_image", "save_inbound", "settings", "stream_pcm", "synthesize", "transcribe", "transcribe_local"]
+  class_dictionary_names/hermes_sdk.services:ModelServices
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "_directory", "_host", "data_dir", "login_dir", "owner_setting", "process_env", "s
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "_directory", "_host", "data_dir", "login_dir", "owner_setting", "process_env", "secrets", "version"]
+  class_dictionary_names/hermes_sdk.services:NavigationDecision
+      hermes   ["__annotate_func__", "__dict__", "__doc__", "__firstlineno__", "__module__", "__mutable_keys__", "__optional_keys__", "__orig_bases__", "__readonly_keys__", "__required_keys__", "__static_attributes__", "__total__", "__weakref__"]
+      mercury  ["__annotate_func__", "__dict__", "__doc__", "__module__", "__mutable_keys__", "__optional_keys__", "__orig_bases__", "__readonly_keys__", "__required_keys__", "__total__", "__weakref__"]
+  class_dictionary_names/hermes_sdk.services:OAuthService
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "request", "sign_in", "sign_out", "status"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "request", "sign_in", "sign_out", "status"]
+  class_dictionary_names/hermes_sdk.services:OAuthStatus
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "client", "expires_at", "signed_in", "state"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "client", "expires_at", "signed_in", "state"]
+  class_dictionary_names/hermes_sdk.services:PolicyService
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "cache_path", "check_fetch", "check_navigation", "check_read", "check_write", "is_managed", "version"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "cache_path", "check_fetch", "check_navigation", "check_read", "check_write", "is_managed", "version"]
+  class_dictionary_names/hermes_sdk.services:PostedMessage
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "_edit", "edit", "error", "message_id", "ok"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "_edit", "edit", "error", "message_id", "ok"]
+  class_dictionary_names/hermes_sdk.services:Profiles
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "active", "names"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "active", "names"]
+  class_dictionary_names/hermes_sdk.services:RedactionService
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "redact", "redact_registered"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "redact", "redact_registered"]
+  class_dictionary_names/hermes_sdk.services:SecretsReader
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "get", "location"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "get", "location"]
+  class_dictionary_names/hermes_sdk.services:SecretsService
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__doc__", "__firstlineno__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "_abc_impl", "_is_protocol", "set"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__doc__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "_abc_impl", "_is_protocol", "set"]
+  class_dictionary_names/hermes_sdk.services:Services
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "_directory", "_has_provider", "_home", "_inventory", "_media", "_media_service", 
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "_directory", "_has_provider", "_home", "_inventory", "_media", "_media_service", "_process_role", "_profiles", "_skills", "ba
+  class_dictionary_names/hermes_sdk.services:SessionHit
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "role", "session_id", "snippet", "timestamp"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "role", "session_id", "snippet", "timestamp"]
+  class_dictionary_names/hermes_sdk.services:SessionInfo
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "last_active", "message_count", "model", "session_id", "source", "started_at", "ti
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "last_active", "message_count", "model", "session_id", "source", "started_at", "title"]
+  class_dictionary_names/hermes_sdk.services:SessionMessage
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "role", "text", "timestamp", "tool_name"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "role", "text", "timestamp", "tool_name"]
+  class_dictionary_names/hermes_sdk.services:SessionOrigin
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "chat_id", "chat_type", "platform", "thread_id", "user_id", "user_name"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "chat_id", "chat_type", "platform", "thread_id", "user_id", "user_name"]
+  class_dictionary_names/hermes_sdk.services:SessionReader
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "delete", "list", "search", "transcript", "usage"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "delete", "list", "search", "transcript", "usage"]
+  class_dictionary_names/hermes_sdk.services:SessionService
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "_ask", "_cron", "_cwd", "_identity", "_inject", "_post", "_surface", "ask", "chat
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "_ask", "_cron", "_cwd", "_identity", "_inject", "_post", "_surface", "ask", "chat_type", "cron", "cwd", "inject", "key", "ori
+  class_dictionary_names/hermes_sdk.services:SessionUsage
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "api_calls", "cache_read_tokens", "cache_write_tokens", "cost_usd", "input_tokens"
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "api_calls", "cache_read_tokens", "cache_write_tokens", "cost_usd", "input_tokens", "model", "output_tokens", "reasoning_token
+  class_dictionary_names/hermes_sdk.services:SettingsService
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "get", "provider", "set"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "get", "provider", "set"]
+  class_dictionary_names/hermes_sdk.services:SetupContext
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "_on_unload", "_spawn", "on_cleanup", "plugin_id", "services", "spawn"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "_on_unload", "_spawn", "on_cleanup", "plugin_id", "services", "spawn"]
+  class_dictionary_names/hermes_sdk.services:SkillInfo
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "category", "description", "enabled", "name", "path"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "category", "description", "enabled", "name", "path"]
+  class_dictionary_names/hermes_sdk.services:StateService
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "delete", "get", "set"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "delete", "get", "set"]
+  class_dictionary_names/hermes_sdk.services:ToolsService
+      hermes   ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__firstlineno__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__static_attributes__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "call"]
+      mercury  ["__abstractmethods__", "__annotate_func__", "__annotations_cache__", "__dict__", "__doc__", "__init__", "__module__", "__parameters__", "__protocol_attrs__", "__subclasshook__", "__weakref__", "_abc_impl", "_is_protocol", "call"]
+  class_dictionary_names/hermes_sdk.snapshots:ApiFailed
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "api_duration", "ended_at", "error", "max_retries", "reason", "request_preview", "
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "api_duration", "ended_at", "error", "max_retries", "reason", "request_preview", "retry_count", "retryable", "status_code"]
+  class_dictionary_names/hermes_sdk.snapshots:ApiReceived
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "api_duration", "assistant_content_chars", "assistant_message", "assistant_tool_ca
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "api_duration", "assistant_content_chars", "assistant_message", "assistant_tool_call_count", "context_length", "cost", "ended_
+  class_dictionary_names/hermes_sdk.snapshots:ApiSending
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "approx_input_tokens", "conversation_history", "max_tokens", "message_count", "mid
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "approx_input_tokens", "conversation_history", "max_tokens", "message_count", "middleware_trace", "request_char_count", "reque
+  class_dictionary_names/hermes_sdk.snapshots:Attempt
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "api_call_count", "api_mode", "api_request_id", "base_url", "provider", "started_a
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "api_call_count", "api_mode", "api_request_id", "base_url", "provider", "started_at"]
+  class_dictionary_names/hermes_sdk.snapshots:Aux
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "aux_task", "message_count", "plugin_id", "retry_count", "streaming"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "aux_task", "message_count", "plugin_id", "retry_count", "streaming"]
+  class_dictionary_names/hermes_sdk.snapshots:AuxFinished
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "api_duration", "assistant_content_chars", "assistant_tool_call_count", "cost", "e
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "api_duration", "assistant_content_chars", "assistant_tool_call_count", "cost", "ended_at", "error", "error_type", "finish_rea
+  class_dictionary_names/hermes_sdk.snapshots:AuxSending
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "approx_input_tokens", "max_tokens", "request_char_count", "request_messages", "re
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "approx_input_tokens", "max_tokens", "request_char_count", "request_messages", "request_preview", "system_prompt", "tool_count
+  class_dictionary_names/hermes_sdk.snapshots:BackgroundReview
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "model", "parent_model", "parent_provider", "platform", "provider", "review_memory
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "model", "parent_model", "parent_provider", "platform", "provider", "review_memory", "routed", "session_id"]
+  class_dictionary_names/hermes_sdk.snapshots:Call
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "api_request_id", "args", "conversation_id", "session_id", "task_id", "tool_call_i
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "api_request_id", "args", "conversation_id", "session_id", "task_id", "tool_call_id", "tool_name", "turn_id"]
+  class_dictionary_names/hermes_sdk.snapshots:Child
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "child_role", "child_session_id", "parent_session_id", "parent_turn_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "child_role", "child_session_id", "parent_session_id", "parent_turn_id"]
+  class_dictionary_names/hermes_sdk.snapshots:ChildFinished
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "child_status", "child_summary", "duration_ms", "tool_call_history"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "child_status", "child_summary", "duration_ms", "tool_call_history"]
+  class_dictionary_names/hermes_sdk.snapshots:ChildRequested
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "child_goal", "child_subagent_id", "parent_subagent_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "child_goal", "child_subagent_id", "parent_subagent_id"]
+  class_dictionary_names/hermes_sdk.snapshots:ClassifyFailure
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "approx_tokens", "body_preview", "context_length", "error_code", "error_type", "me
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "approx_tokens", "body_preview", "context_length", "error_code", "error_type", "message", "model", "num_messages", "provider",
+  class_dictionary_names/hermes_sdk.snapshots:Compacted
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "after_tokens", "before_tokens", "kind", "messages_removed", "old_session_id", "re
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "after_tokens", "before_tokens", "kind", "messages_removed", "old_session_id", "reason", "session_id"]
+  class_dictionary_names/hermes_sdk.snapshots:CuratorFinished
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "dry_run"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "dry_run"]
+  class_dictionary_names/hermes_sdk.snapshots:InterimMessage
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "already_streamed", "text"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "already_streamed", "text"]
+  class_dictionary_names/hermes_sdk.snapshots:InterruptedCleanup
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__"]
+  class_dictionary_names/hermes_sdk.snapshots:ModelOutput
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "model", "platform", "response_text", "session_id", "turn_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "model", "platform", "response_text", "session_id", "turn_id"]
+  class_dictionary_names/hermes_sdk.snapshots:SessionClosing
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "platform", "reason", "session_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "platform", "reason", "session_id"]
+  class_dictionary_names/hermes_sdk.snapshots:SessionOpened
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "platform", "reason", "session_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "platform", "reason", "session_id"]
+  class_dictionary_names/hermes_sdk.snapshots:SessionReset
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "new_session_id", "old_session_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "new_session_id", "old_session_id"]
+  class_dictionary_names/hermes_sdk.snapshots:SessionStarted
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "model", "platform", "session_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "model", "platform", "session_id"]
+  class_dictionary_names/hermes_sdk.snapshots:SessionsDeleted
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "deleted_ids", "profile", "reason", "session_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "deleted_ids", "profile", "reason", "session_id"]
+  class_dictionary_names/hermes_sdk.snapshots:SkillChanged
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "action", "provenance", "reuse_after_patch", "reused", "session_id", "skill_name",
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "action", "provenance", "reuse_after_patch", "reused", "session_id", "skill_name", "task_id", "use_count"]
+  class_dictionary_names/hermes_sdk.snapshots:SteerDrained
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "platform", "session_id", "stage", "text", "turn_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "platform", "session_id", "stage", "text", "turn_id"]
+  class_dictionary_names/hermes_sdk.snapshots:Stream
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "iteration", "model", "provider", "session_id", "surface", "turn_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "iteration", "model", "provider", "session_id", "surface", "turn_id"]
+  class_dictionary_names/hermes_sdk.snapshots:StreamDelta
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "delta", "kind"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "delta", "kind"]
+  class_dictionary_names/hermes_sdk.snapshots:StreamEnded
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "error", "final_text", "finished"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "error", "final_text", "finished"]
+  class_dictionary_names/hermes_sdk.snapshots:StreamStarted
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__"]
+  class_dictionary_names/hermes_sdk.snapshots:TerminalOutput
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "command", "env_type", "output", "returncode", "task_id", "tool_call_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "command", "env_type", "output", "returncode", "task_id", "tool_call_id"]
+  class_dictionary_names/hermes_sdk.snapshots:ToolFinished
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "duration_ms", "error_message", "error_type", "result", "status"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "duration_ms", "error_message", "error_type", "result", "status"]
+  class_dictionary_names/hermes_sdk.snapshots:ToolProposed
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__"]
+  class_dictionary_names/hermes_sdk.snapshots:ToolResultReady
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "duration_ms", "error_message", "error_type", "result", "status"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "duration_ms", "error_message", "error_type", "result", "status"]
+  class_dictionary_names/hermes_sdk.snapshots:ToolStarted
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__"]
+  class_dictionary_names/hermes_sdk.snapshots:TracedCall
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "middleware_trace"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "middleware_trace"]
+  class_dictionary_names/hermes_sdk.snapshots:Turn
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "model", "platform", "session_id", "task_id", "turn_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "model", "platform", "session_id", "task_id", "turn_id"]
+  class_dictionary_names/hermes_sdk.snapshots:TurnEnded
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "completed", "failed", "failure_attempts", "failure_class", "failure_resets_at", "
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "completed", "failed", "failure_attempts", "failure_class", "failure_resets_at", "failure_retryable", "interrupted", "reason",
+  class_dictionary_names/hermes_sdk.snapshots:TurnInput
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "conversation_history", "is_first_turn", "parent_session_id", "sender_id", "user_m
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "conversation_history", "is_first_turn", "parent_session_id", "sender_id", "user_message"]
+  class_dictionary_names/hermes_sdk.snapshots:TurnReply
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "assistant_response", "conversation_history", "review_signals", "user_message"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "assistant_response", "conversation_history", "review_signals", "user_message"]
+  class_dictionary_names/hermes_sdk.snapshots:VerifyStop
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "attempt", "changed_paths", "coding", "final_response", "model", "platform", "sess
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "attempt", "changed_paths", "coding", "final_response", "model", "platform", "session_id"]
+  class_dictionary_names/hermes_sdk.surface:ApprovalDecision
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "choice", "request_digest", "request_id"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "choice", "request_digest", "request_id"]
+  class_dictionary_names/hermes_sdk.surface:ApprovalRequest
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "allowed_choices", "command", "description", "digest", "pattern_key", "pattern_key
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "allowed_choices", "command", "description", "digest", "pattern_key", "pattern_keys", "request_id", "respond", "schema_version
+  class_dictionary_names/hermes_sdk.surface:ApprovalTransport
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "name", "present"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "name", "present"]
+  class_dictionary_names/hermes_sdk.surface:PromptSession
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "client", "client_version", "conversation_id", "cwd", "model", "platform", "profil
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "client", "client_version", "conversation_id", "cwd", "model", "platform", "profile_name", "provider", "session_id"]
+  class_dictionary_names/hermes_sdk.surface:RedactionPatterns
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "patterns"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "patterns"]
+  class_dictionary_names/hermes_sdk.surface:SessionEnv
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "names", "resolver"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "names", "resolver"]
+  class_dictionary_names/hermes_sdk.surface:SystemPromptSection
+      hermes   ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__firstlineno__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "__static_attributes__", "content", "id", "max_chars"]
+      mercury  ["__annotate_func__", "__annotations_cache__", "__dataclass_fields__", "__dataclass_params__", "__delattr__", "__doc__", "__eq__", "__getstate__", "__hash__", "__init__", "__match_args__", "__module__", "__replace__", "__repr__", "__setattr__", "__setstate__", "__slots__", "content", "id", "max_chars"]
+== method_docstrings: 55 values compared, 48 differ
+  method_docstrings/hermes_sdk.commands:CliContext/echo
+      hermes   "Show one line in the user's terminal now, before the handler returns."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.commands:CliContext/wait
+      hermes   "Sleep up to `seconds`, or until Ctrl-C with `None`. Returns whether the user interrupted."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.commands:CliUI/_labels
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.commands:CliUI/ask
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.commands:CliUI/checklist
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.commands:CliUI/choose
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.commands:CliUI/confirm
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.commands:CliUI/prompt_model
+      hermes   "Pick one model from the supplied identifiers."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.commands:LocaleDir/resolve
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.commands:Skill/resolve
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.hooks:Hook/_accepts
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.hooks:Hook/_event_type
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.hooks:Hook/restore
+      hermes   "Rebuild a detached event after transport, preserving absence and empty IDs."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.hooks:Hook/snapshot
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.invocation:CommandContext/ask_choice
+      hermes   "Ask the person who typed the command to pick one choice and return its value.\n\nReturns `None` when they cancel or this surface cannot ask; then reply with how to choose\nby typing the command's arguments. Call it from a synchronous handler."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.invocation:ToolCall/interrupted
+      hermes   "Whether the caller has requested this tool to stop."
+      mercury  null
+  method_docstrings/hermes_sdk.platform:Platform/_owns
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.projection:_Copy/detach
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:HttpResponse/json
+      hermes   null
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:HttpResponse/text
+      hermes   null
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:ModelServices/data_dir
+      hermes   "The package's data directory under the active profile."
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:ModelServices/login_dir
+      hermes   "The serving profile's folder for this package's CLI sign-ins, `<profile>/cli-logins/<package>`.\n\nNot created. Hermes' own Sign in adds pooled accounts in folders inside it."
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:ModelServices/owner_setting
+      hermes   "This package's setting *key* as the install owner set it, for guards a served profile must not lift.\n\nOne value from each owner config that sets it: the profile this Hermes process started for, then\nthe install's default profile. The serving profile's own config never counts. Raises\n`PermissionError` when an owner config cannot be read, so a guard can refuse."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:ModelServices/process_env
+      hermes   "A new environment for a process this package starts, with Hermes' secrets removed.\n\nBuilt by Hermes for the serving profile. Each name in *keep* carries that profile's own value.\nHermes passes basic runtime variables such as PATH and HOME. Each additional name\nneeds `requires_env` or `optional_env`. Names Hermes never passes to a child raise `ValueError`."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:OAuthStatus/signed_in
+      hermes   null
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:PostedMessage/edit
+      hermes   "Replace the text in place, or post it again where the chat cannot edit.\n\nHermes edits only in the chat of the session the current call serves."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:Services/data_dir
+      hermes   "The plugin's existing profile-local data path. Create it before writing."
+      mercury  null
+  method_docstrings/hermes_sdk.services:Services/has_provider
+      hermes   "Check a plugin provider slot in this profile, not credentials or readiness.\n\nUse the family from `register_<family>_provider`, such as `tts` or\n`transcription`. Unknown families raise `ValueError`."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:Services/inventory
+      hermes   "Plugins and tools registered in this profile now. Listing a tool does not grant a call."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:Services/media
+      hermes   "Speech, cached media and inline images for the serving profile."
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:Services/media_dir
+      hermes   "The profile's directory for generated files of this kind, created if needed.\n\nPut `MEDIA:<path>` on its own line in a reply to deliver a file from it."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:Services/process_role
+      hermes   "Role of the Hermes parent, including when this plugin runs in a child."
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:Services/profile
+      hermes   "Name of the serving profile, never a profile selector."
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:Services/profile_home
+      hermes   "Resolve the serving profile for existing plugin files outside data_dir."
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:Services/profiles
+      hermes   null
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:Services/skills
+      hermes   "Every loadable skill in the serving profile's skill folders, disabled ones included."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:SessionService/ask
+      hermes   "Ask the person to pick one choice and return its value.\n\nReturns `None` when they cancel or nothing here can ask: only a synchronous slash\ncommand can ask, on a surface with a picker."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:SessionService/chat_type
+      hermes   "The origin's chat type, empty without a messaging chat."
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:SessionService/cron
+      hermes   "The scheduled job run executing this call in this profile, else `None`.\n\nDelegated child agents read `None`: they are not the scheduled run."
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:SessionService/cwd
+      hermes   "The turn's workspace, or the profile terminal directory outside a local turn."
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:SessionService/inject
+      hermes   "Queue *text* as the next user message of this session. `True` when a host accepted it.\n\nA messaging chat requires `allow_gateway_injection: true` in this plugin's entry."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:SessionService/key
+      hermes   "The gateway's route key for this conversation, empty outside a gateway session."
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:SessionService/origin
+      hermes   "The messaging chat, or `None` for a local client, cron, or a call outside a session."
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:SessionService/post
+      hermes   "Show *text* in this session's chat now, outside the reply. Refusals come back as a result."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:SessionService/surface
+      hermes   "The calling client or messaging platform, empty outside a session."
+      mercury  "An unported property. It is not a `property` object: a slotted dataclass reads `fget.__code__`."
+  method_docstrings/hermes_sdk.services:SetupContext/on_cleanup
+      hermes   "Release an acquired resource even if a later setup step fails."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.services:SetupContext/spawn
+      hermes   "Run a coroutine until it completes or this activation unloads. Cleanup cancels pending tasks."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+  method_docstrings/hermes_sdk.surface:ApprovalRequest/respond
+      hermes   "Return the human's choice. Hermes checks scope, deadline and correlation."
+      mercury  "What an unported method or `__post_init__` is: a call raises."
+== protocol_member_signatures: 64 values compared, 64 differ
+  protocol_member_signatures/hermes_sdk.models:ModelFacts/account_usage
+      hermes   "(self, provider: str) -> hermes_sdk.models.AccountUsage | None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.models:ModelFacts/efforts
+      hermes   "(self, provider: str, model: str) -> tuple[str, ...]"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.models:ModelFacts/known
+      hermes   "(self, provider: str) -> bool"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.models:ModelFacts/models
+      hermes   "(self, provider: str) -> tuple[str, ...]"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.models:ModelFacts/providers
+      hermes   "(self) -> tuple[hermes_sdk.models.ProviderRow, ...]"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.models:ModelFacts/route
+      hermes   "(self) -> hermes_sdk.models.ModelRoute"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:Backends/config
+      hermes   "(self, name: str) -> collections.abc.Mapping[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:Backends/list
+      hermes   "(self, family: str) -> tuple[hermes_sdk.services.BackendInfo, ...]"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:Backends/section
+      hermes   "(self, family: str) -> collections.abc.Mapping[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:Backends/select
+      hermes   "(self, family: str, name: str, *, now: 'CommandContext | None' = None) -> None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:Backends/selected
+      hermes   "(self, family: str) -> str"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:Backends/update_config
+      hermes   "(self, name: str, change: collections.abc.Callable[[dict[str, bool | int | float | str | None | list['Json'] | dict[str, 'Json']]], None]) -> None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:CronService/create
+      hermes   "(self, schedule: str, prompt: str, *, name: str | None = None, deliver: str | None = None, skills: collections.abc.Sequence[str] = (), repeat: int | None = None) -> hermes_sdk.services.CronJob"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:CronService/list
+      hermes   "(self) -> tuple[hermes_sdk.services.CronJob, ...]"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:CronService/pause
+      hermes   "(self, job_id: str, *, reason: str | None = None) -> hermes_sdk.services.CronJob"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:CronService/remove
+      hermes   "(self, job_id: str) -> None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:CronService/resume
+      hermes   "(self, job_id: str) -> hermes_sdk.services.CronJob"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:CronService/update
+      hermes   "(self, job_id: str, *, name: str | None = None, schedule: str | None = None, prompt: str | None = None, deliver: str | None = None, skills: collections.abc.Sequence[str] | None = None, repeat: int | None = None) -> hermes_sdk.services.CronJob"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:HostSettings/get
+      hermes   "(self, key: str) -> str | int | float | bool | None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:HttpService/request
+      hermes   "(self, method: str, url: str, *, headers: collections.abc.Mapping[str, str] | None = None, json: object = None, content: bytes | None = None, auth: str | None = None, timeout: float = 30.0) -> hermes_sdk.services.HttpResponse"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:LlmService/acomplete
+      hermes   "(self, messages: collections.abc.Sequence[collections.abc.Mapping[str, object]], *, images: collections.abc.Sequence[tuple[str, bytes]] = (), max_tokens: int | None = None, task: str | None = None, purpose: str | None = None, temperature: float | None = None, timeout: float | None = None) -> str"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:LlmService/astructured
+      hermes   "(self, instructions: str, inputs: collections.abc.Sequence[str | tuple[str, bytes]], *, schema: collections.abc.Mapping[str, object] | None = None, system: str | None = None, max_tokens: int | None = None, task: str | None = None, purpose: str | None = None, temperature: float | None = None, timeout: float | None = None) -> hermes_sdk.services.Completion"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:LlmService/complete
+      hermes   "(self, messages: collections.abc.Sequence[collections.abc.Mapping[str, object]], *, images: collections.abc.Sequence[tuple[str, bytes]] = (), max_tokens: int | None = None, task: str | None = None, purpose: str | None = None, temperature: float | None = None, timeout: float | None = None) -> str"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:LlmService/structured
+      hermes   "(self, instructions: str, inputs: collections.abc.Sequence[str | tuple[str, bytes]], *, schema: collections.abc.Mapping[str, object] | None = None, system: str | None = None, max_tokens: int | None = None, task: str | None = None, purpose: str | None = None, temperature: float | None = None, timeout: float | None = None) -> hermes_sdk.services.Completion"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:McpService/call
+      hermes   "(self, server: str, tool: str, args: collections.abc.Mapping[str, object] | None = None, *, timeout: float = 30.0) -> hermes_sdk.services.McpResult"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:MediaService/accepts_images
+      hermes   "(self) -> bool"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:MediaService/cache
+      hermes   "(self, kind: Literal['image', 'video'], url: str) -> str"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:MediaService/native_image
+      hermes   "(self, source: str, question: str) -> 'NativeImage'"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:MediaService/save_inbound
+      hermes   "(self, data: bytes, *, filename: str = '', mime_type: str = '', kind: Literal['image', 'video', 'audio', 'document'] | None = None) -> 'Attachment'"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:MediaService/settings
+      hermes   "(self) -> 'SpeechSettings'"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:MediaService/stream_pcm
+      hermes   "(self, text: str, receive: collections.abc.Callable[[bytes, int], bool]) -> bool"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:MediaService/synthesize
+      hermes   "(self, text: str) -> 'SpeechAudio'"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:MediaService/transcribe
+      hermes   "(self, path: str, *, model: str | None = None) -> 'Transcript'"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:MediaService/transcribe_local
+      hermes   "(self, path: str, *, model: str | None = None) -> 'Transcript'"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:OAuthService/request
+      hermes   "(self, client: str, method: str, url: str, *, json: object = None, content: bytes | None = None, headers: collections.abc.Mapping[str, str] | None = None, timeout: float = 30.0) -> hermes_sdk.services.HttpResponse"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:OAuthService/sign_in
+      hermes   "(self, client: str, *, open_browser: bool = True, timeout: float | None = None) -> hermes_sdk.services.OAuthStatus"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:OAuthService/sign_out
+      hermes   "(self, client: str) -> bool"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:OAuthService/status
+      hermes   "(self, client: str) -> hermes_sdk.services.OAuthStatus"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:PolicyService/cache_path
+      hermes   "(self, path: str) -> str"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:PolicyService/check_fetch
+      hermes   "(self, url: str) -> str | None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:PolicyService/check_navigation
+      hermes   "(self, url: str) -> hermes_sdk.services.NavigationDecision"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:PolicyService/check_read
+      hermes   "(self, path: str | pathlib.Path) -> str | None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:PolicyService/check_write
+      hermes   "(self, path: str | pathlib.Path) -> str | None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:PolicyService/is_managed
+      hermes   "(self, key: str) -> bool"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:PolicyService/version
+      hermes   "(self) -> str"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:RedactionService/redact
+      hermes   "(self, text: str) -> str"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:RedactionService/redact_registered
+      hermes   "(self, text: str) -> str"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SecretsReader/get
+      hermes   "(self, name: str) -> str | None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SecretsReader/location
+      hermes   "(self) -> str"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SecretsService/get
+      hermes   "(self, name: str) -> str | None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SecretsService/location
+      hermes   "(self) -> str"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SecretsService/set
+      hermes   "(self, name: str, value: str) -> None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SessionReader/delete
+      hermes   "(self, session_id: str) -> tuple[str, ...]"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SessionReader/list
+      hermes   "(self, *, limit: int = 20, offset: int = 0) -> tuple[hermes_sdk.services.SessionInfo, ...]"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SessionReader/search
+      hermes   "(self, query: str, *, limit: int = 20) -> tuple[hermes_sdk.services.SessionHit, ...]"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SessionReader/transcript
+      hermes   "(self, session_id: str, *, limit: int | None = None) -> tuple[hermes_sdk.services.SessionMessage, ...]"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SessionReader/usage
+      hermes   "(self, session_id: str) -> hermes_sdk.services.SessionUsage | None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SettingsService/get
+      hermes   "(self, key: str, default: object = None) -> object"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SettingsService/provider
+      hermes   "(self, family: str, name: str, key: str, default: object = None) -> object"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:SettingsService/set
+      hermes   "(self, key: str, value: object) -> None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:StateService/delete
+      hermes   "(self, key: str) -> None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:StateService/get
+      hermes   "(self, key: str, default: object = None) -> object"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:StateService/set
+      hermes   "(self, key: str, value: object) -> None"
+      mercury  "(*args, **kwargs)"
+  protocol_member_signatures/hermes_sdk.services:ToolsService/call
+      hermes   "(self, name: str, args: collections.abc.Mapping[str, object]) -> object"
+      mercury  "(*args, **kwargs)"

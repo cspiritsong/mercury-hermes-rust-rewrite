@@ -1,0 +1,127 @@
+not a placeholder (no generated record refers to it): protocol hermes_sdk.middleware:Next
+protocol placeholders compared: 17 of 17; missing: []
+== structure (annotations, protocol members, hand-written methods): 185 entries compared, 20 differ, 29 differences (in a docstring only: 20)
+  hermes_sdk.middleware:ModelRequest: 1
+      .doc
+        nous: "Editable model fields only. Transport options and clients stay in Hermes.\n\n`base_url` identifies a local model route, without credentials, query or fragment.\nRemote routes have no visible URL.\n"
+        rust: "Editable model fields only. Transport options and clients stay in Mercury.\n\n`base_url` identifies a local model route, without credentials, query or fragment.\nRemote routes have no visible URL.\n"
+  hermes_sdk.middleware:ReplaceRequest: 1
+      .doc
+        nous: "Replace the visible model fields while retaining private transport options.\n\nOn a local model route, `extra_headers` may add `x-initiator` (`user` or `agent`),\n`x-hermes-request-id` (this API request ID), `x-<router>
+        rust: "Replace the visible model fields while retaining private transport options.\n\nOn a local model route, `extra_headers` may add `x-initiator` (`user` or `agent`),\n`x-hermes-request-id` (this API request ID), `x-<router>
+  hermes_sdk.models:CallUsage: 1
+      .doc
+        nous: "The tokens one model call used, as Hermes counted them for pricing.\n\n`input_tokens` excludes cached reads and writes. `reported` is the usage object the provider's\nreply carried, as plain data (a client may add its o
+        rust: "The tokens one model call used, as Mercury counted them for pricing.\n\n`input_tokens` excludes cached reads and writes. `reported` is the usage object the provider's\nreply carried, as plain data (a client may add its 
+  hermes_sdk.models:ProviderRow: 1
+      .doc
+        nous: "A model provider the profile can use now: Hermes' own or a plugin's with credentials present, or\na custom endpoint (`custom` True, `base_url` set without credentials, query or fragment)."
+        rust: "A model provider the profile can use now: Mercury's own or a plugin's with credentials present, or\na custom endpoint (`custom` True, `base_url` set without credentials, query or fragment)."
+  hermes_sdk.models:UsageCost: 1
+      .doc
+        nous: "The price of one model call: Hermes' own, or the one a `ModelProvider.usage_cost` hook returns.\n\n`amount_usd` is None when the price is unknown; `included` is a subscription route with no\nper-call invoice. `label` is
+        rust: "The price of one model call: Mercury's own, or the one a `ModelProvider.usage_cost` hook returns.\n\n`amount_usd` is None when the price is unknown; `included` is a subscription route with no\nper-call invoice. `label` 
+  hermes_sdk.platform:Platform: 1
+      .doc
+        nous: "Declare a gateway transport for one profile.\n\n`available` checks dependencies with zero arguments or the plugin's services.\n`create` builds a new `PlatformAdapter` for each gateway adapter. Hermes passes it\n`dispatc
+        rust: "Declare a gateway transport for one profile.\n\n`available` checks dependencies with zero arguments or the plugin's services.\n`create` builds a new `PlatformAdapter` for each gateway adapter. Mercury passes it\n`dispat
+  hermes_sdk.services:BackendInfo: 1
+      .doc
+        nous: "One selectable backend of a family: Hermes' own or an enabled plugin's.\n\n`available` False carries the `reason` it cannot run (the user-facing fix). `route_keys` are a\ndelegation backend's own route-entry keys an edi
+        rust: "One selectable backend of a family: Mercury's own or an enabled plugin's.\n\n`available` False carries the `reason` it cannot run (the user-facing fix). `route_keys` are a\ndelegation backend's own route-entry keys an e
+  hermes_sdk.services:Completion: 1
+      .doc
+        nous: "One structured answer. `data` is the parsed JSON value when the answer is one, else None.\n\n`provider` and `model` name the route that answered. `cost` is Hermes' price for the call.\n"
+        rust: "One structured answer. `data` is the parsed JSON value when the answer is one, else None.\n\n`provider` and `model` name the route that answered. `cost` is Mercury's price for the call.\n"
+  hermes_sdk.services:CronJob: 1
+      .doc
+        nous: "A scheduled job this plugin created, as the serving profile stores it now.\n\n`schedule` is the form Hermes displays (`every 30m`, `0 9 * * *`). `state` is `scheduled`,\n`paused`, `completed` or `error`. Times are ISO 8
+        rust: "A scheduled job this plugin created, as the serving profile stores it now.\n\n`schedule` is the form Mercury displays (`every 30m`, `0 9 * * *`). `state` is `scheduled`,\n`paused`, `completed` or `error`. Times are ISO 
+  hermes_sdk.services:HttpResponse: 1
+      .doc
+        nous: "The server's answer. Hermes replaces a credential it attached with `[REDACTED]`."
+        rust: "The server's answer. Mercury replaces a credential it attached with `[REDACTED]`."
+  hermes_sdk.services:McpResult: 1
+      .doc
+        nous: "One MCP tool answer. `ok` False carries the error Hermes or the server reported.\n\n`structured` is the tool's `structuredContent` when it sent one. `truncated` marks an answer\ncut at 64 KB.\n"
+        rust: "One MCP tool answer. `ok` False carries the error Mercury or the server reported.\n\n`structured` is the tool's `structuredContent` when it sent one. `truncated` marks an answer\ncut at 64 KB.\n"
+  hermes_sdk.services:Services: 10
+      .annotations[5][2].placeholder.doc
+        nous: "Sign-ins for the OAuth clients this plugin declares under `oauth:` in `plugin.yaml`.\n\nHermes runs the browser sign-in, stores the grant in the active profile, refreshes it under a\nlock and attaches the token to reque
+        rust: "Sign-ins for the OAuth clients this plugin declares under `oauth:` in `plugin.yaml`.\n\nMercury runs the browser sign-in, stores the grant in the active profile, refreshes it under a\nlock and attaches the token to requ
+      .annotations[8][2].placeholder.doc
+        nous: "Requests Hermes sends for this plugin under the active profile's network policy."
+        rust: "Requests Mercury sends for this plugin under the active profile's network policy."
+      .annotations[9][2].placeholder.doc
+        nous: "What Hermes knows about models in this profile, for a plugin's own pickers and checks.\n\nEvery answer is read now and never includes a credential.\n"
+        rust: "What Mercury knows about models in this profile, for a plugin's own pickers and checks.\n\nEvery answer is read now and never includes a credential.\n"
+      .annotations[17][2].placeholder.doc
+        nous: "Scheduled jobs of the serving profile that this plugin created.\n\nJobs run through the profile's scheduler like `hermes cron` jobs, with the same prompt checks\nand scheduler registration. Another plugin's or the user'
+        rust: "Scheduled jobs of the serving profile that this plugin created.\n\nJobs run through the profile's scheduler like `/cron` jobs, with the same prompt checks\nand scheduler registration. Another plugin's or the user's job 
+      .annotations[21][2].placeholder.doc
+        nous: "Hermes' own choices in the serving profile, read-only, from a list Hermes keeps."
+        rust: "Mercury's own choices in the serving profile, read-only, from a list Mercury keeps."
+      .fields[5][2].placeholder.doc
+        nous: "Sign-ins for the OAuth clients this plugin declares under `oauth:` in `plugin.yaml`.\n\nHermes runs the browser sign-in, stores the grant in the active profile, refreshes it under a\nlock and attaches the token to reque
+        rust: "Sign-ins for the OAuth clients this plugin declares under `oauth:` in `plugin.yaml`.\n\nMercury runs the browser sign-in, stores the grant in the active profile, refreshes it under a\nlock and attaches the token to requ
+      .fields[8][2].placeholder.doc
+        nous: "Requests Hermes sends for this plugin under the active profile's network policy."
+        rust: "Requests Mercury sends for this plugin under the active profile's network policy."
+      .fields[9][2].placeholder.doc
+        nous: "What Hermes knows about models in this profile, for a plugin's own pickers and checks.\n\nEvery answer is read now and never includes a credential.\n"
+        rust: "What Mercury knows about models in this profile, for a plugin's own pickers and checks.\n\nEvery answer is read now and never includes a credential.\n"
+      .fields[17][2].placeholder.doc
+        nous: "Scheduled jobs of the serving profile that this plugin created.\n\nJobs run through the profile's scheduler like `hermes cron` jobs, with the same prompt checks\nand scheduler registration. Another plugin's or the user'
+        rust: "Scheduled jobs of the serving profile that this plugin created.\n\nJobs run through the profile's scheduler like `/cron` jobs, with the same prompt checks\nand scheduler registration. Another plugin's or the user's job 
+      .fields[21][2].placeholder.doc
+        nous: "Hermes' own choices in the serving profile, read-only, from a list Hermes keeps."
+        rust: "Mercury's own choices in the serving profile, read-only, from a list Mercury keeps."
+  hermes_sdk.services:SessionService: 1
+      .doc
+        nous: "The session a call serves: its identity, workspace and chat.\n\nEvery chat operation reaches only this session, as Hermes bound it for the current call.\n"
+        rust: "The session a call serves: its identity, workspace and chat.\n\nEvery chat operation reaches only this session, as Mercury bound it for the current call.\n"
+  hermes_sdk.snapshots:ModelOutput: 1
+      .doc
+        nous: "The assistant reply before Hermes stores it for the turn."
+        rust: "The assistant reply before Mercury stores it for the turn."
+  hermes_sdk.surface:ApprovalRequest: 1
+      .doc
+        nous: "Redacted display text and the scopes Hermes permits for this request."
+        rust: "Redacted display text and the scopes Mercury permits for this request."
+  protocol hermes_sdk.models:ModelFacts: 1
+      .doc
+        nous: "What Hermes knows about models in this profile, for a plugin's own pickers and checks.\n\nEvery answer is read now and never includes a credential.\n"
+        rust: "What Mercury knows about models in this profile, for a plugin's own pickers and checks.\n\nEvery answer is read now and never includes a credential.\n"
+  protocol hermes_sdk.services:CronService: 1
+      .doc
+        nous: "Scheduled jobs of the serving profile that this plugin created.\n\nJobs run through the profile's scheduler like `hermes cron` jobs, with the same prompt checks\nand scheduler registration. Another plugin's or the user'
+        rust: "Scheduled jobs of the serving profile that this plugin created.\n\nJobs run through the profile's scheduler like `/cron` jobs, with the same prompt checks\nand scheduler registration. Another plugin's or the user's job 
+  protocol hermes_sdk.services:HostSettings: 1
+      .doc
+        nous: "Hermes' own choices in the serving profile, read-only, from a list Hermes keeps."
+        rust: "Mercury's own choices in the serving profile, read-only, from a list Mercury keeps."
+  protocol hermes_sdk.services:HttpService: 1
+      .doc
+        nous: "Requests Hermes sends for this plugin under the active profile's network policy."
+        rust: "Requests Mercury sends for this plugin under the active profile's network policy."
+  protocol hermes_sdk.services:OAuthService: 1
+      .doc
+        nous: "Sign-ins for the OAuth clients this plugin declares under `oauth:` in `plugin.yaml`.\n\nHermes runs the browser sign-in, stores the grant in the active profile, refreshes it under a\nlock and attaches the token to reque
+        rust: "Sign-ins for the OAuth clients this plugin declares under `oauth:` in `plugin.yaml`.\n\nMercury runs the browser sign-in, stores the grant in the active profile, refreshes it under a\nlock and attaches the token to requ
+-- Button: 17 cases, Nous accepts 4 and refuses 13
+== check code of Button: 17 entries compared, 0 differ, 0 differences (in a docstring only: 0)
+-- CliArgument: 2466 cases, Nous accepts 98 and refuses 2368
+== check code of CliArgument: 2466 entries compared, 0 differ, 0 differences (in a docstring only: 0)
+-- CliResult: 17 cases, Nous accepts 7 and refuses 10
+== check code of CliResult: 17 entries compared, 0 differ, 0 differences (in a docstring only: 0)
+-- Forward: 54 cases, Nous accepts 22 and refuses 32
+== check code of Forward: 54 entries compared, 0 differ, 0 differences (in a docstring only: 0)
+-- HttpRoute: 338 cases, Nous accepts 56 and refuses 282
+== check code of HttpRoute: 338 entries compared, 0 differ, 0 differences (in a docstring only: 0)
+-- Platform: 133 cases, Nous accepts 12 and refuses 121
+== check code of Platform: 133 entries compared, 0 differ, 0 differences (in a docstring only: 0)
+== copy, deepcopy, pickle: 319 entries compared, 0 differ, 0 differences (in a docstring only: 0)
+== pickles that cross between Nous and Rust: 1898 entries compared, 0 differ, 0 differences (in a docstring only: 0)
+copy and pickle operations in Rust: 2552, instances not built: 0
+pickle bytes equal to Nous: 1898 of 1898 (information only; unequal: 0 labels)
+tables with a difference: 20
