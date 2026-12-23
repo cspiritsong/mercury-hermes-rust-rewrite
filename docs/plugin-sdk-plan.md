@@ -200,7 +200,7 @@ New service shapes come with B3.
 
 | Case | Result | Evidence |
 |---|---|---|
-| The host fails to load a non-memory plugin | The upstream bridge serves its tools and declares no hooks. No tool call gets its guard | `eng/plugins/runtime.rs:521-529`, `crates/engine/assets/python_plugin_bridge.py:76-90` |
+| The host fails to load a plugin that is not marked `exclusive`, the plugin passes admission and its bridge loads. A mixed plugin can register memory without `kind: exclusive`, so it also takes this path | The upstream bridge serves its tools and declares no hooks. No tool call gets its guard | `eng/plugins/runtime.rs:521-529`, `crates/engine/assets/python_plugin_bridge.py:76-90` |
 | The same, for the plugin's own tools | The bridge calls `registry.dispatch`, which calls the handler with no `pre_tool_call` | `nous:tools/registry.py:1020-1043` |
 | Host and bridge both fail | One line on stderr. The turn continues with no guard | `eng/lib.rs:861-863` |
 | Provenance check fails (drift, revoked, unapproved dependencies) | The plugin does not start. One line on stderr | `eng/plugins/runtime.rs:351-360`, `:511-515` |
@@ -427,8 +427,8 @@ A full card comes before each claim.
 | Item | Content | Needs first |
 |---|---|---|
 | C3 | State, settings read, secrets read. Only names that the manifest declares | B3 |
-| E | Slash commands, prompt sections, context references | C2 |
-| F2 | Other tool hooks. `edit_args` needs a new Rust sink | F1 |
+| E | Slash commands, prompt sections, context references | M1, C2 |
+| F2 | Other tool hooks. `edit_args` needs a new Rust sink | M1, F1 |
 | G | Memory providers. A package with no `kind` differs today (`nous:hermes_cli/plugins_manifest.py:289-301`, `eng/plugins/runtime.rs:357-359`) | C3 |
 | H | Model calls, writes, transcript reader, skills. One claim for each | C3 |
 | I | CLI commands, RPC, HTTP routes | B3, C2 |
@@ -440,7 +440,7 @@ A full card comes before each claim.
 | O | Other hooks, one claim for each family | F2 |
 | P | Middleware | F2 |
 | Q | Move Mercury's memory extras to the SDK. Reliquary stays in operation | G, S |
-| R | Rust declaration trait, then ports of stock plugins in separate PRs | C2 |
+| R | Rust declaration trait, then ports of stock plugins in separate PRs | M1, C2 |
 
 ## 8. Risks
 
