@@ -95,10 +95,10 @@ impl Wire {
                 continue;
             }
             if message.get("id").is_none() {
-                if message["method"] == "notifications/cancelled" {
-                    if let Some(cancel) = self.cancel_tool(&message["params"]["requestId"]) {
-                        let _ = cancelled.send(cancel);
-                    }
+                if message["method"] == "notifications/cancelled"
+                    && let Some(cancel) = self.cancel_tool(&message["params"]["requestId"])
+                {
+                    let _ = cancelled.send(cancel);
                 }
                 continue;
             }
@@ -253,5 +253,21 @@ mod tests {
         drop(finished);
         assert!(wire.cancel_tool(&id).is_none());
         assert!(wire.tools.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn only_the_cancel_notification_cancels_a_running_tool() {
+        for (method, id, expected) in [
+            ("notifications/progress", 7, 0),
+            ("notifications/cancelled", 8, 0),
+            ("notifications/cancelled", 7, 1),
+        ] {
+            let wire = Arc::new(Wire::default());
+            let tool = wire.register_request(json!({"id": 7, "method": "tools/call"})).unwrap().tool.unwrap();
+            assert!(!tool.set_cancel_handler(Box::new(|| {})));
+            let notice = json!({"jsonrpc": "2.0", "method": method, "params": {"requestId": id}});
+            let (_requests, cancelled) = wire.read_requests(std::io::Cursor::new(format!("{notice}\n")));
+            assert_eq!(cancelled.iter().count(), expected, "{notice}");
+        }
     }
 }
