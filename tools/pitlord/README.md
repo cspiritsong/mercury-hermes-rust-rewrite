@@ -36,6 +36,8 @@ The [rename rollout](../../docs/mercury-rename-plan.md) started with a naming-on
 
 The [Python-host registration tests](../../crates/python-host/tests/plugin.rs) exercise the existing plugin protocol during activation, refusal and session replay. When extending these cases, recount the existing test-path literals without broadening their patterns or changing the [capability contract](../../crates/python-host/README.md#capability-contract).
 
+The [Python plugin SDK prototype](../../crates/python-host/src/sdk.rs) keeps the upstream names that a plugin or the wire depends on: the SDK module, the `MemoryProvider` profile-folder parameter, and the request header and client header value that a plugin may set. Descriptions say Mercury. The generated tables name their modules relative to [one constant](../../crates/python-host/src/sdk/spec.rs), so generating them again keeps the counts. The generator stops when another upstream name would stay in its output.
+
 ## Rust source boundaries
 
 [Policy](policy.json) composes the shared adoption rules with [Mercury's source rules](semantic.json). File ownership follows the source roots. The gateway assembly includes the CLI, bundled registration and its integration tests. The gateway core contains the profile owner and shared messaging behavior. Stock adapters, the Reliquary adapter and shared Telegram transport have distinct responsibilities. The CLIProxyAPI provider and its launchers have separate ownership areas. The launcher crate assembles gateway and desktop binaries with the provider. Stock messaging adapters stay independent of both. New shared support files under `crates/` are covered when they are outside the named roles.

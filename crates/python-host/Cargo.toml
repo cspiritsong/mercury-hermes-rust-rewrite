@@ -4,6 +4,10 @@ version.workspace = true
 edition.workspace = true
 publish = false
 
+[features]
+# THROWAWAY: the Python plugin SDK prototype. Never enable it in a package.
+sdk-lab = []
+
 [dependencies]
 pyo3 = "0.30"
 serde_json = "1"

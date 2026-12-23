@@ -95,6 +95,23 @@ A successful session retains its replay handles until close. Replay handles are 
 
 The temporary [registration compatibility unit](src/registration_compat.py) owns absence policy and replay disposal. Its bootstrap is embedded beside the host dispatcher. Remove the unit, bootstrap, dispatcher integration, focused tests and these notes together when replacing it with the native SDK; no Core or allow-list change is involved.
 
+## SDK prototype
+
+This part is a prototype. A normal build does not contain it, and no package may enable it.
+
+[The SDK module](src/sdk.rs) builds the upstream plugin SDK in Rust: 157 record types from generated tables, and one slice of behaviour. In that slice an unchanged SDK plugin can declare a tool, a `tool.before_call` guard and a setup function. Each other part of the SDK refuses by name, for example `SDK part Plugin.command is not offered by Mercury`.
+
+The crate compiles the module only for its own tests and with the `sdk-lab` feature. A host with that feature loads SDK plugins only when `SDK_TOOLS_PATH` names the upstream `tools.py`, which this repository does not hold. [The lab wiring](src/sdk/lab.rs) is throwaway code. Delete that file, the feature and the three marked places in [main.rs](src/main.rs) when the real load seam lands. [The plan](../../docs/plugin-sdk-plan.md) names that work.
+
+The unit tests of the module need Python 3.14 and `pydantic` 2 in the linked interpreter.
+
+```sh
+cargo test --locked -p mercury-python-host --bin mercury-python-host sdk::
+cargo build --locked -p mercury-python-host --features sdk-lab
+```
+
+The files under `src/sdk/generated` are generator output. Do not edit them by hand.
+
 ## Contribution lifecycle
 
 `register_platform` records the contribution for discovery and reload. It never starts a native adapter. The [messaging contract](../gateway/ADAPTER_CONTRACT.md#package-migration-and-labs) separates catalog migration for Feishu/Lark, Weixin and QQ Bot from unsupported Labs integrations and live transport qualification.

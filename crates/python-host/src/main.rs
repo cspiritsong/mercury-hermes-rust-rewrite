@@ -19,6 +19,8 @@ use std::sync::Arc;
 use std::path::{Path, PathBuf};
 
 mod wire;
+#[cfg(any(test, feature = "sdk-lab"))]
+mod sdk;
 
 const HOST: &str = include_str!("host.py");
 const COMPAT: &str = include_str!("compat.py");
@@ -125,7 +127,10 @@ fn helper(py: Python<'_>) -> PyResult<Bound<'_, PyModule>> {
         c"mercury_registration_compat",
     )?;
     let code = CString::new(HOST).expect("host.py has no NUL");
-    PyModule::from_code(py, &code, c"mercury_python_host.py", c"mercury_python_host")
+    let dispatcher = PyModule::from_code(py, &code, c"mercury_python_host.py", c"mercury_python_host")?;
+    #[cfg(any(test, feature = "sdk-lab"))]
+    sdk::lab::wire(py, &dispatcher)?;
+    Ok(dispatcher)
 }
 
 fn install(target: &Path, requirements: &[String]) -> i32 {
@@ -176,6 +181,8 @@ def run(path):
         sys.stdout.flush()
 ";
     Python::attach(|py| -> PyResult<i32> {
+        #[cfg(any(test, feature = "sdk-lab"))]
+        sdk::lab::install(py)?;
         let module = PyModule::from_code(py, code, c"mercury_run.py", c"mercury_run")?;
         module.getattr("run")?.call1((script.to_string_lossy(),))?.extract()
     }).unwrap_or_else(|error| { eprintln!("{error}"); 1 })
