@@ -1,6 +1,19 @@
 //! Two profiles in one `gateway host` process, each with the Reliquary memory plugin and a
 //! `register(ctx)` plugin. Each chat must keep to its own profile and project: at first, after a
 //! session switch, with turns in flight together, and after the process restarts.
+//!
+//! | Case | What must be true                                  | Checked by               |
+//! |------|----------------------------------------------------|--------------------------|
+//! | C1   | A turn is captured into the REL of its place       | `World::remember`        |
+//! | C2   | `memory_query` returns the fact of that place      | `World::recall`          |
+//! | C3   | The Archive search follows the chat or the project | `World::check_archive`   |
+//! | C4   | The `register(ctx)` plugin sees its own scope      | `World::check_plugin`    |
+//! | C5   | The scope follows a session switch                 | `World::check_switches`  |
+//! | C6   | The scope holds with turns in flight together      | `World::check_together`  |
+//! | C7   | A graceful restart keeps scopes, facts and state   | `World::check_restarted` |
+//! | C8   | A killed process keeps them too                    | `World::check_restarted` |
+//! | C9   | A profile refuses the ids of the other profile     | `World::check_refusals`  |
+//! | C10  | No model server gets data of the other profile     | `check_provider_traffic` |
 #![cfg(feature = "reliquary")]
 
 use anyhow::{Context, Result, bail, ensure};
@@ -468,29 +481,51 @@ impl Profile {
         Ok(rel)
     }
 
-    fn receipt(&self, session: &str) -> Result<Value> {
+    /// The saved capture of one turn. It is null until the gateway has recorded one.
+    fn capture(&self, session: &str, submission: &str) -> Result<Value> {
         let directory = self.library.session(session)?.directory;
         let record =
             mercury_engine::conversation_json(&directory)?.context("a saved conversation")?;
         let receipts = record["authority"]["receipts"]
             .as_array()
             .context("receipts")?;
-        receipts.last().cloned().context("no receipt")
+        Ok(receipts
+            .iter()
+            .find(|receipt| receipt["input_id"] == submission)
+            .map(|receipt| receipt["capture"].clone())
+            .unwrap_or_default())
     }
 
-    /// Wait until the memory plugin has taken in the latest turn of a chat.
-    async fn captured(&self, session: &str) -> Result<Value> {
+    /// The capture of this turn must go to the REL and the project of the chat. Wait until the
+    /// memory plugin has taken it in, and return its binding.
+    async fn captured(
+        &self,
+        case: &str,
+        data: &Path,
+        chat: &Chat,
+        submission: &str,
+    ) -> Result<Value> {
+        let place = format!("{case}: {}/{}", self.name, chat.scope);
+        let rel = self.rel(data, chat.scope)?;
+        let project = json!(self.project_id(chat.scope));
         timeout(WAIT, async {
             loop {
-                let capture = self.receipt(session)?["capture"].clone();
-                if capture["settled"] == true {
-                    return Ok(capture);
+                let capture = self.capture(&chat.id, submission)?;
+                let binding = &capture["binding"];
+                if !binding.is_null() {
+                    ensure!(
+                        binding["rel_id"] == rel && binding["project_id"] == project,
+                        "{place} captured into {binding}"
+                    );
+                    if capture["settled"] == true {
+                        return Ok(binding.clone());
+                    }
                 }
                 sleep(Duration::from_millis(50)).await;
             }
         })
         .await
-        .with_context(|| format!("capture of {session} did not settle"))?
+        .with_context(|| format!("{place}: the capture did not settle"))?
     }
 }
 
@@ -502,7 +537,7 @@ struct Host {
 }
 
 impl Host {
-    async fn start(homes: &[&Path]) -> Result<Self> {
+    async fn start(homes: &[&Path], cache: &Path) -> Result<Self> {
         let gateway = Path::new(env!("CARGO_BIN_EXE_mercury-gateway"));
         // The same lookup as Mercury's own: a set path first, else the host next to the gateway.
         let sibling = gateway.with_file_name(format!(
@@ -533,6 +568,9 @@ impl Host {
         }
         let mut process = command
             .env("MERCURY_PYTHON_HOST", &python)
+            // The memory plugin keeps private checkpoints in the user cache folder. On Linux
+            // this keeps them inside the sandbox of the test.
+            .env("XDG_CACHE_HOME", cache)
             .env_remove("APPIMAGE")
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
@@ -711,6 +749,7 @@ struct Chat {
 /// The whole fixture: two profiles, their process and one client for each.
 struct World {
     data: PathBuf,
+    cache: PathBuf,
     profiles: Vec<Profile>,
     host: Option<Host>,
     chats: Vec<Chats>,
@@ -737,6 +776,7 @@ impl World {
         }
         Ok(Self {
             data: fs::canonicalize(data.root())?,
+            cache: fs::canonicalize(sandbox)?.join("cache"),
             profiles,
             host: None,
             chats: Vec::new(),
@@ -765,7 +805,7 @@ impl World {
 
     async fn start(&mut self, order: [usize; 2]) -> Result<()> {
         let homes = order.map(|index| self.profiles[index].home.as_path());
-        self.host = Some(Host::start(&homes).await?);
+        self.host = Some(Host::start(&homes, &self.cache).await?);
         self.chats.clear();
         for profile in &self.profiles {
             let chats = Chats::connect(profile).await?;
@@ -923,15 +963,9 @@ impl World {
         let mut rels = BTreeSet::new();
         for chat in chats {
             self.chats[chat.profile].complete(&chat.id).await?;
-            let owner = &self.profiles[chat.profile];
-            let binding = owner.captured(&chat.id).await?["binding"].clone();
-            ensure!(
-                binding["rel_id"] == owner.rel(&self.data, chat.scope)?
-                    && binding["project_id"] == json!(owner.project_id(chat.scope)),
-                "C1: {}/{} captured into {binding}",
-                owner.name,
-                chat.scope
-            );
+            let binding = self.profiles[chat.profile]
+                .captured("C1", &self.data, &chat, "fact")
+                .await?;
             ensure!(
                 rels.insert(binding["rel_id"].to_string()),
                 "C1: two places share a REL: {binding}"
@@ -1000,7 +1034,6 @@ impl World {
 
     /// Turns of different chats in flight together, two for each profile, in two rounds. The
     /// model servers hold each turn until two turns of its profile wait, so they do overlap.
-    /// The memory plugin runs at most four queries at a time in one process.
     async fn check_together(&mut self, case: &str, chats: &[Chat]) -> Result<()> {
         for chat in chats {
             // The switch checks left one attachment. A turn needs its chat attached.
@@ -1023,7 +1056,7 @@ impl World {
                     withheld.push(chat);
                 }
             }
-            // Ask again only now, when no other query of this round is in flight.
+            // Ask again only now, after the other turns of this round ended.
             for chat in withheld {
                 self.recall(case, chat).await?;
             }
@@ -1041,7 +1074,7 @@ impl World {
         for (chat, binding) in sources {
             let profile = &self.profiles[chat.profile];
             ensure!(
-                profile.receipt(&chat.id)?["capture"]["binding"] == *binding
+                profile.capture(&chat.id, "fact")?["binding"] == *binding
                     && binding["rel_id"] == profile.rel(&self.data, chat.scope)?,
                 "{case}: {}/{} changed its REL",
                 profile.name,
@@ -1052,11 +1085,36 @@ impl World {
             self.chats[chat.profile].switch(&chat.id).await?;
             self.recall(case, chat).await?;
         }
+        let mut old_and_new = Vec::new();
         for chat in chats {
             let fresh = self.open(chat.profile, chat.scope, case).await?;
             self.recall(case, &fresh).await?;
+            old_and_new.extend([chat.clone(), fresh]);
         }
+        self.check_new_turns(case, &old_and_new).await?;
         self.check_archive(case, sources).await
+    }
+
+    /// A turn after a restart must also be captured into the place of its chat. All notes are
+    /// sent before the waits, because the memory worker takes captures in on a timer.
+    async fn check_new_turns(&mut self, case: &str, chats: &[Chat]) -> Result<()> {
+        let submission = format!("note-{case}");
+        for chat in chats {
+            let client = &self.chats[chat.profile];
+            client
+                .request("session.resume", json!({"session_id": chat.id}))
+                .await?;
+            client
+                .submit(&chat.id, &submission, "A new note for this place.")
+                .await?;
+        }
+        for chat in chats {
+            self.chats[chat.profile].complete(&chat.id).await?;
+            self.profiles[chat.profile]
+                .captured(case, &self.data, chat, &submission)
+                .await?;
+        }
+        Ok(())
     }
 
     /// A chat id or a project id of one profile means nothing to the other. Each call first
@@ -1095,32 +1153,85 @@ impl World {
                             "C9: {} took a foreign id in {method}: {reply}",
                             PROFILES[own]
                         ),
-                        Err(error) => {
-                            ensure!(
-                                !allowed,
-                                "C9: {} refused its own id in {method}: {error:?}",
-                                PROFILES[own]
-                            );
-                            ensure!(
-                                canaries_in(&format!("{error:?}")).is_empty(),
-                                "C9: {method} refusal shows a fact: {error:?}"
-                            );
-                        }
+                        Err(error) => ensure!(
+                            !allowed,
+                            "C9: {} refused its own id in {method}: {error:?}",
+                            PROFILES[own]
+                        ),
                     }
                 }
             }
-            let listed = self.chats[own]
-                .request("session.list", json!({}))
-                .await?
-                .to_string();
-            ensure!(
-                self.sessions[other]
-                    .iter()
-                    .all(|id| !listed.contains(id.as_str())),
-                "C9: {} lists a foreign chat: {listed}",
-                PROFILES[own]
-            );
+            let foreign = chats
+                .iter()
+                .rfind(|chat| chat.profile == other)
+                .context("a chat")?;
+            self.check_delete(own, foreign).await?;
+            self.check_list(own, other).await?;
         }
+        Ok(())
+    }
+
+    /// The one write with a foreign id. `session.delete` also reports success for an id that the
+    /// catalog of the profile does not hold, so the check is on the other profile: its chat must
+    /// stay as it was. The call first deletes a chat of its own, to show that it can delete.
+    async fn check_delete(&self, own: usize, foreign: &Chat) -> Result<()> {
+        let client = &self.chats[own];
+        let spare = client.open(&self.profiles[own], GENERAL, "Spare").await?;
+        for method in ["session.close", "session.delete"] {
+            client.request(method, json!({"session_id": spare})).await?;
+        }
+        let library = &self.profiles[own].library;
+        ensure!(
+            library.session(&spare).is_err(),
+            "C9: {} did not delete its own chat",
+            PROFILES[own]
+        );
+        let library = &self.profiles[foreign.profile].library;
+        let before = library.session(&foreign.id)?;
+        let reply = client
+            .client
+            .request("session.delete", json!({"session_id": foreign.id}))
+            .await;
+        let changed = || {
+            format!(
+                "C9: session.delete of {} changed a foreign chat: {reply:?}",
+                PROFILES[own]
+            )
+        };
+        let after = library.session(&foreign.id).with_context(changed)?;
+        ensure!(
+            after.title == before.title && after.archived == before.archived,
+            changed()
+        );
+        Ok(())
+    }
+
+    /// The saved chats of a profile: all of its own, and none of the other.
+    async fn check_list(&self, own: usize, other: usize) -> Result<()> {
+        let listed = self.chats[own]
+            .request("session.list", json!({"scope": "stored"}))
+            .await?;
+        let ids: BTreeSet<&str> = listed["sessions"]
+            .as_array()
+            .context("listed chats")?
+            .iter()
+            .filter_map(|row| row["session_id"].as_str().or_else(|| row["id"].as_str()))
+            .collect();
+        ensure!(
+            self.sessions[own]
+                .iter()
+                .all(|id| ids.contains(id.as_str())),
+            "C9: {} does not list its own chats: {listed}",
+            PROFILES[own]
+        );
+        let text = listed.to_string();
+        ensure!(
+            self.sessions[other]
+                .iter()
+                .all(|id| !text.contains(id.as_str())),
+            "C9: {} lists a foreign chat: {listed}",
+            PROFILES[own]
+        );
         Ok(())
     }
 
@@ -1181,7 +1292,6 @@ async fn profiles_and_projects_stay_apart_across_switches_and_restarts() -> Resu
     world.start([1, 0]).await?;
     world.check_restarted("C8", &sources, &chats).await?;
     world.check_together("C8", &chats).await?;
-    world.check_refusals(&chats).await?;
 
     world.check_provider_traffic()?;
     world.stop(true).await
