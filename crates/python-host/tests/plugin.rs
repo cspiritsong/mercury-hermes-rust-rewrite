@@ -1648,6 +1648,21 @@ fn compiled_packages_for_another_python_ask_for_a_reinstall() {
     }
 }
 
+/// The engine tells the refusal apart by its code, so both codes are part of the host's contract.
+#[test]
+fn only_the_refusal_of_old_packages_has_its_own_error_code() {
+    let refused = initialize_with_packages(&[(OLD_LINUX, "")]);
+    assert_eq!(refused["error"]["code"], -32010, "{refused}");
+    let dir = tempfile::tempdir().unwrap();
+    let plugin = dir.path().join("fixture");
+    std::fs::create_dir(&plugin).unwrap();
+    std::fs::write(plugin.join("__init__.py"), "def register(ctx): raise RuntimeError('boom')\n").unwrap();
+    let mut host = Host::spawn(fixture_command(&dir, &plugin));
+    let failed = host.request("initialize", json!({"protocolVersion": "2025-06-18"}));
+    assert_eq!(failed["error"]["code"], -32000, "{failed}");
+    host.expect_exit();
+}
+
 #[test]
 fn packages_this_python_can_load_are_not_refused() {
     let current = host_extension_suffix();
