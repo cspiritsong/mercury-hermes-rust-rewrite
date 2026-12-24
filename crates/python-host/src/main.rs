@@ -372,9 +372,11 @@ fn serve(plugin_dir: &Path, packages: Option<PathBuf>) -> i32 {
             .then(|| Py::new(py, Services { wire: wire.clone() }))
             .transpose()?;
         let packages = packages.map(|path| path.to_string_lossy().into_owned());
-        helper.getattr("start")?.call1((
+        let host = helper.getattr("start")?.call1((
             plugin_dir.to_string_lossy(), name, packages, home, compat, service, env!("CARGO_PKG_VERSION"),
-        ))?.extract::<(Py<PyAny>, bool)>()
+        ))?;
+        let stale_packages = host.getattr("refused_packages")?.extract::<bool>()?;
+        Ok((host.unbind(), stale_packages))
     });
     let host = match host {
         Ok((host, stale_packages)) => {

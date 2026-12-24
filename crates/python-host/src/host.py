@@ -778,14 +778,16 @@ def _stale_reason(packages):
 
 
 def start(plugin_dir, name, packages, home, compat, service, version):
-    """The host, and whether it refused the packages themselves as built for another Python."""
+    """The plugin's host. Its `refused_packages` is true only when the packages themselves were
+    refused as built for another Python; this function sets it after any plugin code."""
     # Decided first: nothing can be imported from the packages folder and no plugin code has run,
     # so no error text of a plugin can claim this answer.
     reason = _stale_reason(packages) if packages else None
     if reason is not None:
         host = PluginHost(name, None, None, version)
         host.fail(reason)
-        return host, True
+        host.refused_packages = True
+        return host
     if packages:
         sys.path.insert(0, packages)
     if home:
@@ -799,7 +801,8 @@ def start(plugin_dir, name, packages, home, compat, service, version):
         with suppress(Exception):
             host.close()
         host.fail(str(exc))
-    return host, False
+    host.refused_packages = False
+    return host
 
 
 def install(target, requirements):
