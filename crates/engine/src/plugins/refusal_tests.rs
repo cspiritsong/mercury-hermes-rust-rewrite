@@ -211,8 +211,10 @@ async fn a_busy_install_lock_keeps_the_bridge_closed_until_the_next_turn_checks_
     let lock = open_install_lock(&root).unwrap();
     lock.lock().unwrap();
     // "fine" starts first and meets the lock. The lock is released when "old" has met it too.
+    // A later failure of "old" runs the hook again, and Windows refuses a second unlock.
+    let release = std::sync::Once::new();
     assert!(runtime.test_start_failed.set(Box::new(move |id| {
-        if id == "old" { lock.unlock().unwrap(); }
+        if id == "old" { release.call_once(|| lock.unlock().unwrap()); }
     })).is_ok());
     let (model, config) = model().await;
     let open = |chat: &str| {
