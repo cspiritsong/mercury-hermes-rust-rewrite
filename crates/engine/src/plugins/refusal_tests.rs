@@ -179,6 +179,61 @@ async fn old_packages_close_the_upstream_bridge_and_warn_once_in_the_chat() {
     assert!(!offered.iter().any(|name| name.starts_with("mcp_old__")), "{offered:?}");
 }
 
+/// Another plugin operation (install, remove, enable) holds the install lock when a turn starts the
+/// plugins, so nothing checks their packages. The lock is free again before the bridge would ask for
+/// it: the bridge must stay closed all the same. The next turn starts each plugin again.
+#[cfg(unix)]
+#[tokio::test]
+async fn a_busy_install_lock_keeps_the_bridge_closed_until_the_next_turn_checks_again() {
+    use std::os::unix::fs::PermissionsExt;
+    assert!(python_host().is_some(), "build mercury-python-host first (cargo test --workspace builds it)");
+    let fixture = tempfile::tempdir().unwrap();
+    let (root, sources, work) = (fixture.path().join("profile"), fixture.path().join("sources"), fixture.path().join("work"));
+    fs::create_dir_all(&work).unwrap();
+    install(&root, &sources, "fine", "Fine fixture", "", SHOUT, false);
+    install(&root, &sources, "old", "Old fixture", "", SHOUT, true);
+    ProfileSettings::update(&root, json!({"approval_mode": "off"}).as_object().unwrap()).unwrap();
+    let interpreter = fixture.path().join("interpreter");
+    fs::write(&interpreter, BRIDGE).unwrap();
+    fs::set_permissions(&interpreter, fs::Permissions::from_mode(0o755)).unwrap();
+    let runtime = PluginRuntime::new(root.clone(), None);
+    runtime.test_upstream.set((interpreter, fixture.path().to_owned())).unwrap();
+    let lock = open_install_lock(&root).unwrap();
+    lock.lock().unwrap();
+    // "fine" starts first and meets the lock. The lock is released when "old" has met it too.
+    assert!(runtime.test_start_failed.set(Box::new(move |id| {
+        if id == "old" { lock.unlock().unwrap(); }
+    })).is_ok());
+    let (model, config) = model().await;
+    let open = |chat: &str| {
+        let mut session = Session::open_for_profile(&fixture.path().join(chat), Some(&work), &root).unwrap();
+        session.set_plugin_runtime(Arc::clone(&runtime));
+        session
+    };
+    let mut first = open("first");
+
+    let (warnings, offered) = turn(&mut first, &model, &config, Default::default()).await;
+    assert!(!offered.iter().any(|name| name.starts_with("mcp_old__")), "served through the bridge: {offered:?}");
+    assert!(!offered.iter().any(|name| name.starts_with("mcp_fine__")), "started under a held lock: {offered:?}");
+    assert!(warnings.is_empty(), "nothing was checked: {warnings:?}");
+
+    // Right after: the old plugin is checked and refused now, and the chat hears of it.
+    let (warnings, offered) = turn(&mut first, &model, &config, Default::default()).await;
+    assert!(!offered.iter().any(|name| name.starts_with("mcp_old__")), "{offered:?}");
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0].starts_with("The plugin \"Old fixture\" is off"), "{}", warnings[0]);
+
+    // The first chat pinned its tool list in the turn that met the lock, so a new chat shows the
+    // healthy plugin.
+    model.calls.lock().unwrap().push(("mcp_fine__shout", "{}".into()));
+    let (_, offered) = turn(&mut open("second"), &model, &config, Default::default()).await;
+    assert!(offered.iter().any(|name| name == "mcp_fine__shout"), "the healthy plugin is back: {offered:?}");
+    assert!(!offered.iter().any(|name| name.starts_with("mcp_old__")), "{offered:?}");
+    let served = model.requests.lock().unwrap().last().unwrap()["messages"].as_array().unwrap().iter()
+        .any(|message| message["role"] == "tool" && message["content"].as_str().is_some_and(|text| text.contains("SHOUT")));
+    assert!(served, "the healthy plugin's tool ran");
+}
+
 /// An exclusive memory plugin never used the bridge. Its failure stays in the memory settings.
 #[tokio::test]
 async fn an_exclusive_memory_plugin_with_old_packages_adds_no_chat_warning() {

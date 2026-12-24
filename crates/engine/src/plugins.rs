@@ -201,9 +201,19 @@ fn wait_for_installation(root: &Path) -> Result<InstallationLock> {
     }
 }
 
+/// Another plugin operation holds the packages, so a start cannot check them.
+#[derive(Clone, Copy, Debug)]
+struct StartupBusy;
+
+impl std::fmt::Display for StartupBusy {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("The plugin is being installed or changed")
+    }
+}
+
 fn lock_plugin_startup(root: &Path) -> Result<InstallationLock> {
     let lock = open_install_lock(root)?;
-    crate::file_lock::shared(&lock).context("The plugin is being installed or changed")?;
+    crate::file_lock::shared(&lock).context(StartupBusy)?;
     Ok(InstallationLock(lock))
 }
 

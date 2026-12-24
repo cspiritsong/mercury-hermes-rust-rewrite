@@ -1,6 +1,6 @@
 //! Profile-owned activations of the embedded Python plugin host.
 use super::{
-    InstallationLock, Installed, RefusedPlugin, config, config_schema, connect_mcp, dir, installed,
+    InstallationLock, Installed, RefusedPlugin, StartupBusy, config, config_schema, connect_mcp, dir, installed,
     lock_plugin_startup, prefix, python_host, python_packages, valid_name, yaml_field,
     provenance::{PluginAdmission, ProvenanceState, provenance_status},
 };
@@ -175,6 +175,10 @@ pub struct PythonMemory {
     pub selection_revision: u64,
 }
 
+/// What a test runs when a plugin start has failed, with that plugin's name.
+#[cfg(test)]
+type StartFailed = Box<dyn Fn(&str) + Send + Sync>;
+
 pub struct PluginRuntime {
     root: PathBuf,
     profile_identity: Option<String>,
@@ -185,6 +189,9 @@ pub struct PluginRuntime {
     /// Tests name their own installed agent here; a build otherwise looks it up on this machine.
     #[cfg(test)]
     pub(super) test_upstream: std::sync::OnceLock<(PathBuf, PathBuf)>,
+    /// Runs when a plugin start has failed, before anything acts on the failure.
+    #[cfg(test)]
+    pub(super) test_start_failed: std::sync::OnceLock<StartFailed>,
 }
 
 // Connector refreshes and plugin startup belong to the profile that opened the runtime.
@@ -317,6 +324,8 @@ impl PluginRuntime {
             closed: AtomicBool::new(false),
             #[cfg(test)]
             test_upstream: Default::default(),
+            #[cfg(test)]
+            test_start_failed: Default::default(),
         })
     }
 
@@ -530,7 +539,8 @@ impl PluginRuntime {
                     refused.push(RefusedPlugin { id: candidate.installed.name.clone(), title: candidate.installed.title.clone() });
                     None
                 }
-                Err(error) if !candidate.exclusive && slot.admission.check().is_ok() => {
+                // A busy lock means that nothing checked the packages: no bridge either.
+                Err(error) if !candidate.exclusive && !error.is::<StartupBusy>() && slot.admission.check().is_ok() => {
                     match slot.bridge(self).await {
                         Ok(bridge) => Some(bridge),
                         Err(bridge) => {
@@ -616,7 +626,8 @@ impl Activation {
     fn reusable(&self) -> bool {
         match self.running.get() {
             Some(Ok(running)) => running.worker.is_live(),
-            Some(Err(_)) => self.created.elapsed() < Duration::from_secs(5),
+            // A busy lock ends with the other plugin operation, so the next turn tries again.
+            Some(Err(error)) => !error.is::<StartupBusy>() && self.created.elapsed() < Duration::from_secs(5),
             None => true,
         }
     }
@@ -629,6 +640,10 @@ impl Activation {
             self.admission.check()?;
         }
         let result = self.running.get_or_init(|| self.start(runtime)).await;
+        #[cfg(test)]
+        if result.is_err() && let Some(then) = runtime.test_start_failed.get() {
+            then(&self.id);
+        }
         result.as_ref().map_err(load_error)
     }
 
@@ -965,8 +980,11 @@ mod tests {
 
 }
 
-/// The kept load failure, with the host's refusal of old packages still told apart.
+/// The kept load failure, with a busy lock and the host's refusal of old packages still told apart.
 fn load_error(error: &anyhow::Error) -> anyhow::Error {
+    if error.is::<StartupBusy>() {
+        return anyhow::Error::msg(StartupBusy);
+    }
     error.downcast_ref::<StalePackages>().map_or_else(|| anyhow::anyhow!("{error}"), |stale| stale.clone().into())
 }
 
