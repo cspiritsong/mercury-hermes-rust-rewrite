@@ -12,7 +12,7 @@
 //! | C6   | The scope holds with turns in flight together      | `World::check_together`  |
 //! | C7   | A graceful restart keeps scopes, facts and state   | `World::check_restarted` |
 //! | C8   | A killed process keeps them too                    | `World::check_restarted` |
-//! | C9   | A profile refuses the ids of the other profile     | `World::check_refusals`  |
+//! | C9   | The ids of one profile do nothing in the other     | `World::check_refusals`  |
 //! | C10  | No model server gets data of the other profile     | `check_provider_traffic` |
 #![cfg(feature = "reliquary")]
 
