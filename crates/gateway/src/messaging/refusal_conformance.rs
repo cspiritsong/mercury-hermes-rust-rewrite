@@ -1,7 +1,7 @@
 //! A channel chat is told when a plugin is off because another Python built its packages.
 
 use super::*;
-use mercury_engine::plugins::Installed;
+use mercury_engine::plugins::{CatalogEntry, Installed, PluginProvenance, PluginSource};
 use std::{fs, path::Path};
 
 /// An installed plugin whose compiled packages a Python 3.13 install left behind.
@@ -10,14 +10,20 @@ fn install_old_plugin(root: &Path) {
     fs::create_dir_all(&plugin).unwrap();
     fs::write(plugin.join("plugin.yaml"), "name: old\nversion: 1.0.0\n").unwrap();
     fs::write(plugin.join("__init__.py"), "def register(ctx):\n    ctx.register_hook('pre_tool_call', lambda **_: None)\n").unwrap();
-    // The package folder that `install_python_fixture` records.
-    let packages = root.join("plugin-data/old/python-package-generations/generation-0000000000000000");
+    let generation = "generation-0000000000000000";
+    let packages = root.join("plugin-data/old/python-package-generations").join(generation);
     fs::create_dir_all(&packages).unwrap();
     fs::write(packages.join("native.cpython-313-x86_64-linux-gnu.so"), "").unwrap();
-    crate::install_python_fixture(root, Installed {
-        name: "old".into(), title: "Old fixture".into(), version: "1.0.0".into(),
-        enabled: true, servers: vec!["python".into()], ..Default::default()
-    });
+    let source = PluginSource::from_catalog(&CatalogEntry {
+        repo: "https://example.test/fixtures/plugins".into(), sha: "f".repeat(40), ..Default::default()
+    }).unwrap();
+    let record = Installed {
+        name: "old".into(), title: "Old fixture".into(), version: "1.0.0".into(), sha: source.commit.clone(),
+        enabled: true, servers: vec!["python".into()], python_package_generation: Some(generation.into()),
+        provenance: Some(PluginProvenance::capture(source, &plugin, &[], Some(&packages)).unwrap()),
+        ..Default::default()
+    };
+    fs::write(root.join("plugins/installed.json"), serde_json::to_vec(&[record]).unwrap()).unwrap();
 }
 
 #[tokio::test]
