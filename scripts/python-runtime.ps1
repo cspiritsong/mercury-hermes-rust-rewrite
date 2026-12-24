@@ -36,7 +36,7 @@ if (!(Test-Path $stamp) -or (Get-FileHash $pins).Hash -ne (Get-FileHash $stamp).
         $parts = $name -split "-"
         "$($parts[0])==$($parts[1])"
     }
-    # No network from here. The runtime ships no .pyc (-B, --no-compile). Packages are named, not
+    # No network from here. These packages add no .pyc (-B, --no-compile). Packages are named, not
     # given as files, so pip records no path of this build folder in them. Out-Host: this script's
     # only output is the interpreter path.
     & $python -I -B -m pip install --isolated --quiet --disable-pip-version-check --no-cache-dir `

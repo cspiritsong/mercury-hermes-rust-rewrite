@@ -1,32 +1,70 @@
 #!/usr/bin/env python3
-"""Fail unless this interpreter ships the pinned Python packages and pydantic works.
+"""Fail unless this interpreter ships exactly the pinned Python packages, unchanged, and pydantic works.
 
 The package scripts and a test of mercury-python-host run it in the embedded interpreter:
 mercury-python-host run scripts/check-runtime-packages.py
 """
 
+import base64
+import csv
+import hashlib
+import re
 import sys
-from importlib.metadata import PackageNotFoundError, version
+import sysconfig
+from importlib.metadata import distributions
 from pathlib import Path
+
+TARGETS = {"darwin": "aarch64-apple-darwin", "linux": "x86_64-unknown-linux-gnu", "win32": "x86_64-pc-windows-msvc"}
+# The runtime script does nothing while its stamp equals the pin file, so a repair starts from no runtime.
+REPAIR = "Delete target/python-runtime and run scripts/python-runtime.sh (or .ps1) again."
+
+
+def canonical(name):
+    return re.sub(r"[-_.]+", "-", name).lower()
 
 
 def pinned():
-    """Each package name and version that the pin file holds, from the wheel file names."""
+    """Each package name and version that the pin file holds for this platform, from the wheel file names."""
     lines = Path(__file__).with_name("python-runtime-packages.lock").read_text(encoding="utf-8")
-    wheels = (line.split()[2].rsplit("/", 1)[1] for line in lines.splitlines() if line.strip() and line[0] != "#")
-    return dict(wheel.split("-")[:2] for wheel in wheels)
+    rows = (line.split() for line in lines.splitlines() if line.strip() and line[0] != "#")
+    wheels = (url.rsplit("/", 1)[1].split("-") for target, _, url in rows if target in ("any", TARGETS[sys.platform]))
+    return {canonical(wheel[0]): wheel[1] for wheel in wheels}
+
+
+def fault(package):
+    """What is wrong with the files of an installed package, or None. RECORD is the list that pip wrote."""
+    licensed = False
+    for path, digest, _ in csv.reader((package.read_text("RECORD") or "").splitlines()):
+        if not digest:
+            continue
+        file = Path(package.locate_file(path))
+        if not file.is_file():
+            return f"{path} is missing"
+        # The macOS package signs each library after the install, so its bytes change there.
+        if not (sys.platform == "darwin" and file.suffix in (".so", ".dylib")):
+            algorithm, expected = digest.split("=", 1)
+            actual = base64.urlsafe_b64encode(hashlib.new(algorithm, file.read_bytes()).digest()).rstrip(b"=")
+            if actual.decode() != expected:
+                return f"{path} is not the installed file"
+        licensed = licensed or (".dist-info/" in path and "LICEN" in path.upper())
+    return None if licensed else "no licence file is recorded"
 
 
 def main():
-    for name, expected in pinned().items():
-        try:
-            found = version(name)
-        except PackageNotFoundError:
-            found = None
-        if found != expected:
-            raise SystemExit(
-                f"{sys.prefix}: {name} is {found}, and the pin is {expected}. "
-                "Run scripts/python-runtime.sh (or .ps1) again.")
+    pins = pinned()
+    installed = {}
+    for package in distributions(path=[sysconfig.get_path("purelib")]):
+        name = canonical(package.metadata["Name"])
+        if installed.setdefault(name, package) is not package:
+            raise SystemExit(f"{sys.prefix}: {name} is installed twice. {REPAIR}")
+    installed.pop("pip", None)  # part of the CPython archive, not of the pins
+    for name in sorted(pins.keys() | installed.keys()):
+        found = installed[name].version if name in installed else None
+        if found != pins.get(name):
+            raise SystemExit(f"{sys.prefix}: {name} is {found}, and the pin is {pins.get(name)}. {REPAIR}")
+        wrong = fault(installed[name])
+        if wrong:
+            raise SystemExit(f"{sys.prefix}: {name}: {wrong}. {REPAIR}")
 
     import pydantic
 
@@ -41,7 +79,7 @@ def main():
     try:
         Sample(count="seven")
     except pydantic.ValidationError:
-        print(f"Verified pydantic {pydantic.VERSION} and {len(pinned())} pinned packages in {sys.prefix}")
+        print(f"Verified pydantic {pydantic.VERSION} and {len(pins)} pinned packages in {sys.prefix}")
     else:
         raise SystemExit("pydantic accepted a value that is not a number")
 

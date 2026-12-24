@@ -46,7 +46,8 @@ if ! cmp -s "$pins" "$stamp"; then
   rm -rf "$stamp" "$root/wheels"
   mkdir -p "$root/wheels"
   packages=
-  while read -r target digest url; do
+  # The test of $target also reads a last line that has no newline.
+  while read -r target digest url || [ -n "$target" ]; do
     case $target in any | "$triple") ;; *) continue ;; esac
     file=${url##*/}
     curl -fsSL --retry 3 -o "$root/wheels/$file" "$url"
@@ -54,7 +55,7 @@ if ! cmp -s "$pins" "$stamp"; then
     rest=${file#*-}
     packages="$packages ${file%%-*}==${rest%%-*}"
   done < "$pins"
-  # No network from here. The runtime ships no .pyc (-B, --no-compile). Packages are named, not
+  # No network from here. These packages add no .pyc (-B, --no-compile). Packages are named, not
   # given as files, so pip records no path of this build folder in them.
   # shellcheck disable=SC2086 # one argument for each package
   "$python" -I -B -m pip install --isolated --quiet --disable-pip-version-check --no-cache-dir \

@@ -13,7 +13,7 @@ fn the_runtime_imports_its_pinned_packages() {
         .unwrap();
     assert!(
         output.status.success(),
-        "the embedded Python lacks a pinned package; run scripts/python-runtime.sh (or .ps1) again\n{}",
+        "the embedded Python does not hold the pinned packages\n{}",
         String::from_utf8_lossy(&output.stderr)
     );
 }
