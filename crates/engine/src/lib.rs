@@ -397,6 +397,8 @@ impl Session {
         Ok(session)
     }
     pub fn history(&self) -> &History { &self.history }
+    /// The plugin warning of the last turn, for a chat surface that receives only replies.
+    pub fn take_plugin_warning(&mut self) -> Option<String> { self.refusal_notices.take() }
 
     /// OpenCode Go's `x-opencode-session`, stable for this conversation. It hashes the profile
     /// root and conversation directory, so compaction cannot change it and delegated children
@@ -855,7 +857,8 @@ impl Session {
         // Enabled catalog plugins (Agent Plugins v1) add their MCP servers; one that fails is skipped.
         if let Some(runtime) = &runtime && self.settings.mcp_tools {
             let (live, errors, refused) = runtime.tool_connections().await;
-            self.refusal_notices.warn(&refused, (self.child, self.scheduled), controls, events);
+            let unread = [self.child, self.scheduled, controls.unattended, controls.hosted_lease_expires_at_ms.is_some()];
+            self.refusal_notices.warn(&refused, unread, |text| events.try_send(Event::Warning(text.into())).is_ok());
             let (_, conversation) = db::place(&self.directory);
             let session_id = conversation.strip_prefix("sessions/")
                 .map(str::to_owned).unwrap_or_else(|| self.opencode_session_id());

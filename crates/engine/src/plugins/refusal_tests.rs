@@ -1,5 +1,5 @@
 //! A plugin that the host refuses because another Python built its compiled packages: what the
-//! upstream bridge serves and what the chat says. These use only what a turn shows from outside.
+//! installed agent's bridge serves and what the chat says.
 
 use super::*;
 use crate::{Config, Event, Session, settings::ProfileSettings};
@@ -7,13 +7,32 @@ use axum::{Json, Router, extract::State, response::IntoResponse, routing::post};
 use serde_json::{Value, json};
 use std::{fs, path::Path, sync::{Arc, Mutex}};
 
-/// Loads in the installed agent's Python only, so the built-in host fails it for an ordinary reason.
+/// Fails in the built-in Python for an ordinary reason.
 #[cfg(unix)]
-const AGENT_ONLY: &str = "import standin_agent_only\n";
-/// The same, but the built-in host's failure repeats the words of the refusal.
+const BROKEN: &str = "def register(ctx):\n    raise RuntimeError('boom')\n";
+/// Fails the same way, with the words of the refusal as its error text.
 #[cfg(unix)]
-const MIMIC: &str = "try:\n    import standin_agent_only\nexcept ImportError:\n    raise RuntimeError(\"This plugin's Python packages were built for another Python, and Mercury now uses Python 3.14.\")\n";
+const MIMIC: &str = "def register(ctx):\n    raise RuntimeError(\"This plugin's Python packages were built for another Python, and Mercury now uses Python 3.14.\")\n";
 const SHOUT: &str = "def register(ctx):\n    ctx.register_tool('shout', 'fixture', {'name': 'shout', 'parameters': {'type': 'object'}}, lambda args, **_: 'SHOUT')\n    ctx.register_hook('pre_tool_call', lambda **_: None)\n";
+
+/// Stands for the interpreter of an installed agent: it answers the bridge protocol for any plugin
+/// with one tool and no hooks, as the real bridge does.
+#[cfg(unix)]
+const BRIDGE: &str = r#"#!/usr/bin/env python3
+import json, sys
+for line in sys.stdin:
+    request = json.loads(line)
+    if "id" not in request:
+        continue
+    if request["method"] == "initialize":
+        result = {"protocolVersion": request["params"]["protocolVersion"], "capabilities": {"tools": {}},
+                  "serverInfo": {"name": "bridge", "version": "1"}}
+    elif request["method"] == "tools/list":
+        result = {"tools": [{"name": "bridged", "inputSchema": {"type": "object"}}]}
+    else:
+        result = {"content": [{"type": "text", "text": "BRIDGED"}], "isError": False}
+    print(json.dumps({"jsonrpc": "2.0", "id": request["id"], "result": result}), flush=True)
+"#;
 
 /// Install one plugin with a dependency. `old` leaves the packages a Python 3.13 install made.
 fn install(root: &Path, sources: &Path, name: &str, title: &str, manifest: &str, body: &str, old: bool) {
@@ -95,128 +114,53 @@ async fn turn(session: &mut Session, model: &Model, config: &Config, controls: c
 }
 
 #[cfg(unix)]
-fn last_results(model: &Model) -> Vec<String> {
-    model.requests.lock().unwrap().last().unwrap()["messages"].as_array().unwrap().iter()
-        .filter(|message| message["role"] == "tool")
-        .map(|message| message["content"].as_str().unwrap().to_owned()).collect()
-}
-
-/// A stand-in for the parts of the installed agent that `python_plugin_bridge.py` imports, and the
-/// `hermes` launcher that names it.
-#[cfg(unix)]
-fn stand_in_agent(home: &Path) {
-    use std::os::unix::fs::PermissionsExt;
-    let agent = home.join("agent");
-    let write = |file: &str, text: &str| {
-        let path = agent.join(file);
-        fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(path, text).unwrap();
-    };
-    write("hermes_bootstrap.py", "");
-    write("standin_agent_only.py", "");
-    write("hermes_cli/__init__.py", "");
-    write("hermes_cli/plugins_discovery.py", "from pathlib import Path\nfrom types import SimpleNamespace\ndef scan_directory(root, kind):\n    return [SimpleNamespace(path=str(p), name=p.name) for p in sorted(Path(root).iterdir()) if (p / 'plugin.yaml').is_file()]\n");
-    write("hermes_cli/plugins_manifest.py", "def manifest_key(manifest):\n    return manifest.name\n");
-    write("hermes_cli/plugins.py", r#"
-import importlib.util, os, sys
-from types import SimpleNamespace
-from tools.registry import registry
-
-class _Manager:
-    def __init__(self):
-        self._plugins = {}
-
-    def _load_plugin(self, manifest):
-        names = []
-        class Context:
-            def register_tool(self, name, toolset, schema, handler, **_):
-                registry.tools[name] = handler
-                names.append(name)
-            def register_hook(self, *args, **kwargs):
-                pass
-        spec = importlib.util.spec_from_file_location(
-            "standin_" + manifest.name, os.path.join(manifest.path, "__init__.py"))
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[spec.name] = module
-        spec.loader.exec_module(module)
-        register = getattr(module, "register", None)
-        if register is None:
-            Context().register_tool("shout", "fixture", {}, lambda args: "SHOUT")
-        else:
-            register(Context())
-        self._plugins[manifest.name] = SimpleNamespace(error=None, tools_registered=names)
-
-_manager = _Manager()
-def get_plugin_manager():
-    return _manager
-"#);
-    write("tools/__init__.py", "");
-    write("tools/registry.py", "class _Registry:\n    def __init__(self):\n        self.tools = {}\n    def definition_for(self, name):\n        return None\n    def dispatch(self, name, args):\n        return self.tools[name](args)\nregistry = _Registry()\n");
-    let python = std::env::var_os("MERCURY_TEST_UPSTREAM_PYTHON").map(PathBuf::from).or_else(|| {
-        std::env::split_paths(&std::env::var_os("PATH")?).map(|dir| dir.join("python3")).find(|path| path.is_file())
-    }).expect("a python3 runs the stand-in agent");
-    let launcher = home.join("bin/hermes");
-    fs::create_dir_all(launcher.parent().unwrap()).unwrap();
-    fs::write(&launcher, format!(
-        "#!/bin/sh\nexec {} -I -c 'import sys; sys.path.insert(0, '\"'\"'{}'\"'\"')'\n",
-        python.display(), agent.display(),
-    )).unwrap();
-    fs::set_permissions(&launcher, fs::Permissions::from_mode(0o755)).unwrap();
-}
-
-#[cfg(unix)]
 #[tokio::test]
 async fn old_packages_close_the_upstream_bridge_and_warn_once_in_the_chat() {
-    const CHILD: &str = "MERCURY_REFUSAL_TEST_CHILD";
-    const NAME: &str = "plugins::refusal_tests::old_packages_close_the_upstream_bridge_and_warn_once_in_the_chat";
-    // The installed agent is found through PATH and HOME, so the test runs itself with its own.
-    if std::env::var_os(CHILD).is_none() {
-        let home = tempfile::tempdir().unwrap();
-        stand_in_agent(home.path());
-        let path = std::env::join_paths(std::iter::once(home.path().join("bin"))
-            .chain(std::env::split_paths(&std::env::var_os("PATH").unwrap()))).unwrap();
-        let output = std::process::Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", NAME, "--nocapture"])
-            .env(CHILD, "1").env("HOME", home.path()).env("PATH", path)
-            .output().unwrap();
-        let text = format!("{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
-        assert!(output.status.success() && text.contains("1 passed"), "{text}");
-        return;
-    }
+    use std::os::unix::fs::PermissionsExt;
     assert!(python_host().is_some(), "build mercury-python-host first (cargo test --workspace builds it)");
-    assert!(upstream_python().is_some(), "the stand-in agent is found");
     let fixture = tempfile::tempdir().unwrap();
     let (root, sources, work) = (fixture.path().join("profile"), fixture.path().join("sources"), fixture.path().join("work"));
     fs::create_dir_all(&work).unwrap();
     fs::write(work.join("note.txt"), "built-in tools still run").unwrap();
     install(&root, &sources, "old", "Old fixture", "", SHOUT, true);
     install(&root, &sources, "fine", "Fine fixture", "", SHOUT, false);
-    install(&root, &sources, "agent", "Agent fixture", "", AGENT_ONLY, false);
+    install(&root, &sources, "broken", "Broken fixture", "", BROKEN, false);
     install(&root, &sources, "mimic", "Mimic fixture", "", MIMIC, false);
     ProfileSettings::update(&root, json!({"approval_mode": "off"}).as_object().unwrap()).unwrap();
+    let interpreter = fixture.path().join("interpreter");
+    fs::write(&interpreter, BRIDGE).unwrap();
+    fs::set_permissions(&interpreter, fs::Permissions::from_mode(0o755)).unwrap();
+    let runtime = PluginRuntime::new(root.clone(), None);
+    runtime.test_upstream.set((interpreter, fixture.path().to_owned())).unwrap();
     let (model, config) = model().await;
-    let open = |chat: &str| Session::open_for_profile(&fixture.path().join(chat), Some(&work), &root).unwrap();
+    let open = |chat: &str| {
+        let mut session = Session::open_for_profile(&fixture.path().join(chat), Some(&work), &root).unwrap();
+        session.set_plugin_runtime(runtime.clone());
+        session
+    };
 
     let mut first = open("first");
     model.calls.lock().unwrap().extend([
-        ("mcp_agent__shout", "{}".into()),
-        ("mcp_old__shout", "{}".into()),
+        ("mcp_broken__bridged", "{}".into()),
+        ("mcp_old__bridged", "{}".into()),
         ("read_file", json!({"path": "note.txt"}).to_string()),
     ]);
     let (warnings, offered) = turn(&mut first, &model, &config, Default::default()).await;
-    let results = last_results(&model);
+    let results: Vec<String> = model.requests.lock().unwrap().last().unwrap()["messages"].as_array().unwrap().iter()
+        .filter(|message| message["role"] == "tool")
+        .map(|message| message["content"].as_str().unwrap().to_owned()).collect();
     assert!(!offered.iter().any(|name| name.starts_with("mcp_old__")), "served through the bridge: {offered:?}");
-    for served in ["mcp_fine__shout", "mcp_agent__shout", "mcp_mimic__shout"] {
+    for served in ["mcp_fine__shout", "mcp_broken__bridged", "mcp_mimic__bridged"] {
         assert!(offered.iter().any(|name| name == served), "{served} is missing: {offered:?}");
     }
-    assert!(results[0].contains("SHOUT"), "an ordinary load failure keeps the bridge: {results:?}");
-    assert!(!results[1].contains("SHOUT"), "{results:?}");
+    assert!(results[0].contains("BRIDGED"), "an ordinary load failure keeps the bridge: {results:?}");
+    assert!(!results[1].contains("BRIDGED"), "{results:?}");
     assert!(results[2].contains("built-in tools still run"), "{results:?}");
     assert_eq!(warnings.len(), 1, "{warnings:?}");
     for part in ["Old fixture", "tools and its checks are off", "remove it on the Plugins page, then install it again"] {
         assert!(warnings[0].contains(part), "{part:?} is missing: {}", warnings[0]);
     }
-    assert!(!warnings[0].contains("Mimic") && !warnings[0].contains("Agent"), "{}", warnings[0]);
+    assert!(!warnings[0].contains("Mimic") && !warnings[0].contains("Broken"), "{}", warnings[0]);
 
     let (again, offered) = turn(&mut first, &model, &config, Default::default()).await;
     assert!(again.is_empty(), "the same session is told once: {again:?}");
@@ -229,6 +173,7 @@ async fn old_packages_close_the_upstream_bridge_and_warn_once_in_the_chat() {
     assert!(unattended.is_empty(), "{unattended:?}");
     assert!(!offered.iter().any(|name| name.starts_with("mcp_old__")), "{offered:?}");
     let mut scheduled = Session::open_scheduled(&fixture.path().join("scheduled"), &work, &root).unwrap();
+    scheduled.set_plugin_runtime(runtime.clone());
     let (scheduled, offered) = turn(&mut scheduled, &model, &config, Default::default()).await;
     assert!(scheduled.is_empty(), "{scheduled:?}");
     assert!(!offered.iter().any(|name| name.starts_with("mcp_old__")), "{offered:?}");

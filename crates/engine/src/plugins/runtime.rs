@@ -182,6 +182,9 @@ pub struct PluginRuntime {
     chat: Option<ProviderRoute>,
     activations: Mutex<ActivationRegistry>,
     closed: AtomicBool,
+    /// Tests name their own installed agent here; a build otherwise looks it up on this machine.
+    #[cfg(test)]
+    pub(super) test_upstream: std::sync::OnceLock<(PathBuf, PathBuf)>,
 }
 
 // Connector refreshes and plugin startup belong to the profile that opened the runtime.
@@ -312,6 +315,8 @@ impl PluginRuntime {
             chat,
             activations: Mutex::new(ActivationRegistry::default()),
             closed: AtomicBool::new(false),
+            #[cfg(test)]
+            test_upstream: Default::default(),
         })
     }
 
@@ -731,7 +736,10 @@ impl Activation {
         let _lifecycle = self.lifecycle.lock().await;
         ensure!(!runtime.closed.load(Ordering::Acquire), "Plugin runtime is closed");
         ensure!(self.active.load(Ordering::Acquire), "Plugin activation has ended");
-        let (python, agent) = super::upstream_python().context("The installed upstream agent is unavailable")?;
+        let upstream = super::upstream_python();
+        #[cfg(test)]
+        let upstream = runtime.test_upstream.get().cloned().or(upstream);
+        let (python, agent) = upstream.context("The installed upstream agent is unavailable")?;
         let (_installation, packages) = self.lock_packages(runtime, super::prepare_python_bridge).await?;
         let plugin = dir(&runtime.root).join(&self.id);
         let data = runtime.root.join("plugin-data").join(&self.id);
