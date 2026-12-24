@@ -4286,6 +4286,7 @@ impl Shared {
             )
         };
         feedback_stop.cancel();
+        let plugin_warning = engine.take_plugin_warning();
         while let Ok(event) = rx.try_recv() {
             if !restricted {
                 self.handle_worker_event(&session, event, &mut stream, &cancel, hosted);
@@ -4338,6 +4339,7 @@ impl Shared {
         let mut payload =
             json!({"text":text,"status":status,"error":error,"partial":status!="complete"});
         mark_delivery(&mut payload, quiet, stream.hold.steered());
+        messaging::plugin_warning::keep(&mut payload, admission.channel.is_some(), plugin_warning);
         if !restricted && let Some(route) = effective_route {
             payload["route"] = json!(route);
         }

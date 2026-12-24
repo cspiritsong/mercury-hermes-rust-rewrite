@@ -1,13 +1,13 @@
 //! Profile-owned activations of the embedded Python plugin host.
 use super::{
-    InstallationLock, Installed, config, config_schema, connect_mcp, dir, installed,
+    InstallationLock, Installed, RefusedPlugin, config, config_schema, connect_mcp, dir, installed,
     lock_plugin_startup, prefix, python_host, python_packages, valid_name, yaml_field,
     provenance::{PluginAdmission, ProvenanceState, provenance_status},
 };
 use crate::{
     Config, inference::ProviderRoute,
     mcp::{Mcp, Stdio},
-    plugin_worker::{Worker, WorkerAdmission},
+    plugin_worker::{StalePackages, Worker, WorkerAdmission},
     settings::{MemoryProvider, ProfileSettings},
 };
 use anyhow::{Context, Result, ensure};
@@ -242,7 +242,7 @@ struct Activation {
     active: AtomicBool,
     allow_unload: AtomicBool,
     created: Instant,
-    running: OnceCell<Result<Running, String>>,
+    running: OnceCell<Result<Running, anyhow::Error>>,
     lifecycle: Mutex<()>,
     worker: Mutex<Option<Worker>>,
     startup_cancel: CancellationToken,
@@ -501,12 +501,13 @@ impl PluginRuntime {
         }))
     }
 
-    pub(crate) async fn tool_connections(&self) -> (Vec<Mcp>, Vec<String>) {
+    pub(crate) async fn tool_connections(&self) -> (Vec<Mcp>, Vec<String>, Vec<RefusedPlugin>) {
         let candidates = self.reconcile().await;
         // Python plugin tools keep their prefix (a running worker cannot be renamed), so servers
         // avoid it: no two tools may share a name.
         let reserved = candidates.iter().filter(|candidate| candidate.activation.is_some()).map(|candidate| prefix(&candidate.installed.name)).collect();
         let (mut live, mut errors) = connect_mcp(self, &self.root, reserved).await;
+        let mut refused = Vec::new();
         for candidate in candidates {
             if let Some(issue) = candidate.policy_issue
                 && candidate.installed.enabled && candidate.installed.servers.iter().any(|kind| kind == "python")
@@ -517,6 +518,12 @@ impl PluginRuntime {
             let connection = match slot.open(self).await {
                 Ok(running) => {
                     running.connection.plugin_view().await
+                }
+                // The installed agent would serve these tools without the plugin's hooks.
+                Err(error) if !candidate.exclusive && error.is::<StalePackages>() => {
+                    errors.push(format!("{}: {error}", candidate.installed.title));
+                    refused.push(RefusedPlugin { id: candidate.installed.name.clone(), title: candidate.installed.title.clone() });
+                    None
                 }
                 Err(error) if !candidate.exclusive && slot.admission.check().is_ok() => {
                     match slot.bridge(self).await {
@@ -549,7 +556,7 @@ impl PluginRuntime {
                 }));
             }
         }
-        (live, errors)
+        (live, errors, refused)
     }
 
     pub async fn unload(&self) {
@@ -616,10 +623,8 @@ impl Activation {
         if self.running.get().is_some() {
             self.admission.check()?;
         }
-        let result = self.running.get_or_init(|| async {
-            self.start(runtime).await.map_err(|error| error.to_string())
-        }).await;
-        result.as_ref().map_err(|error| anyhow::anyhow!("{error}"))
+        let result = self.running.get_or_init(|| self.start(runtime)).await;
+        result.as_ref().map_err(load_error)
     }
 
     async fn lock_packages(
@@ -950,6 +955,11 @@ mod tests {
         assert!(runtime.reconcile().await.is_empty());
     }
 
+}
+
+/// The kept load failure, with the host's refusal of old packages still told apart.
+fn load_error(error: &anyhow::Error) -> anyhow::Error {
+    error.downcast_ref::<StalePackages>().map_or_else(|| anyhow::anyhow!("{error}"), |stale| stale.clone().into())
 }
 
 fn python_env(root: &Path, id: &str) -> Vec<(String, String)> {

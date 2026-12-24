@@ -360,7 +360,7 @@ fn serve(plugin_dir: &Path, packages: Option<PathBuf>) -> i32 {
     let home = std::env::var("HERMES_HOME").ok().filter(|value| !value.is_empty());
     let wire = Arc::new(wire::Wire::default());
     let (incoming, cancelled) = wire.read_requests(mcp_stdin);
-    let host = Python::attach(|py| -> PyResult<Py<PyAny>> {
+    let host = Python::attach(|py| -> PyResult<(Py<PyAny>, bool)> {
         let helper = helper(py)?;
         let compat = if home.is_some() {
             let code = CString::new(COMPAT).expect("compat.py has no NUL");
@@ -372,12 +372,15 @@ fn serve(plugin_dir: &Path, packages: Option<PathBuf>) -> i32 {
             .then(|| Py::new(py, Services { wire: wire.clone() }))
             .transpose()?;
         let packages = packages.map(|path| path.to_string_lossy().into_owned());
-        Ok(helper.getattr("start")?.call1((
+        helper.getattr("start")?.call1((
             plugin_dir.to_string_lossy(), name, packages, home, compat, service, env!("CARGO_PKG_VERSION"),
-        ))?.unbind())
+        ))?.extract::<(Py<PyAny>, bool)>()
     });
     let host = match host {
-        Ok(host) => host,
+        Ok((host, stale_packages)) => {
+            wire.refuse_stale_packages(stale_packages);
+            host
+        }
         Err(error) => {
             Python::attach(|py| {
                 eprintln!("The plugin did not load:");

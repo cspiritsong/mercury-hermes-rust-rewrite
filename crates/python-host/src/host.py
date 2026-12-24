@@ -766,24 +766,32 @@ def _stale_extension(packages):
     return None
 
 
-def _require_loadable(packages):
+def _stale_reason(packages):
+    """Why these packages cannot load, or None."""
     module = _stale_extension(packages)
-    if module is not None:
-        raise RuntimeError(
-            "This plugin's Python packages were built for another Python, and Mercury now uses "
-            f"Python {sys.version_info.major}.{sys.version_info.minor}. To install them again, remove "
-            f"the plugin on the Plugins page, then install it again. ({module} cannot load.)")
+    if module is None:
+        return None
+    return (
+        "This plugin's Python packages were built for another Python, and Mercury now uses "
+        f"Python {sys.version_info.major}.{sys.version_info.minor}. To install them again, remove "
+        f"the plugin on the Plugins page, then install it again. ({module} cannot load.)")
 
 
 def start(plugin_dir, name, packages, home, compat, service, version):
+    """The host, and whether it refused the packages themselves as built for another Python."""
+    # Decided first: nothing can be imported from the packages folder and no plugin code has run,
+    # so no error text of a plugin can claim this answer.
+    reason = _stale_reason(packages) if packages else None
+    if reason is not None:
+        host = PluginHost(name, None, None, version)
+        host.fail(reason)
+        return host, True
     if packages:
         sys.path.insert(0, packages)
     if home:
         compat.install(home)
     host = PluginHost(name, compat if home else None, service, version)
     try:
-        if packages:
-            _require_loadable(packages)
         host.activate(plugin_dir)
     except BaseException as exc:
         # The activation is withdrawn, and the reason becomes this host's answer to the
@@ -791,7 +799,7 @@ def start(plugin_dir, name, packages, home, compat, service, version):
         with suppress(Exception):
             host.close()
         host.fail(str(exc))
-    return host
+    return host, False
 
 
 def install(target, requirements):

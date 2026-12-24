@@ -606,7 +606,7 @@ def register(ctx):
     assert_eq!(tool_payload(&run(&mut first, "status").await),
         json!({"mode":"on","write":"ok","writes":0}));
 
-    let (mut connections, errors) = runtime.tool_connections().await;
+    let (mut connections, errors, _) = runtime.tool_connections().await;
     assert!(errors.is_empty(), "{errors:?}");
     let connection = connections.remove(0);
     assert!(!connection.is_embedded_tool("mcp_shout__protected"), "unbound worker");
@@ -710,8 +710,8 @@ def register(ctx):
     ctx.register_hook("pre_tool_call", lambda **_: None)
 "#);
     let runtime = PluginRuntime::new(root.path().to_path_buf(), None);
-    let (mut first, _) = runtime.tool_connections().await;
-    let (mut second, _) = runtime.tool_connections().await;
+    let (mut first, ..) = runtime.tool_connections().await;
+    let (mut second, ..) = runtime.tool_connections().await;
     let slow = tokio::spawn(async move { first[0].call("mcp_shout__slow", &serde_json::json!({})).await });
     tokio::time::sleep(std::time::Duration::from_millis(200)).await;
     let call = crate::history::ToolCall { id: "c".into(), name: "terminal".into(), arguments: "{}".into() };
@@ -736,7 +736,7 @@ def register(ctx):
     ctx.register_tool("later", "shout", schema("later"), _noisy, check_fn=lambda: os.path.exists({:?}))
 "#, flag.to_string_lossy()));
     let runtime = PluginRuntime::new(root.path().to_path_buf(), None);
-    let (mut live, errors) = runtime.tool_connections().await;
+    let (mut live, errors, _) = runtime.tool_connections().await;
     assert!(errors.is_empty(), "{errors:?}");
     assert!(!live[0].contains("mcp_shout__later"));
     // Output from a child program does not end the plugin, and the worker stays out of the
@@ -745,7 +745,7 @@ def register(ctx):
     let cwd = PathBuf::from(reply["content"][0]["text"].as_str().unwrap()).canonicalize().unwrap();
     assert_eq!(cwd, root.path().join("plugin-data/shout").canonicalize().unwrap());
     fs::write(&flag, "").unwrap();
-    let (mut live, _) = runtime.tool_connections().await;
+    let (mut live, ..) = runtime.tool_connections().await;
     assert!(live[0].contains("mcp_shout__later"), "{:?}", live[0].specs());
 
     // A temporary index error pauses dispatch, then the same activation resumes.
