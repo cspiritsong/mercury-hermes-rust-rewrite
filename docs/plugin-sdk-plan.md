@@ -282,6 +282,7 @@ Each owner is open, unless the card shows a claim.
 
 ### A. Python 3.14
 
+- **Claim:** in progress, Spiritsong.
 - **Now:** The pin is 3.13.18 (`scripts/python-runtime.sh:11`, `scripts/python-runtime.ps1:6`). The supported targets are macOS arm64, Linux x86_64 and Windows x86_64 (`python-runtime.sh:13-14`, `python-runtime.ps1:7`). The host adds installed packages with no ABI check (`py/host.py:724-725`). `_accepted` does not catch `NameError` (`:63-67`).
 - **Result:** The host and the packages use 3.14. Old compiled packages give a clear message and a way to install them again.
 - **Touches:** runtime and package scripts, `py/host.py` (`_accepted`, `start`), docs.
