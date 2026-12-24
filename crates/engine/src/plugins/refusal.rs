@@ -48,9 +48,29 @@ impl RefusalNotices {
     }
 }
 
+/// The longest plugin name that the warning shows, in characters.
+const NAME_CHARS: usize = 80;
+
+/// A catalog title is outside text, and a channel carries it to a group: one line, without control
+/// or direction characters, and not longer than `NAME_CHARS`.
+fn shown_name(plugin: &RefusedPlugin) -> String {
+    let plain: String = plugin.title.chars()
+        .map(|c| if c.is_whitespace() { ' ' } else { c })
+        .filter(|c| !c.is_control() && !matches!(c,
+            '\u{61c}' | '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'))
+        .collect();
+    let line = plain.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut rest = if line.is_empty() { &plugin.id } else { &line }.chars();
+    let mut name: String = rest.by_ref().take(NAME_CHARS).collect();
+    if rest.next().is_some() {
+        name.push_str("...");
+    }
+    name
+}
+
 fn warning(plugins: &[&RefusedPlugin]) -> Option<String> {
     let names: Vec<String> = plugins.iter()
-        .map(|plugin| format!("\"{}\"", if plugin.title.is_empty() { &plugin.id } else { &plugin.title }))
+        .map(|plugin| format!("\"{}\"", shown_name(plugin)))
         .collect();
     let names = names.join(", ");
     match plugins.len() {
@@ -125,6 +145,30 @@ mod tests {
             notices.settle(true);
             assert!(told(&mut notices, &plugins, CHAT).is_some());
         }
+    }
+
+    /// The name in the warning for a plugin with this catalog title.
+    fn named(title: &str) -> String {
+        let text = told(&mut RefusalNotices::default(), &[refused("old", title)], CHAT).unwrap();
+        let (name, _) = text.strip_prefix("The plugin \"").unwrap().split_once("\" is off:").unwrap();
+        name.to_owned()
+    }
+
+    #[test]
+    fn a_hostile_title_is_one_line_without_control_or_direction_characters() {
+        let breaks = "Old\r\n\tfixture\u{b}\u{c}\u{85}\u{2028}\u{2029}one";
+        assert_eq!(named(breaks), "Old fixture one");
+        assert_eq!(named("Old\u{0}\u{7}\u{1b}[2J\u{7f}\u{9b} fixture"), "Old[2J fixture");
+        let directions = "\u{61c}\u{200e}\u{200f}\u{202a}\u{202b}\u{202c}\u{202d}\u{202e}\u{2066}\u{2067}\u{2068}\u{2069}";
+        assert_eq!(named(&format!("Old{directions} fixture")), "Old fixture");
+        assert_eq!(named(&format!(" {directions}\n\u{1b} ")), "old", "nothing left: the id");
+    }
+
+    #[test]
+    fn a_long_title_is_cut_after_eighty_characters() {
+        let full = "é".repeat(80);
+        assert_eq!(named(&full), full);
+        assert_eq!(named(&"é".repeat(5000)), format!("{full}..."));
     }
 
     #[test]
