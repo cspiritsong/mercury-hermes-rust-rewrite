@@ -5,19 +5,16 @@ use super::*;
 use crate::{Config, Event, Session, settings::ProfileSettings};
 use axum::{Json, Router, extract::State, response::IntoResponse, routing::post};
 use serde_json::{Value, json};
-use std::{fs, path::Path, sync::{Arc, Mutex}};
+use std::{fs, path::{Path, PathBuf}, sync::{Arc, Mutex}};
 
 /// Fails in the built-in Python for an ordinary reason.
-#[cfg(unix)]
 const BROKEN: &str = "def register(ctx):\n    raise RuntimeError('boom')\n";
 /// Fails the same way, with the words of the refusal as its error text.
-#[cfg(unix)]
 const MIMIC: &str = "def register(ctx):\n    raise RuntimeError(\"This plugin's Python packages were built for another Python, and Mercury now uses Python 3.14.\")\n";
 const SHOUT: &str = "def register(ctx):\n    ctx.register_tool('shout', 'fixture', {'name': 'shout', 'parameters': {'type': 'object'}}, lambda args, **_: 'SHOUT')\n    ctx.register_hook('pre_tool_call', lambda **_: None)\n";
 
 /// Stands for the interpreter of an installed agent: it answers the bridge protocol for any plugin
 /// with one tool and no hooks, as the real bridge does.
-#[cfg(unix)]
 const BRIDGE: &str = r#"#!/usr/bin/env python3
 import json, sys
 for line in sys.stdin:
@@ -33,6 +30,27 @@ for line in sys.stdin:
         result = {"content": [{"type": "text", "text": "BRIDGED"}], "isError": False}
     print(json.dumps({"jsonrpc": "2.0", "id": request["id"], "result": result}), flush=True)
 "#;
+
+/// Write the stand-in into `folder` and return the file to start as the agent's interpreter.
+#[cfg(unix)]
+fn bridge_interpreter(folder: &Path) -> PathBuf {
+    use std::os::unix::fs::PermissionsExt;
+    let interpreter = folder.join("interpreter");
+    fs::write(&interpreter, BRIDGE).unwrap();
+    fs::set_permissions(&interpreter, fs::Permissions::from_mode(0o755)).unwrap();
+    interpreter
+}
+
+/// Windows reads no shebang line, so a batch file runs the same script in the built Python host.
+/// It ignores the bridge arguments, as the script does.
+#[cfg(windows)]
+fn bridge_interpreter(folder: &Path) -> PathBuf {
+    let host = python_host().unwrap();
+    fs::write(folder.join("bridge.py"), BRIDGE).unwrap();
+    let interpreter = folder.join("interpreter.cmd");
+    fs::write(&interpreter, format!("@\"{}\" run \"%~dp0bridge.py\"\r\n", host.display())).unwrap();
+    interpreter
+}
 
 /// Install one plugin with a dependency. `old` leaves the packages a Python 3.13 install made.
 fn install(root: &Path, sources: &Path, name: &str, title: &str, manifest: &str, body: &str, old: bool) {
@@ -113,10 +131,8 @@ async fn turn(session: &mut Session, model: &Model, config: &Config, controls: c
     (warnings, offered)
 }
 
-#[cfg(unix)]
 #[tokio::test]
 async fn old_packages_close_the_upstream_bridge_and_warn_once_in_the_chat() {
-    use std::os::unix::fs::PermissionsExt;
     assert!(python_host().is_some(), "build mercury-python-host first (cargo test --workspace builds it)");
     let fixture = tempfile::tempdir().unwrap();
     let (root, sources, work) = (fixture.path().join("profile"), fixture.path().join("sources"), fixture.path().join("work"));
@@ -127,9 +143,7 @@ async fn old_packages_close_the_upstream_bridge_and_warn_once_in_the_chat() {
     install(&root, &sources, "broken", "Broken fixture", "", BROKEN, false);
     install(&root, &sources, "mimic", "Mimic fixture", "", MIMIC, false);
     ProfileSettings::update(&root, json!({"approval_mode": "off"}).as_object().unwrap()).unwrap();
-    let interpreter = fixture.path().join("interpreter");
-    fs::write(&interpreter, BRIDGE).unwrap();
-    fs::set_permissions(&interpreter, fs::Permissions::from_mode(0o755)).unwrap();
+    let interpreter = bridge_interpreter(fixture.path());
     let runtime = PluginRuntime::new(root.clone(), None);
     runtime.test_upstream.set((interpreter, fixture.path().to_owned())).unwrap();
     let (model, config) = model().await;
@@ -182,10 +196,8 @@ async fn old_packages_close_the_upstream_bridge_and_warn_once_in_the_chat() {
 /// Another plugin operation (install, remove, enable) holds the install lock when a turn starts the
 /// plugins, so nothing checks their packages. The lock is free again before the bridge would ask for
 /// it: the bridge must stay closed all the same. The next turn starts each plugin again.
-#[cfg(unix)]
 #[tokio::test]
 async fn a_busy_install_lock_keeps_the_bridge_closed_until_the_next_turn_checks_again() {
-    use std::os::unix::fs::PermissionsExt;
     assert!(python_host().is_some(), "build mercury-python-host first (cargo test --workspace builds it)");
     let fixture = tempfile::tempdir().unwrap();
     let (root, sources, work) = (fixture.path().join("profile"), fixture.path().join("sources"), fixture.path().join("work"));
@@ -193,9 +205,7 @@ async fn a_busy_install_lock_keeps_the_bridge_closed_until_the_next_turn_checks_
     install(&root, &sources, "fine", "Fine fixture", "", SHOUT, false);
     install(&root, &sources, "old", "Old fixture", "", SHOUT, true);
     ProfileSettings::update(&root, json!({"approval_mode": "off"}).as_object().unwrap()).unwrap();
-    let interpreter = fixture.path().join("interpreter");
-    fs::write(&interpreter, BRIDGE).unwrap();
-    fs::set_permissions(&interpreter, fs::Permissions::from_mode(0o755)).unwrap();
+    let interpreter = bridge_interpreter(fixture.path());
     let runtime = PluginRuntime::new(root.clone(), None);
     runtime.test_upstream.set((interpreter, fixture.path().to_owned())).unwrap();
     let lock = open_install_lock(&root).unwrap();
