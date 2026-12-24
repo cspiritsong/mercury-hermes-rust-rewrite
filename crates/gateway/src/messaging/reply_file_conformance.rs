@@ -276,3 +276,43 @@ async fn a_channel_reply_says_once_that_a_plugin_with_old_packages_is_off() {
     assert!(first.starts_with(&warnings[0]), "{warnings:?}");
     gateway.shutdown().await.unwrap();
 }
+
+/// No command binds a channel to a group chat today, so this builds that binding by hand. It holds
+/// one rule: the warning comes from the engine that ran the turn, which in a group chat is the
+/// member's engine. A channel runs only the first turn of a round, so there is one reply to read.
+#[tokio::test]
+async fn a_channel_reply_from_a_group_member_says_that_its_plugin_is_off() {
+    let root = TempDir::new().unwrap();
+    let model = Model::new().await;
+    let push = Driver::new(Transport::Push, "group-old-packages", false);
+    let connection = store::key("connection", &("fixture", "group-old-packages")).unwrap();
+    let event = dm("one", "a", "hello");
+    let route = store::Route::new(&connection, event.room.clone(), None).unwrap();
+
+    let setup = model.gateway(root.path(), vec![]).await;
+    let library = &setup.shared.library;
+    let bots = ["Ada", "Bo"].map(|name| library.create_bot(name, "", "", "").unwrap().name);
+    install_old_plugin(&library.bot_profile(&bots[0]).unwrap());
+    let registrations = bots.map(|name| library.bot_registration(&name).unwrap());
+    let group = library.create_registered_group("Room", &registrations).unwrap();
+    let chat = library.group_chat(&group.id).unwrap();
+    let db = store::Store::open(root.path()).unwrap();
+    let candidate = store::Candidate { event, decision: Ok(route.clone()), protection: None };
+    db.intake(&connection, 0, vec![candidate], None).unwrap().unwrap();
+    let key = store::key("channel-session", &(&route.id, route.revision)).unwrap();
+    Settings { source: "channel".into(), channel_route: Some(route.id.clone()), creation_key: Some(key), ..Default::default() }
+        .save(&chat.directory)
+        .unwrap();
+    db.bind(&route, &chat.id).unwrap();
+    setup.shutdown().await.unwrap();
+
+    let mut access = policy();
+    access.direct_tools = true;
+    let gateway = model.gateway(root.path(), vec![push.config(access)]).await;
+    push.ready().await;
+    let first = reply(&push.sent().await.attempt).to_owned();
+    assert!(first.starts_with("The plugin \"Old fixture\" is off:"), "{first}");
+    assert_eq!(first.matches("Old fixture").count(), 1, "{first}");
+    assert!(first.contains("\n\nanswer hello"), "{first}");
+    gateway.shutdown().await.unwrap();
+}

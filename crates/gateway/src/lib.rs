@@ -4196,8 +4196,8 @@ impl Shared {
         let mut members = session.member_engines.lock().await;
         let preparation = self.prepare_member(&session, &summary, &engine, &mut members, &admission).await;
         let prior = engine.history().clone();
-        let (result, mut history, reasoning_summaries, effective_route) = if let Err(error) = preparation {
-            (Err(error), prior.clone(), Vec::new(), None)
+        let (result, mut history, reasoning_summaries, effective_route, plugin_warning) = if let Err(error) = preparation {
+            (Err(error), prior.clone(), Vec::new(), None, None)
         } else {
             let target = if let Some(member) = &admission.group {
                 let target = members.get_mut(&member.name).expect("prepared member");
@@ -4283,10 +4283,10 @@ impl Shared {
                 target.history().clone(),
                 target.take_reasoning_summaries(),
                 target.effective_route().cloned(),
+                target.take_plugin_warning(),
             )
         };
         feedback_stop.cancel();
-        let plugin_warning = engine.take_plugin_warning();
         while let Ok(event) = rx.try_recv() {
             if !restricted {
                 self.handle_worker_event(&session, event, &mut stream, &cancel, hosted);
