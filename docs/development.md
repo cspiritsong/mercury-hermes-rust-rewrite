@@ -8,7 +8,7 @@ Run the smallest useful check for a local change and find the checks a pull requ
 
 ## Overview
 
-The [contributor guide](../CONTRIBUTING.md) starts with a local library test. Use the [maintainer map](maintainer-map.md) to find other focused tests and [Build from source](../README.md#build-from-source) for the platform dependencies and the bundled Python runtime.
+The [contributor guide](../CONTRIBUTING.md) starts with a local library test. Use the [maintainer map](maintainer-map.md) to find other focused tests and [Build from source](../README.md#build-from-source) for the platform dependencies and the bundled Python runtime. The pinned runtime is CPython 3.14. After the pin changes, run the runtime script again and export its new settings: settings from an earlier run still select the older interpreter.
 
 ## Publish a group of tested ports
 

@@ -85,7 +85,11 @@ impl Host {
     }
 
     fn command(&mut self, name: &str) -> Value {
-        self.request("hermes/command", json!({"name":name}))
+        self.command_in(name, json!({}))
+    }
+
+    fn command_in(&mut self, name: &str, context: Value) -> Value {
+        self.request("hermes/command", json!({"name":name, "context":context}))
     }
 
     fn expect_exit(&mut self) {
@@ -1518,4 +1522,183 @@ fn a_failed_activation_releases_the_frames_its_refusal_saw() {
         Value::Object(observed),
         json!({"refused": "released", "plugin-error": "released"})
     );
+}
+
+#[test]
+fn the_host_runs_the_pinned_python_release_line() {
+    let output = Command::new(env!("CARGO_BIN_EXE_mercury-python-host")).arg("--version").output().unwrap();
+    let reported = String::from_utf8_lossy(&output.stdout);
+    assert!(output.status.success() && reported.starts_with("3.14."), "{reported}");
+}
+
+#[test]
+fn a_type_check_only_annotation_on_a_callback_loads_and_runs() {
+    let (_fixture, mut host) = launch_plugin(r#"
+import functools, json
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    import collections
+    from missing_types import Args, Reply
+
+def wrapped(fn):
+    @functools.wraps(fn)
+    def inner(*args, **kwargs):
+        return fn(*args, **kwargs)
+    return inner
+
+def plain(args: Args, *, task_id: collections.Missing = "none") -> Reply:
+    return {"called": "plain", "task": task_id}
+
+async def later(args: Args) -> Reply:
+    return {"called": "later"}
+
+@wrapped
+def decorated(args: Args) -> Reply:
+    return {"called": "decorated"}
+
+class Callable_:
+    def __call__(self, args: Args) -> Reply:
+        return {"called": "object"}
+
+def prefixed(prefix, args: Args) -> Reply:
+    return {"called": prefix}
+
+class Commands:
+    def who(self, raw: Args, *, session_id: Reply) -> Reply:
+        return session_id
+
+def register(ctx):
+    schema = {"parameters": {"type": "object"}}
+    for name, handler in [("plain", plain), ("later", later), ("decorated", decorated),
+                          ("object", Callable_()), ("partial", functools.partial(prefixed, "partial"))]:
+        ctx.register_tool(name, "typed", schema, handler, is_async=name == "later")
+    ctx.register_command("who", Commands().who)
+"#, false);
+    let init = host.request("initialize", json!({"protocolVersion": "2025-06-18"}));
+    assert!(init["result"].is_object(), "{init}");
+    for (name, expected) in [
+        ("plain", r#"{"called": "plain", "task": "t1"}"#),
+        ("later", r#"{"called": "later"}"#),
+        ("decorated", r#"{"called": "decorated"}"#),
+        ("object", r#"{"called": "object"}"#),
+        ("partial", r#"{"called": "partial"}"#),
+    ] {
+        let reply = host.request("tools/call", json!({"name": name, "arguments": {}, "task_id": "t1"}));
+        assert_eq!(reply["result"]["content"][0]["text"].as_str(), Some(expected), "{name}: {reply}");
+    }
+    // The command takes only one of the context values that the host offers.
+    let reply = host.command_in("who", json!({"session_id": "chat-1", "platform": "local"}));
+    assert_eq!(reply["result"], "chat-1", "{reply}");
+    host.expect_exit();
+}
+
+/// The extension suffix of the interpreter inside the host, as `install` records it.
+fn host_extension_suffix() -> String {
+    let dir = tempfile::tempdir().unwrap();
+    let script = dir.path().join("suffix.py");
+    std::fs::write(&script, "import sysconfig\nprint(sysconfig.get_config_var('EXT_SUFFIX'), end='')\n").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_mercury-python-host")).arg("run").arg(script).output().unwrap();
+    assert!(output.status.success(), "{output:?}");
+    String::from_utf8(output.stdout).unwrap()
+}
+
+/// Load an empty plugin beside a packages folder that holds `files`.
+fn initialize_with_packages(files: &[(&str, &str)]) -> Value {
+    let dir = tempfile::tempdir().unwrap();
+    let plugin = dir.path().join("fixture");
+    let packages = dir.path().join("packages");
+    std::fs::create_dir(&plugin).unwrap();
+    std::fs::write(plugin.join("__init__.py"), "def register(ctx): pass\n").unwrap();
+    for (path, content) in files {
+        let path = packages.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, content).unwrap();
+    }
+    let mut command = fixture_command(&dir, &plugin);
+    command.arg(&packages);
+    let mut host = Host::spawn(command);
+    let reply = host.request("initialize", json!({"protocolVersion": "2025-06-18"}));
+    host.expect_exit();
+    reply
+}
+
+const OLD_LINUX: &str = "native.cpython-313-x86_64-linux-gnu.so";
+const OLD_WINDOWS: &str = ".cp313-win_amd64.pyd";
+
+#[test]
+fn compiled_packages_for_another_python_ask_for_a_reinstall() {
+    let cases: [&[(&str, &str)]; 7] = [
+        &[(OLD_LINUX, "")],
+        &[("vendor/deep/native.cp313-win_amd64.pyd", "")],
+        &[("native.cpython-313-darwin.so", "")],
+        // Pure, loadable and old modules together: the loadable ones have other names.
+        &[(".mercury-python-abi", OLD_WINDOWS), ("module.py", ""), ("other.abi3.so", ""), (OLD_LINUX, "")],
+        // An extension without a tag in its name: only the marker can vouch for it.
+        &[(".mercury-python-abi", OLD_WINDOWS), ("win32/native.pyd", "")],
+        // Installed before the marker had its present name, or without one.
+        &[("native.pyd", "")],
+        &[(".mercury-python-abi", "not text for any interpreter \u{e9}"), ("native.pyd", "")],
+    ];
+    for files in cases {
+        let reply = initialize_with_packages(files);
+        let message = reply["error"]["message"].as_str().unwrap_or_else(|| panic!("{files:?}: {reply}"));
+        assert!(message.contains("Python 3.14"), "names the version the app uses: {message}");
+        assert!(message.contains("remove the plugin") && message.contains("install it again"),
+            "says how to install them again: {message}");
+    }
+}
+
+#[test]
+fn packages_this_python_can_load_are_not_refused() {
+    let current = host_extension_suffix();
+    let built = format!("native{current}");
+    let cases: [&[(&str, &str)]; 8] = [
+        &[],
+        &[(".mercury-python-abi", OLD_WINDOWS), ("module.py", "VALUE = 1")],
+        &[("native.abi3.so", "")],
+        // Built by this interpreter, without a marker.
+        &[(built.as_str(), "")],
+        // Without a marker, a build for this interpreter beside each old one.
+        &[(built.as_str(), ""), (OLD_LINUX, ""), ("native.cp313-win_amd64.pyd", "")],
+        // A current marker: the folder was filled by this interpreter, spare builds included.
+        &[(".mercury-python-abi", &current), (OLD_LINUX, "")],
+        &[(".mercury-python-abi", &current), ("native.pyd", "")],
+        // Shared libraries beside a package are not extension modules.
+        &[(".mercury-python-abi", OLD_WINDOWS), ("libfoo.so.1", ""), ("pkg.libs/libx-1234.so", "")],
+    ];
+    for files in cases {
+        let reply = initialize_with_packages(files);
+        assert!(reply["result"].is_object(), "{files:?}: {reply}");
+    }
+}
+
+#[test]
+fn a_plugin_can_use_the_default_worker_start_method() {
+    let dir = tempfile::tempdir().unwrap();
+    let plugin = dir.path().join("fixture");
+    let packages = dir.path().join("packages");
+    std::fs::create_dir(&plugin).unwrap();
+    std::fs::create_dir(&packages).unwrap();
+    std::fs::write(packages.join("installed_value.py"), "VALUE = 41\n").unwrap();
+    std::fs::write(plugin.join("__init__.py"), r#"
+from concurrent.futures import ProcessPoolExecutor
+
+def add_one(number):
+    from installed_value import VALUE
+    return VALUE + number
+
+def pooled(args, **_):
+    with ProcessPoolExecutor(max_workers=1) as pool:
+        return {"sum": pool.submit(add_one, 1).result(timeout=8)}
+
+def register(ctx):
+    ctx.register_tool("pooled", "workers", {"parameters": {"type": "object"}}, pooled)
+"#).unwrap();
+    let mut command = fixture_command(&dir, &plugin);
+    command.arg(packages);
+    let mut host = Host::spawn(command);
+    host.request("initialize", json!({"protocolVersion": "2025-06-18"}));
+    let reply = host.request("tools/call", json!({"name": "pooled", "arguments": {}}));
+    assert_eq!(reply["result"]["content"][0]["text"].as_str(), Some(r#"{"sum": 42}"#), "{reply}");
+    host.expect_exit();
 }

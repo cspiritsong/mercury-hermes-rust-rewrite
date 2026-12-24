@@ -8,11 +8,14 @@ import importlib.util
 import inspect
 import json
 import os
+import re
 import sys
+import sysconfig
 import threading
 import types
 from contextlib import nullcontext, suppress
 from enum import Enum
+from importlib.machinery import EXTENSION_SUFFIXES
 from mercury_registration_compat import ProviderReplay, RegistrationBoundary
 
 # The protocol owns stdout; anything a plugin prints goes to stderr.
@@ -60,9 +63,18 @@ def expose_plugin_to_worker():
     sys.meta_path.append(_PluginFinder(folder, name))
 
 
+def _signature(fn):
+    # From 3.14 annotations are evaluated when asked for, so one that names a type-check-only import
+    # raises NameError. Only the names and kinds of parameters are used here: keep annotations as text.
+    if sys.version_info >= (3, 14):
+        import annotationlib
+        return inspect.signature(fn, annotation_format=annotationlib.Format.STRING)
+    return inspect.signature(fn)
+
+
 def _accepted(fn, args, kwargs):
     try:
-        parameters = inspect.signature(fn).parameters.values()
+        parameters = _signature(fn).parameters.values()
     except (TypeError, ValueError):
         return kwargs
     positional = [p for p in parameters if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
@@ -720,6 +732,49 @@ class PluginHost(RegistrationBoundary):
             _parent_request.reset(token)
 
 
+# An extension module's file name, when it says which interpreter it was built for.
+_TAGGED_EXTENSION = re.compile(r"\.(?:cpython-\d[^.]*\.so|cp\d[^.]*\.pyd)$")
+
+
+def _built_for_this_python(packages):
+    """Whether `install` last filled this folder with the interpreter that runs now."""
+    try:
+        with open(os.path.join(packages, ".mercury-python-abi"), encoding="ascii") as marker:
+            return marker.read(256) == sysconfig.get_config_var("EXT_SUFFIX")
+    except (OSError, UnicodeError):
+        return False
+
+
+def _stale_extension(packages):
+    """A compiled module under `packages` that this interpreter cannot load, or None.
+
+    `install` fills a new folder and then marks it, so a current marker vouches for everything in it,
+    including spare builds that a wheel ships for other interpreters. Without one, a tagged name is
+    stale unless a loadable build of the same module sits beside it, and so is a Windows extension
+    with no tag, whose name cannot say what it was built for."""
+    if _built_for_this_python(packages):
+        return None
+    for folder, _, files in os.walk(packages):
+        for name in sorted(files):
+            tag = _TAGGED_EXTENSION.search(name)
+            if tag:
+                stale = not any(name[:tag.start()] + suffix in files for suffix in EXTENSION_SUFFIXES)
+            else:
+                stale = name.endswith(".pyd")
+            if stale:
+                return os.path.relpath(os.path.join(folder, name), packages)
+    return None
+
+
+def _require_loadable(packages):
+    module = _stale_extension(packages)
+    if module is not None:
+        raise RuntimeError(
+            "This plugin's Python packages were built for another Python, and Mercury now uses "
+            f"Python {sys.version_info.major}.{sys.version_info.minor}. To install them again, remove "
+            f"the plugin on the Plugins page, then install it again. ({module} cannot load.)")
+
+
 def start(plugin_dir, name, packages, home, compat, service, version):
     if packages:
         sys.path.insert(0, packages)
@@ -727,6 +782,8 @@ def start(plugin_dir, name, packages, home, compat, service, version):
         compat.install(home)
     host = PluginHost(name, compat if home else None, service, version)
     try:
+        if packages:
+            _require_loadable(packages)
         host.activate(plugin_dir)
     except BaseException as exc:
         # The activation is withdrawn, and the reason becomes this host's answer to the
