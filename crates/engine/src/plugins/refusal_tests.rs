@@ -135,7 +135,7 @@ async fn old_packages_close_the_upstream_bridge_and_warn_once_in_the_chat() {
     let (model, config) = model().await;
     let open = |chat: &str| {
         let mut session = Session::open_for_profile(&fixture.path().join(chat), Some(&work), &root).unwrap();
-        session.set_plugin_runtime(runtime.clone());
+        session.set_plugin_runtime(Arc::clone(&runtime));
         session
     };
 
@@ -173,7 +173,7 @@ async fn old_packages_close_the_upstream_bridge_and_warn_once_in_the_chat() {
     assert!(unattended.is_empty(), "{unattended:?}");
     assert!(!offered.iter().any(|name| name.starts_with("mcp_old__")), "{offered:?}");
     let mut scheduled = Session::open_scheduled(&fixture.path().join("scheduled"), &work, &root).unwrap();
-    scheduled.set_plugin_runtime(runtime.clone());
+    scheduled.set_plugin_runtime(Arc::clone(&runtime));
     let (scheduled, offered) = turn(&mut scheduled, &model, &config, Default::default()).await;
     assert!(scheduled.is_empty(), "{scheduled:?}");
     assert!(!offered.iter().any(|name| name.starts_with("mcp_old__")), "{offered:?}");
