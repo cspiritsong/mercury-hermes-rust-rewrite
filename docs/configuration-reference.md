@@ -249,15 +249,16 @@ With the catalogue's **Plan mode** plugin enabled, new chats start with Plan Mod
 Mercury reads the packages that a Python plugin needs from `[project].dependencies` in its `pyproject.toml`. If that file has no `[project]` table, Mercury reads `python_dependencies` and then `pip_dependencies` in `plugin.yaml`. The two files are never combined.
 
 - Mercury leaves out `hermes-agent`, a requirement with a URL (`name @ https://...`) and a package that `[tool.uv.sources]` takes from another place. List the other requirements in the approval, in the same order and with the same text. Markers stay in the text, and they apply to the Python that ships with Mercury.
-- A `requires-python` that excludes that Python refuses the install. So does an entry that is not a package requirement, such as a pip option or a path, and a `dynamic` dependency list.
+- A `requires-python` that excludes that Python refuses the install. So does a `dynamic` dependency list, an entry that does not start as a package requirement (such as a pip option or a path) and an entry with a control character. pip refuses other entries that are not valid.
 - Mercury does not read `optional-dependencies` or `dependency-groups`. It does not read `pyproject.toml` at all for a plugin with `python_runtime: external` in `plugin.yaml`, because that plugin starts its own Python.
-- A plugin that is already installed keeps its approved list until its next update. That update can ask for an approval that the plugin did not need before.
+- A plugin that is already installed keeps its approved list until its next update. That update can need an approval that the plugin did not need before. Without the approval, Mercury refuses the update and keeps the installed version.
+- An older Mercury reads only `plugin.yaml`. If you go back to one, a plugin that was installed with a different list from `pyproject.toml` shows drift there and does not run, and its hooks do not run either.
 
 ### Catalog plugin provenance
 
 Mercury records each catalog plugin's HTTPS repository, pinned commit, package subdirectory, and checkout fingerprint. For Python plugins it also records the requirements and the selected wheel installation's fingerprint. The profile owns the admission policy at `plugins/policy.json`. A profile without this file has no dependency approvals or revocations.
 
-To approve Python dependencies, add a `dependency_approvals` entry for the reviewed plugin name, repository, commit, subdirectory, and exact requirement list that the package [declares](#python-dependencies-of-a-plugin). Use an empty `subdir` for a package at the repository root. A dependency approval covers the declared requirements at that pin. The wheel installer resolves them and Mercury fingerprints the resulting generation.
+When Python dependencies need an approval, Mercury refuses the plugin, and the message ends with the exact entry to add. To approve them, check the packages, then add that `dependency_approvals` entry for the reviewed plugin name, repository, commit, subdirectory, and exact requirement list that the package [declares](#python-dependencies-of-a-plugin). Use an empty `subdir` for a package at the repository root. A dependency approval covers the declared requirements at that pin. The wheel installer resolves them and Mercury fingerprints the resulting generation.
 
 ```json
 {

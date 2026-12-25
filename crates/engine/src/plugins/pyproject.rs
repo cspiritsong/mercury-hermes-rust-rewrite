@@ -3,7 +3,7 @@
 //! A `[project]` table replaces the `plugin.yaml` lists, as in the upstream agent. Only a review
 //! and an install read it. [`read_package`] does not: older versions recorded the `plugin.yaml` lists, and a
 //! plugin installed then must stay admitted until its next update.
-use super::{Package, UPSTREAM_PACKAGE, python_host, read_package, yaml_field};
+use super::{Package, Server, UPSTREAM_PACKAGE, python_host, read_package, yaml_field};
 use anyhow::{Context, Result, anyhow, ensure};
 use serde::{Deserialize, de::IgnoredAny};
 use std::{
@@ -81,6 +81,7 @@ pub(super) fn declares(root: &Path, package: &Package, recorded: &[String]) -> b
 pub(super) fn check_python(root: &Path) -> Result<()> {
     let wanted = project(root, &read_package(root)?)?.and_then(|project| project.requires_python);
     let (Some(wanted), Some(host)) = (wanted, python_host()) else { return Ok(()) };
+    ensure!(!wanted.contains(char::is_control), "The requires-python in the plugin's pyproject.toml has a control character: {wanted:?}");
     let output = Command::new(host).args(["-c", CHECK_PYTHON, &wanted]).output()
         .context("Could not start mercury-python-host")?;
     let reason = String::from_utf8_lossy(&output.stderr);
@@ -93,7 +94,7 @@ fn project(root: &Path, package: &Package) -> Result<Option<Project>> {
     let path = root.join("pyproject.toml");
     let Ok(meta) = fs::symlink_metadata(&path) else { return Ok(None) };
     // Installing a checkout leaves its links out.
-    if !meta.is_file() || !package.servers.contains_key("python") || brings_its_own_python(root) {
+    if !meta.is_file() || !matches!(package.servers.get("python"), Some(Server::Python)) || brings_its_own_python(root) {
         return Ok(None);
     }
     ensure!(meta.len() <= MAX_BYTES, "The plugin's pyproject.toml is too large");
@@ -109,6 +110,7 @@ fn project(root: &Path, package: &Package) -> Result<Option<Project>> {
     let elsewhere: BTreeSet<String> = document.tool.uv.sources.keys().map(|name| normalized(name)).collect();
     let mut dependencies = vec![];
     for text in project.dependencies {
+        ensure!(!text.contains(char::is_control), "The plugin's pyproject.toml has a dependency with a control character: {text:?}");
         let (name, from_url) = requirement(&text)
             .with_context(|| format!("The plugin's pyproject.toml has a dependency that is not a package requirement: {text:?}"))?;
         if !from_url && name != UPSTREAM_PACKAGE && !elsewhere.contains(&name) {

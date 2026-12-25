@@ -52,7 +52,7 @@
 //! catalog refresh's `catalog_error`/`checked_at`; when the catalog is
 //! unavailable it applies nothing and answers `ok: false`. Engine
 //! failures reach callers as static messages, never with filesystem or
-//! git-stderr detail.
+//! git-stderr detail. A dependency refusal also has the approval entry.
 use super::*;
 
 const PLUGINS_MANAGE_KEYS: &[&str] = &[
@@ -86,9 +86,13 @@ fn plugins_manage_refused(error: impl Into<String>) -> RpcResult {
 /// The caller-safe form of an engine failure: a static message, never
 /// filesystem paths, git stderr, or temp paths from anyhow chains. Only
 /// the engine's own path-free shapes pass through (schema field errors
-/// and this handler's settings refusals, first line, capped); everything
-/// else collapses to a fixed string per known shape.
-fn plugins_manage_safe_text(text: &str) -> String {
+/// and this handler's settings refusals, first line, capped, and the
+/// dependency refusal, whole, because it ends with the entry to approve);
+/// everything else collapses to a fixed string per known shape.
+pub(super) fn plugins_manage_safe_text(text: &str) -> String {
+    if text.starts_with("Plugin dependencies require approval") {
+        return text.into();
+    }
     if text.contains("not installed") {
         return "That plugin is not installed".into();
     }

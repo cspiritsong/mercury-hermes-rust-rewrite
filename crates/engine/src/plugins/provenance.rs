@@ -371,15 +371,34 @@ impl PluginPolicy {
     ) -> Result<()> {
         let policy = self.normalized()?;
         policy.check_source(name, source)?;
+        let approval = DependencyApproval {
+            name: name.to_owned(),
+            source: source.clone(),
+            requirements: requirements.to_vec(),
+        };
         ensure!(
-            requirements.is_empty()
-                || policy.dependency_approvals.iter().any(|a| a.name == name
-                    && a.source == *source
-                    && a.requirements == requirements),
-            "Plugin dependencies require approval for this exact source and requirements"
+            requirements.is_empty() || policy.dependency_approvals.contains(&approval),
+            "Plugin dependencies require approval for this exact source and requirements. \
+             If you trust these packages, add this entry to the \"dependency_approvals\" list in \
+             plugins/policy.json in the profile folder (if there is no such file, create it with \
+             {{\"dependency_approvals\": []}}): {}",
+            ascii_json(&approval)?
         );
         Ok(())
     }
+}
+
+/// JSON in printable ASCII only, so no character in a plugin's text can hide or move a part of what the user approves.
+fn ascii_json(value: &impl Serialize) -> Result<String> {
+    let mut shown = String::new();
+    for c in serde_json::to_string(value)?.chars() {
+        if matches!(c, ' '..='~') {
+            shown.push(c);
+        } else {
+            shown.extend(c.encode_utf16(&mut [0; 2]).iter().map(|unit| format!("\\u{unit:04x}")));
+        }
+    }
+    Ok(shown)
 }
 pub fn write_policy(root: &Path, policy: &PluginPolicy) -> Result<()> {
     let policy = policy.normalized()?;

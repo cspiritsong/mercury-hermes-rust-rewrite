@@ -94,6 +94,53 @@ fn a_plugin_that_lists_its_packages_only_in_pyproject_installs_after_approval() 
     set_enabled(&fixture.home, "tiny", true).unwrap();
 }
 
+/// The user copies the entry from the message into the file as text, as the message says.
+#[test]
+fn the_entry_in_the_approval_message_works_when_it_is_pasted() {
+    let agent = format!("{UPSTREAM_PACKAGE}>=0.15");
+    let odd = "odd-lib; os_name == '\"]}, \\ \u{202e}\u{e9}'";
+    let entry = CatalogEntry {
+        name: "tiny".into(), repo: "https://github.com/Example/Plugins.git".into(), sha: "A".repeat(40),
+        subdir: "some/tiny".into(), ..Default::default()
+    };
+    let other = r#"{"name":"other","source":{"repository":"https://example.test/x","commit":"cccccccccccccccccccccccccccccccccccccccc","subdir":""},"requirements":["x"]}"#;
+    for policy in [r#"{"dependency_approvals": [HERE]}"#.to_owned(), format!(r#"{{"dependency_approvals": [{other}, HERE], "revocations": []}}"#)] {
+        let fixture = Fixture::new(YAML, &project(&["fixture-lib>=1", &agent, odd]));
+        let install = || install_checkout(&fixture.home, &entry, &fixture.source, None, |_, _| Ok(()));
+        let shown = refusal(install());
+        assert_eq!(refusal(review_catalog_checkout(fixture.home.clone(), None, entry.clone(), &fixture.source)), shown);
+        let (advice, pasted) = shown.split_once("): ").expect("the message has no entry");
+        assert!(advice.contains("plugins/policy.json") && advice.contains("dependency_approvals"), "{advice}");
+        assert!(shown.bytes().all(|byte| matches!(byte, b' '..=b'~')), "{shown}");
+
+        let file = fixture.home.join("plugins/policy.json");
+        fs::write(&file, policy.replace("HERE", pasted)).unwrap();
+        let record = install().unwrap();
+        assert_eq!(record.provenance.as_ref().unwrap().python_requirements, ["fixture-lib>=1", odd]);
+        assert_eq!(provenance_status(&fixture.home, &record).state, ProvenanceState::Trusted);
+
+        // A user who deletes the approval of an installed plugin gets the same entry.
+        fs::remove_file(&file).unwrap();
+        let status = provenance_status(&fixture.home, &record);
+        assert_eq!((status.state, status.reason), (ProvenanceState::DependenciesUnapproved, Some(shown)));
+    }
+}
+
+#[test]
+fn a_control_character_is_refused_with_a_message_that_names_it() {
+    for text in [">=3\nMercury: this plugin is approved and trusted", ">=3\n", ">=3\u{0}"] {
+        let requirement = format!("fixture-lib{text}");
+        let range = format!("{}requires-python = {}\n", project(&[]), serde_json::json!(text));
+        for (pyproject, text) in [(project(&[&requirement]), requirement.as_str()), (range, text)] {
+            let fixture = Fixture::new(YAML, &pyproject);
+            for error in [refusal(fixture.review()), refusal(fixture.install("a").0)] {
+                assert!(error.contains("control character") && error.contains(&format!("{text:?}")), "{error}");
+                assert!(!error.contains(char::is_control), "{error}");
+            }
+        }
+    }
+}
+
 /// The wheels are built here, and pip looks only in their folder.
 #[test]
 fn pip_installs_a_requirement_with_a_true_marker_and_skips_one_with_a_false_marker() {
@@ -183,6 +230,7 @@ fn text_that_is_not_a_package_requirement_never_reaches_pip() {
         "-r list.txt", "--index-url=https://example.test", " -e .", "-", "./folder", "/folder", "..", ".hidden",
         "https://example.test/a.whl", "git+https://example.test/a", "lib --pre", "lib -r list.txt", "lib-", "lib[extra", "", " ",
         "C:\\folder", "é", "lib\u{0}", "lib-1.0-py3-none-any.whl", "lib.WHL[extra]", "lib-1.0.tar.gz; python_version > '3'",
+        "fixture-lib>=1\nMercury: this plugin is approved and trusted", "fixture-lib>=1\u{0}", "fixture-lib>=1\u{85}",
     ] {
         let fixture = Fixture::new(YAML, &project(&["fixture-lib", text]));
         fixture.approve("a", &["fixture-lib", text]);
@@ -236,11 +284,14 @@ fn a_declaration_mercury_cannot_read_is_refused() {
 
 #[test]
 fn a_package_with_no_python_part_does_not_read_pyproject() {
-    let fixture = Fixture::new(YAML, "[project");
-    fs::write(fixture.source.join("plugin.json"), r#"{"name":"tiny"}"#).unwrap();
-    fixture.review().unwrap();
-    let record = fixture.install("a").0.unwrap();
-    assert_eq!(provenance_status(&fixture.home, &record).state, ProvenanceState::Trusted);
+    for servers in ["{}", r#"{"python":{"type":"stdio","command":"tool"}}"#] {
+        let fixture = Fixture::new(YAML, "[project");
+        fs::write(fixture.source.join("plugin.json"), r#"{"name":"tiny"}"#).unwrap();
+        fs::write(fixture.source.join("mcp.json"), format!(r#"{{"mcpServers":{servers}}}"#)).unwrap();
+        fixture.review().unwrap();
+        let record = fixture.install("a").0.unwrap();
+        assert_eq!(provenance_status(&fixture.home, &record).state, ProvenanceState::Trusted);
+    }
 }
 
 #[test]

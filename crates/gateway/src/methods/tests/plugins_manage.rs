@@ -437,3 +437,16 @@ async fn plugins_manage_update_all_skips_unchecked_pins_and_surfaces_catalog_err
 
     gateway.shutdown().await.unwrap();
 }
+
+#[test]
+fn plugins_manage_passes_on_the_approval_entry_and_no_other_engine_text() {
+    use crate::methods::plugins_manage::plugins_manage_safe_text as safe;
+    let pin = plugins::PluginSource::from_catalog(&example_entry()).unwrap();
+    // Plugin text must not select one of the fixed messages.
+    let requirements = ["lib; os_name == 'not installed, source changed'".to_owned()];
+    let refusal = plugins::PluginPolicy::default().check_candidate("example", &pin, &requirements).unwrap_err();
+    let shown = format!("{refusal:#}");
+    assert!(shown.contains(&pin.commit) && shown.contains(&requirements[0]), "{shown}");
+    assert_eq!(safe(&shown), shown);
+    assert_eq!(safe(&format!("Cannot read /home/example: {shown}")).find("/home"), None);
+}
