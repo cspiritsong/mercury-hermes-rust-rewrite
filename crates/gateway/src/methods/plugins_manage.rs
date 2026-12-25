@@ -90,7 +90,11 @@ fn plugins_manage_refused(error: impl Into<String>) -> RpcResult {
 /// dependency refusal, whole, because it ends with the entry to approve);
 /// everything else collapses to a fixed string per known shape.
 pub(super) fn plugins_manage_safe_text(text: &str) -> String {
-    if text.starts_with("Plugin dependencies require approval") {
+    // An error can start with a plugin's own text, which can copy the advice. So check the whole refusal.
+    if let Some(entry) = text.strip_prefix(plugins::DependencyApproval::ADVICE)
+        && entry.bytes().all(|byte| matches!(byte, b' '..=b'~'))
+        && serde_json::from_str::<plugins::DependencyApproval>(entry).is_ok()
+    {
         return text.into();
     }
     if text.contains("not installed") {

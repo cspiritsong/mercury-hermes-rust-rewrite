@@ -378,14 +378,20 @@ impl PluginPolicy {
         };
         ensure!(
             requirements.is_empty() || policy.dependency_approvals.contains(&approval),
-            "Plugin dependencies require approval for this exact source and requirements. \
-             If you trust these packages, add this entry to the \"dependency_approvals\" list in \
-             plugins/policy.json in the profile folder (if there is no such file, create it with \
-             {{\"dependency_approvals\": []}}): {}",
+            "{}{}",
+            DependencyApproval::ADVICE,
             ascii_json(&approval)?
         );
         Ok(())
     }
+}
+
+impl DependencyApproval {
+    /// The refusal of unapproved dependencies is this text and then the entry to approve, as JSON.
+    pub const ADVICE: &str = "Plugin dependencies require approval for this exact source and requirements. \
+        If you trust these packages, add this entry to the \"dependency_approvals\" list in \
+        plugins/policy.json in the profile folder (if there is no such file, create it with \
+        {\"dependency_approvals\": []}): ";
 }
 
 /// JSON in printable ASCII only, so no character in a plugin's text can hide or move a part of what the user approves.
