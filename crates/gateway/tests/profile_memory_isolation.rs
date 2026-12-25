@@ -66,6 +66,14 @@ const RECALL: &str = "Recall the release word.";
 const HOLD: &str = "Wait for the other turns.";
 const HELD_TURNS: usize = 2;
 const ARCHIVE_QUERY: &str = "canary release word";
+/// Where the memory plugin keeps its private checkpoints, below the home folder of the host.
+const CHECKPOINTS: &str = if cfg!(windows) {
+    "AppData/Local/reliquary-owner-checkpoints-v2"
+} else if cfg!(target_os = "macos") {
+    "Library/Caches/reliquary-owner-checkpoints"
+} else {
+    ".cache/reliquary-owner-checkpoints"
+};
 
 /// The one fact that each profile and scope holds. It is found nowhere else.
 fn canary(profile: &str, scope: &str) -> String {
@@ -538,7 +546,8 @@ struct Host {
 }
 
 impl Host {
-    async fn start(homes: &[&Path], cache: &Path) -> Result<Self> {
+    /// `user_home` stands in for the home folder of the user who runs the test.
+    async fn start(homes: &[&Path], user_home: &Path) -> Result<Self> {
         let gateway = Path::new(env!("CARGO_BIN_EXE_mercury-gateway"));
         // The same lookup as Mercury's own: a set path first, else the host next to the gateway.
         let sibling = gateway.with_file_name(format!(
@@ -569,9 +578,11 @@ impl Host {
         }
         let mut process = command
             .env("MERCURY_PYTHON_HOST", &python)
-            // The memory plugin keeps private checkpoints in the user cache folder. On Linux
-            // this keeps them inside the sandbox of the test.
-            .env("XDG_CACHE_HOME", cache)
+            // The memory plugin keeps private checkpoints in the user cache folder. Linux and
+            // macOS find that folder with the first two names, Windows with the last one.
+            .env("XDG_CACHE_HOME", user_home.join(".cache"))
+            .env("HOME", user_home)
+            .env("USERPROFILE", user_home)
             .env_remove("APPIMAGE")
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
@@ -750,7 +761,7 @@ struct Chat {
 /// The whole fixture: two profiles, their process and one client for each.
 struct World {
     data: PathBuf,
-    cache: PathBuf,
+    user_home: PathBuf,
     profiles: Vec<Profile>,
     host: Option<Host>,
     chats: Vec<Chats>,
@@ -767,6 +778,11 @@ impl World {
     /// Two profiles under one data folder, with the same two project folders.
     async fn create(sandbox: &Path) -> Result<Self> {
         let data = Library::open(sandbox.join("data"))?;
+        let user_home = sandbox.join("home");
+        // Windows reports an AppData folder only if it exists.
+        for folder in ["AppData/Local", "AppData/Roaming"] {
+            fs::create_dir_all(user_home.join(folder))?;
+        }
         let folders = PROJECTS.map(|name| sandbox.join(name));
         for folder in &folders {
             fs::create_dir(folder)?;
@@ -777,7 +793,7 @@ impl World {
         }
         Ok(Self {
             data: fs::canonicalize(data.root())?,
-            cache: fs::canonicalize(sandbox)?.join("cache"),
+            user_home,
             profiles,
             host: None,
             chats: Vec::new(),
@@ -806,7 +822,7 @@ impl World {
 
     async fn start(&mut self, order: [usize; 2]) -> Result<()> {
         let homes = order.map(|index| self.profiles[index].home.as_path());
-        self.host = Some(Host::start(&homes, &self.cache).await?);
+        self.host = Some(Host::start(&homes, &self.user_home).await?);
         self.chats.clear();
         for profile in &self.profiles {
             let chats = Chats::connect(profile).await?;
@@ -1236,6 +1252,16 @@ impl World {
         Ok(())
     }
 
+    /// The checkpoints must be in the home folder of the test, and so not in that of the user.
+    fn check_checkpoints(&self) -> Result<()> {
+        let folder = self.user_home.join(CHECKPOINTS);
+        let saved = fs::read_dir(&folder)
+            .with_context(|| format!("no checkpoints in {}", folder.display()))?
+            .count();
+        ensure!(saved > 0, "no checkpoints in {}", folder.display());
+        Ok(())
+    }
+
     /// Nothing of one profile may ever reach the model server of the other.
     fn check_provider_traffic(&self) -> Result<()> {
         for (own, other) in [(0, 1), (1, 0)] {
@@ -1295,5 +1321,6 @@ async fn profiles_and_projects_stay_apart_across_switches_and_restarts() -> Resu
     world.check_together("C8", &chats).await?;
 
     world.check_provider_traffic()?;
+    world.check_checkpoints()?;
     world.stop(true).await
 }
