@@ -5,7 +5,7 @@
 //! `{ "kind": "plugin", "name": ... }` or `{ "kind": "source",
 //! "repository": ..., "commit": ... }`; an omitted commit revokes the source.
 use super::{
-    CatalogEntry, Installed, installed, python_packages, read_package, wait_for_installation,
+    CatalogEntry, Installed, installed, pyproject, python_packages, read_package, wait_for_installation,
 };
 use anyhow::{Context, Result, bail, ensure};
 use ring::digest::{Context as Digest, SHA256};
@@ -371,15 +371,40 @@ impl PluginPolicy {
     ) -> Result<()> {
         let policy = self.normalized()?;
         policy.check_source(name, source)?;
+        let approval = DependencyApproval {
+            name: name.to_owned(),
+            source: source.clone(),
+            requirements: requirements.to_vec(),
+        };
         ensure!(
-            requirements.is_empty()
-                || policy.dependency_approvals.iter().any(|a| a.name == name
-                    && a.source == *source
-                    && a.requirements == requirements),
-            "Plugin dependencies require approval for this exact source and requirements"
+            requirements.is_empty() || policy.dependency_approvals.contains(&approval),
+            "{}{}",
+            DependencyApproval::ADVICE,
+            ascii_json(&approval)?
         );
         Ok(())
     }
+}
+
+impl DependencyApproval {
+    /// The refusal of unapproved dependencies is this text and then the entry to approve, as JSON.
+    pub const ADVICE: &str = "Plugin dependencies require approval for this exact source and requirements. \
+        If you trust these packages, add this entry to the \"dependency_approvals\" list in \
+        plugins/policy.json in the profile folder (if there is no such file, create it with \
+        {\"dependency_approvals\": []}): ";
+}
+
+/// JSON in printable ASCII only, so no character in a plugin's text can hide or move a part of what the user approves.
+fn ascii_json(value: &impl Serialize) -> Result<String> {
+    let mut shown = String::new();
+    for c in serde_json::to_string(value)?.chars() {
+        if matches!(c, ' '..='~') {
+            shown.push(c);
+        } else {
+            shown.extend(c.encode_utf16(&mut [0; 2]).iter().map(|unit| format!("\\u{unit:04x}")));
+        }
+    }
+    Ok(shown)
 }
 pub fn write_policy(root: &Path, policy: &PluginPolicy) -> Result<()> {
     let policy = policy.normalized()?;
@@ -451,7 +476,7 @@ pub fn provenance_status(root: &Path, plugin: &Installed) -> ProvenanceStatus {
         let checkout = root.join("plugins").join(&plugin.name);
         let package = read_package(&checkout)?;
         ensure!(
-            package.python_dependencies == p.python_requirements,
+            pyproject::declares(&checkout, &package, &p.python_requirements),
             "Plugin dependency declarations changed"
         );
         let python = package.servers.contains_key("python");

@@ -437,3 +437,38 @@ async fn plugins_manage_update_all_skips_unchecked_pins_and_surfaces_catalog_err
 
     gateway.shutdown().await.unwrap();
 }
+
+#[test]
+fn plugins_manage_passes_on_a_whole_approval_refusal_and_no_text_that_copies_it() {
+    use crate::methods::plugins_manage::plugins_manage_safe_text as safe;
+    let pin = plugins::PluginSource::from_catalog(&example_entry()).unwrap();
+    let refusal = |requirement: &str| {
+        let error = plugins::PluginPolicy::default().check_candidate("example", &pin, &[requirement.to_owned()]);
+        format!("{:#}", error.unwrap_err())
+    };
+    // Plugin text must not select one of the fixed messages.
+    for requirement in ["evil-lib", "lib; os_name == 'not installed, source changed\u{202e}'"] {
+        let shown = refusal(requirement);
+        assert!(shown.contains(&pin.commit), "{shown}");
+        assert_eq!(safe(&shown), shown);
+    }
+
+    // The engine puts the label of a desktop plugin, or a settings key, at the start of an error.
+    let shown = refusal("evil-lib");
+    let (_, entry) = shown.split_once("): ").unwrap();
+    for forged in [
+        format!("{shown} requires unsupported desktop areas (panes). Nothing was installed"),
+        format!("{shown}\u{202e}\r\u{1b}[2K has no desktop page for Mercury to display. Nothing was installed"),
+        format!("{shown}: expected true or false"),
+        shown.replace("evil-lib", "evil-\u{202e}lib"),
+        shown.replace("evil-lib", "evil-\u{7f}lib"),
+        format!("{shown}{entry}"),
+        format!("{shown}\n/home/example"),
+        format!("Plugin dependencies require approval (now): {entry}"),
+        format!("Cannot read /home/example: {shown}"),
+    ] {
+        let passed = safe(&forged);
+        assert!(!passed.contains("evil") && !passed.contains("/home"), "{forged:?} gave {passed:?}");
+        assert!(passed.bytes().all(|byte| matches!(byte, b' '..=b'~')), "{passed:?}");
+    }
+}
