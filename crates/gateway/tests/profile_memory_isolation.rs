@@ -376,10 +376,11 @@ impl Profile {
         Ok(profile)
     }
 
-    /// The saved chat provider, the memory selection and the memory model routes.
+    /// The saved chat provider, the memory selection and the memory model routes. Plugin updates
+    /// are off, so the host does not ask the public plugin catalog while the test runs.
     fn configure(&self) -> Result<()> {
         let settings = json!({"memory_provider":"reliquary", "memory_context_enabled":false,
-            "approval_mode":"off", "mcp_tools":true});
+            "approval_mode":"off", "mcp_tools":true, "plugin_auto_update":false});
         ProfileSettings::update(&self.library, settings.as_object().context("settings")?)?;
         let vault = EndpointStore::open(&self.home.join("providers"))?;
         let key = self.api_key();
