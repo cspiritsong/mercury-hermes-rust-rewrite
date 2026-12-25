@@ -397,8 +397,9 @@ impl Session {
         Ok(session)
     }
     pub fn history(&self) -> &History { &self.history }
-    /// The plugin warning of the last turn, for a chat surface that receives only replies.
-    pub fn take_plugin_warning(&mut self) -> Option<String> { self.refusal_notices.take() }
+    /// The plugin warning for the reply of the last turn, for a chat surface that receives only replies.
+    /// `sent` says that this reply goes out. Without that, the next reply carries the warning.
+    pub fn take_plugin_warning(&mut self, sent: bool) -> Option<String> { self.refusal_notices.take(sent) }
 
     /// OpenCode Go's `x-opencode-session`, stable for this conversation. It hashes the profile
     /// root and conversation directory, so compaction cannot change it and delegated children

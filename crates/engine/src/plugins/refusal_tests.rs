@@ -176,12 +176,12 @@ async fn old_packages_close_the_upstream_bridge_and_warn_once_in_the_chat() {
     }
     assert!(!warnings[0].contains("Mimic") && !warnings[0].contains("Broken"), "{}", warnings[0]);
     // A chat surface that receives only replies takes the same text from the session, once.
-    assert_eq!(first.take_plugin_warning().as_ref(), Some(&warnings[0]));
-    assert_eq!(first.take_plugin_warning(), None, "a warning is taken once");
+    assert_eq!(first.take_plugin_warning(true).as_ref(), Some(&warnings[0]));
+    assert_eq!(first.take_plugin_warning(true), None, "a warning is taken once");
 
     let (again, offered) = turn(&mut first, &model, &config, Default::default()).await;
     assert!(again.is_empty(), "the same session is told once: {again:?}");
-    assert_eq!(first.take_plugin_warning(), None);
+    assert_eq!(first.take_plugin_warning(true), None);
     assert!(!offered.iter().any(|name| name.starts_with("mcp_old__")), "{offered:?}");
     let (second, _) = turn(&mut open("second"), &model, &config, Default::default()).await;
     assert_eq!(second, warnings, "a new session is told");

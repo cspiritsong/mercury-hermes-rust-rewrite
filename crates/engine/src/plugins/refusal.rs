@@ -13,7 +13,10 @@ pub(crate) struct RefusedPlugin {
 pub(crate) struct RefusalNotices {
     told: BTreeSet<String>,
     pending: Vec<String>,
-    warning: Option<String>,
+    /// Plugins that a reply has carried the warning for, on a chat surface that receives only replies.
+    replied: BTreeSet<String>,
+    /// The warning for the reply of the last turn, with the plugins that it names.
+    reply: Option<(Vec<String>, String)>,
 }
 
 impl RefusalNotices {
@@ -22,13 +25,16 @@ impl RefusalNotices {
     /// the chat took the warning.
     pub(crate) fn warn(&mut self, refused: &[RefusedPlugin], unread: [bool; 4], send: impl FnOnce(&str) -> bool) {
         let unread = unread.contains(&true);
-        let new: Vec<&RefusedPlugin> = refused.iter()
-            .filter(|plugin| !unread && !self.told.contains(&plugin.id))
-            .collect();
-        self.pending = new.iter().map(|plugin| plugin.id.clone()).collect();
-        self.warning = warning(&new);
-        if let Some(text) = &self.warning
-            && !send(text)
+        let not_in = |seen: &BTreeSet<String>| -> Vec<&RefusedPlugin> {
+            refused.iter().filter(|plugin| !unread && !seen.contains(&plugin.id)).collect()
+        };
+        let ids = |plugins: &[&RefusedPlugin]| -> Vec<String> { plugins.iter().map(|plugin| plugin.id.clone()).collect() };
+        let owed = not_in(&self.replied);
+        self.reply = warning(&owed).map(|text| (ids(&owed), text));
+        let new = not_in(&self.told);
+        self.pending = ids(&new);
+        if let Some(text) = warning(&new)
+            && !send(&text)
         {
             self.pending.clear();
         }
@@ -42,9 +48,14 @@ impl RefusalNotices {
         }
     }
 
-    /// The warning of the last turn, taken once.
-    pub(crate) fn take(&mut self) -> Option<String> {
-        self.warning.take()
+    /// The warning for the reply of the last turn, taken once. `sent` says that this reply goes out.
+    /// Without that, the next reply carries the warning.
+    pub(crate) fn take(&mut self, sent: bool) -> Option<String> {
+        let (plugins, text) = self.reply.take()?;
+        sent.then(|| {
+            self.replied.extend(plugins);
+            text
+        })
     }
 }
 
@@ -113,13 +124,40 @@ mod tests {
         let plugins = [refused("old", "Old")];
         let first = told(&mut notices, &plugins, CHAT);
         assert!(first.is_some());
-        assert_eq!(notices.take(), first);
-        assert_eq!(notices.take(), None, "a warning is taken once");
+        assert_eq!(notices.take(true), first);
+        assert_eq!(notices.take(true), None, "a warning is taken once");
         notices.settle(false);
         assert_eq!(told(&mut notices, &plugins, CHAT), first, "the turn failed or was stopped");
         notices.settle(true);
         assert_eq!(told(&mut notices, &plugins, CHAT), None);
-        assert_eq!(notices.take(), None);
+        assert_eq!(notices.take(true), None);
+    }
+
+    #[test]
+    fn a_reply_that_does_not_go_out_leaves_the_warning_for_the_next_one() {
+        let mut notices = RefusalNotices::default();
+        let plugins = [refused("old", "Old")];
+        let first = told(&mut notices, &plugins, CHAT);
+        assert_eq!(notices.take(false), None);
+        assert_eq!(notices.take(true), None, "the last turn is settled");
+        notices.settle(true);
+        // Two more turns: the chat has its event, and the first reply that goes out has the text.
+        assert_eq!(told(&mut notices, &plugins, CHAT), None, "one event in a session");
+        assert_eq!(notices.take(false), None);
+        assert_eq!(told(&mut notices, &plugins, CHAT), None);
+        assert_eq!(notices.take(true), first);
+        told(&mut notices, &plugins, CHAT);
+        assert_eq!(notices.take(true), None, "one reply in a session");
+    }
+
+    #[test]
+    fn a_plugin_that_loads_again_leaves_no_warning_behind() {
+        let mut notices = RefusalNotices::default();
+        told(&mut notices, &[refused("old", "Old")], CHAT);
+        assert_eq!(notices.take(false), None);
+        notices.settle(true);
+        told(&mut notices, &[], CHAT);
+        assert_eq!(notices.take(true), None);
     }
 
     #[test]
@@ -142,6 +180,7 @@ mod tests {
             unread[flag] = true;
             let mut notices = RefusalNotices::default();
             assert_eq!(told(&mut notices, &plugins, unread), None, "{unread:?}");
+            assert_eq!(notices.take(true), None, "{unread:?}");
             notices.settle(true);
             assert!(told(&mut notices, &plugins, CHAT).is_some());
         }

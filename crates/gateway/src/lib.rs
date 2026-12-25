@@ -4196,8 +4196,8 @@ impl Shared {
         let mut members = session.member_engines.lock().await;
         let preparation = self.prepare_member(&session, &summary, &engine, &mut members, &admission).await;
         let prior = engine.history().clone();
-        let (result, mut history, reasoning_summaries, effective_route, plugin_warning) = if let Err(error) = preparation {
-            (Err(error), prior.clone(), Vec::new(), None, None)
+        let (result, mut history, reasoning_summaries, effective_route) = if let Err(error) = preparation {
+            (Err(error), prior.clone(), Vec::new(), None)
         } else {
             let target = if let Some(member) = &admission.group {
                 let target = members.get_mut(&member.name).expect("prepared member");
@@ -4283,7 +4283,6 @@ impl Shared {
                 target.history().clone(),
                 target.take_reasoning_summaries(),
                 target.effective_route().cloned(),
-                target.take_plugin_warning(),
             )
         };
         feedback_stop.cancel();
@@ -4302,9 +4301,6 @@ impl Shared {
         } else if admission.group.is_some() {
             engine.accept_committed_history(history.clone());
         }
-        drop(members);
-        let preparation = engine.take_summary_preparation();
-        let mut committing_engine = (hosted || admission.loop_occurrence.is_some()).then_some(engine);
         let unconfirmed_effect = result.as_ref().is_err_and(|error| error.is::<mercury_engine::HostedEffectUnconfirmed>());
         let (status, error) = match result {
             Err(error) => ("error", Some(format!("{error:#}"))),
@@ -4322,6 +4318,10 @@ impl Shared {
         // A routine's intentional silence stays in the transcript and the receipt, but it is
         // not a reply a viewer or a replay may receive.
         let (text, quiet) = settled_reply(&stream, history.turns.get(initial_count), status);
+        let plugin_warning = messaging::plugin_warning::take(&admission, &mut engine, &mut members, status, &text);
+        drop(members);
+        let preparation = engine.take_summary_preparation();
+        let mut committing_engine = (hosted || admission.loop_occurrence.is_some()).then_some(engine);
         let verdict = if status == "complete" && let Some(config) = &judge_config {
             tokio::select! {
                 biased;

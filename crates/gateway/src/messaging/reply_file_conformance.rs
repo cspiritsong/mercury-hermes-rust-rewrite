@@ -277,6 +277,100 @@ async fn a_channel_reply_says_once_that_a_plugin_with_old_packages_is_off() {
     gateway.shutdown().await.unwrap();
 }
 
+/// A channel with room tools for direct messages and no interactive prompts. Its turns are
+/// unattended for the gateway, so a reply may be silent, while the chat still gets the warning.
+async fn quiet_channel(root: &Path, model: &Model, account: &str) -> (RunningGateway, Driver) {
+    install_old_plugin(root);
+    let mut push = Driver::new(Transport::Push, account, false);
+    push.fixture.capabilities.interactive_prompts = false;
+    let mut access = policy();
+    access.direct_tools = true;
+    let gateway = model.gateway(root, vec![push.config(access)]).await;
+    push.ready().await;
+    (gateway, push)
+}
+
+/// The next message gets a reply that leads with the warning, and the one after it does not.
+async fn warned_once_from_here(gateway: &RunningGateway, push: &Driver) {
+    push.push(dm("next", "a", "hello")).await;
+    let sent = push.sent().await;
+    let warned = reply(&sent.attempt);
+    assert!(warned.starts_with("The plugin \"Old fixture\" is off:"), "{warned}");
+    assert_eq!(warned.matches("Old fixture").count(), 1, "{warned}");
+    assert!(warned.ends_with("\n\nanswer hello"), "{warned}");
+    status(gateway, |state| input(state, "next").is_some_and(|row| row["state"] == "done")).await;
+    push.push(dm("last", "a", "again")).await;
+    assert_eq!(reply(&push.sent().await.attempt), "answer again");
+}
+
+/// How many warning events a desktop that watches the conversation of this input has seen.
+async fn warning_events(gateway: &RunningGateway, id: &str) -> usize {
+    let state = status(gateway, |state| input(state, id).is_some()).await;
+    let session = gateway.shared.session(input(&state, id).unwrap()["session"].as_str().unwrap()).await.unwrap();
+    lock(&session.view).replay.iter().filter(|event| event["type"] == "message.warning").count()
+}
+
+#[tokio::test]
+async fn a_silent_turn_sends_no_plugin_warning_and_the_next_reply_has_it() {
+    // One silent turn, two silent turns, and a blank answer, which is no reply either.
+    for silent in [&["[SILENT]"][..], &["`[SILENT]`", "[SILENT]"], &[" \n "]] {
+        let root = TempDir::new().unwrap();
+        let model = Model::new().await;
+        let (gateway, push) = quiet_channel(root.path(), &model, "silent-turns").await;
+        for (turn, answer) in silent.iter().enumerate() {
+            let id = format!("silent-{turn}");
+            model.set_waiting_reply(answer);
+            model.release_waiting_turn();
+            push.push(dm(&id, "a", "steer wait")).await;
+            let state = status(&gateway, |state| input(state, &id).is_some_and(|row| row["state"] == "done")).await;
+            assert_eq!(input(&state, &id).unwrap()["reason"], "no_final_reply", "{answer}: {state}");
+        }
+        assert!(push.sent.try_recv().is_err(), "a silent turn sends nothing");
+        warned_once_from_here(&gateway, &push).await;
+        assert_eq!(warning_events(&gateway, "last").await, 1, "the desktop event is not repeated");
+        gateway.shutdown().await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn an_interrupted_turn_sends_no_plugin_warning_and_the_next_reply_has_it() {
+    let root = TempDir::new().unwrap();
+    let model = Model::new().await;
+    let (gateway, push) = quiet_channel(root.path(), &model, "interrupted-turn").await;
+    push.push(dm("stopped", "a", "hold")).await;
+    wait_for_model(&model, "hold").await;
+    let generation = active_generation(&gateway, "stopped").await;
+    push.push(control("stop", "a", Control::Interrupt { execution_generation: generation })).await;
+    status(&gateway, |state| input(state, "stopped").is_some_and(|row| row["state"] == "done")).await;
+    assert!(push.sent.try_recv().is_err(), "an interrupted turn sends nothing");
+    warned_once_from_here(&gateway, &push).await;
+    gateway.shutdown().await.unwrap();
+}
+
+/// A reply that is only a file is a reply: the warning is its text.
+#[tokio::test]
+async fn a_reply_with_only_a_file_carries_the_plugin_warning_of_a_silent_turn() {
+    let root = TempDir::new().unwrap();
+    let model = Model::new().await;
+    let (gateway, push) = quiet_channel(root.path(), &model, "file-reply").await;
+    model.set_waiting_reply("[SILENT]");
+    model.release_waiting_turn();
+    push.push(dm("silent", "a", "steer wait")).await;
+    let state = status(&gateway, |state| input(state, "silent").is_some_and(|row| row["state"] == "done")).await;
+    let session = input(&state, "silent").unwrap()["session"].as_str().unwrap().to_owned();
+    let workspace = gateway.shared.library.session(&session).unwrap().directory.join("workspace");
+    fs::create_dir_all(&workspace).unwrap();
+    fs::write(workspace.join("report.txt"), "total 25").unwrap();
+    model.set_waiting_reply("MEDIA:report.txt");
+    model.release_waiting_turn();
+    push.push(dm("file", "a", "steer wait")).await;
+    let sent = push.sent().await;
+    assert!(reply(&sent.attempt).starts_with("The plugin \"Old fixture\" is off:"), "{}", reply(&sent.attempt));
+    assert!(!reply(&sent.attempt).contains('\n'), "{}", reply(&sent.attempt));
+    assert_eq!(message(&sent).attachments.len(), 1);
+    gateway.shutdown().await.unwrap();
+}
+
 /// No command binds a channel to a group chat today, so this builds that binding by hand. It holds
 /// one rule: the warning comes from the engine that ran the turn, which in a group chat is the
 /// member's engine. A channel runs only the first turn of a round, so there is one reply to read.
