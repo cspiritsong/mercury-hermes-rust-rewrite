@@ -4318,7 +4318,9 @@ impl Shared {
         // A routine's intentional silence stays in the transcript and the receipt, but it is
         // not a reply a viewer or a replay may receive.
         let (text, quiet) = settled_reply(&stream, history.turns.get(initial_count), status);
-        let plugin_warning = messaging::plugin_warning::take(&admission, &mut engine, &mut members, status, &text);
+        // The warning is in the engine that ran the turn: in a group chat, the member's engine.
+        let member = admission.group.as_ref().and_then(|group| members.get_mut(&group.name));
+        let plugin_warning = member.unwrap_or(&mut engine).take_plugin_warning(messaging::plugin_warning::goes_out(status, &text));
         drop(members);
         let preparation = engine.take_summary_preparation();
         let mut committing_engine = (hosted || admission.loop_occurrence.is_some()).then_some(engine);

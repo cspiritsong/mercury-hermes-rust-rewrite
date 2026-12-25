@@ -2,24 +2,14 @@
 //! leads the reply.
 
 use super::Message;
-use crate::authority::Receipt;
-use mercury_engine::Session;
 use serde_json::{Value, json};
-use std::collections::HashMap;
 
 const KEY: &str = "plugin_warning";
 
-/// The warning that the reply of this turn carries, from the engine that ran the turn: in a group
-/// chat, the member's engine. Only a completed turn with reply text sends a reply. After a silent,
-/// blank, failed or stopped turn, the engine keeps the warning for the next one.
-pub(crate) fn take(
-    admission: &Receipt, engine: &mut Session, members: &mut HashMap<String, Session>, status: &str, text: &str,
-) -> Option<String> {
-    let ran = match &admission.group {
-        Some(member) => members.get_mut(&member.name)?,
-        None => engine,
-    };
-    ran.take_plugin_warning(status == "complete" && !text.trim().is_empty())
+/// Whether this turn sends a reply that can carry the warning. After a silent, blank, failed or
+/// stopped turn, the engine that ran it keeps the warning for the next one.
+pub(crate) fn goes_out(status: &str, text: &str) -> bool {
+    status == "complete" && !text.trim().is_empty()
 }
 
 /// Keep the warning on the result of a channel turn. Other clients already got the warning event.
@@ -42,6 +32,15 @@ pub(super) fn lead(message: &mut Message, result: &Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_completed_turn_with_reply_text_goes_out() {
+        assert!(goes_out("complete", "answer"));
+        assert!(goes_out("complete", "MEDIA:report.txt"));
+        for (status, text) in [("complete", ""), ("complete", " \n "), ("error", "half an answer"), ("interrupted", "half an answer")] {
+            assert!(!goes_out(status, text), "{status}: {text:?}");
+        }
+    }
 
     #[test]
     fn only_a_channel_receipt_keeps_the_warning() {
