@@ -5,7 +5,7 @@
 //! `{ "kind": "plugin", "name": ... }` or `{ "kind": "source",
 //! "repository": ..., "commit": ... }`; an omitted commit revokes the source.
 use super::{
-    CatalogEntry, Installed, installed, python_packages, read_package, wait_for_installation,
+    CatalogEntry, Installed, installed, pyproject, python_packages, read_package, wait_for_installation,
 };
 use anyhow::{Context, Result, bail, ensure};
 use ring::digest::{Context as Digest, SHA256};
@@ -451,7 +451,7 @@ pub fn provenance_status(root: &Path, plugin: &Installed) -> ProvenanceStatus {
         let checkout = root.join("plugins").join(&plugin.name);
         let package = read_package(&checkout)?;
         ensure!(
-            package.python_dependencies == p.python_requirements,
+            pyproject::declares(&checkout, &package, &p.python_requirements),
             "Plugin dependency declarations changed"
         );
         let python = package.servers.contains_key("python");

@@ -6,8 +6,9 @@
 //! stdio) are connected for every turn while the plugin is enabled. Python
 //! (`plugin.yaml` + `__init__.py`) plugins run in mercury-python-host, which
 //! embeds the CPython runtime shipped with the app and implements PluginHost;
-//! their `python_dependencies` are installed (wheels only) into a per-install
-//! package generation in the plugin's data folder. Plugins that import upstream
+//! the dependencies they declare (`pyproject.toml`, else `python_dependencies`) are
+//! installed (wheels only) into a per-install package generation in the plugin's
+//! data folder. Plugins that import upstream
 //! internals fall back to the installed Python agent. The bridge loads them with
 //! the upstream PluginManager.
 use crate::environment::Inherit;
@@ -19,6 +20,7 @@ use serde_json::Value;
 use std::{collections::BTreeMap, fs, path::{Component, Path, PathBuf}, process::Command};
 
 mod provenance;
+mod pyproject;
 mod python_packages;
 mod runtime;
 pub mod contract;
@@ -26,6 +28,8 @@ pub mod updates;
 mod desktop;
 #[cfg(test)]
 mod profile_tests;
+#[cfg(test)]
+mod pyproject_tests;
 #[cfg(test)]
 mod provenance_tests;
 pub use provenance::{
@@ -286,7 +290,8 @@ pub fn review_catalog_plugin(target: &(impl ProfileTarget + ?Sized), entry: &Cat
 
 fn review_catalog_checkout(profile: PathBuf, identity: Option<String>, entry: CatalogEntry, source: &Path) -> Result<ReviewedCatalogPlugin> {
     let checkout = stage_tree(source, &std::env::temp_dir())?;
-    let package = read_package(checkout.path())?;
+    pyproject::check_python(checkout.path())?;
+    let package = pyproject::read_candidate(checkout.path())?;
     let pin = PluginSource::from_catalog(&entry)?;
     PluginPolicy::read(&profile)?.check_candidate(&entry.name, &pin, &package.python_dependencies)?;
     let unavailable_desktop_areas = desktop::parts(checkout.path()).and_then(|parts| {
@@ -442,6 +447,7 @@ fn install_checkout(
     expected: Option<&PluginSource>,
     install_dependencies: impl FnOnce(&Path, &[String]) -> Result<()>,
 ) -> Result<Installed> {
+    pyproject::check_python(source)?;
     install_checkout_with_enabled(profile, entry, source, expected, None, install_dependencies)
 }
 
@@ -460,7 +466,7 @@ fn install_checkout_with_enabled(
     policy.check_source(&entry.name, &pin)?;
     check_update_source(&installed(write.root)?, &entry.name, &pin, expected)?;
     let candidate = stage_tree(source, &std::env::temp_dir())?;
-    let package = read_package(candidate.path())?;
+    let package = pyproject::read_candidate(candidate.path())?;
     policy.check_candidate(&entry.name, &pin, &package.python_dependencies)?;
     let materialized = PluginProvenance::capture(pin.clone(), candidate.path(), &package.python_dependencies, None)?;
     let python = package.servers.contains_key("python");
@@ -1162,7 +1168,10 @@ pub fn python_host() -> Option<PathBuf> {
     exe.ancestors().skip(1).take(depth).map(|dir| dir.join(&name)).find(|p| p.is_file())
 }
 
-/// The installed upstream Python agent: (interpreter, hermes-agent checkout). The `hermes`
+/// The upstream agent's Python package. The app takes its place, so a plugin never installs it.
+const UPSTREAM_PACKAGE: &str = "hermes-agent";
+
+/// The installed upstream Python agent: (interpreter, source checkout). The `hermes`
 /// launcher on PATH names both (`exec <python> -I -c '... sys.path.insert(0, <root>)'`),
 /// possibly behind one `exec <launcher> "$@"` hop.
 pub fn upstream_python() -> Option<(PathBuf, PathBuf)> {
