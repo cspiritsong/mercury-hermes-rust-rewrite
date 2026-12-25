@@ -175,9 +175,13 @@ async fn old_packages_close_the_upstream_bridge_and_warn_once_in_the_chat() {
         assert!(warnings[0].contains(part), "{part:?} is missing: {}", warnings[0]);
     }
     assert!(!warnings[0].contains("Mimic") && !warnings[0].contains("Broken"), "{}", warnings[0]);
+    // A chat surface that receives only replies takes the same text from the session, once.
+    assert_eq!(first.take_plugin_warning().as_ref(), Some(&warnings[0]));
+    assert_eq!(first.take_plugin_warning(), None, "a warning is taken once");
 
     let (again, offered) = turn(&mut first, &model, &config, Default::default()).await;
     assert!(again.is_empty(), "the same session is told once: {again:?}");
+    assert_eq!(first.take_plugin_warning(), None);
     assert!(!offered.iter().any(|name| name.starts_with("mcp_old__")), "{offered:?}");
     let (second, _) = turn(&mut open("second"), &model, &config, Default::default()).await;
     assert_eq!(second, warnings, "a new session is told");
@@ -244,6 +248,20 @@ async fn a_busy_install_lock_keeps_the_bridge_closed_until_the_next_turn_checks_
     let served = model.requests.lock().unwrap().last().unwrap()["messages"].as_array().unwrap().iter()
         .any(|message| message["role"] == "tool" && message["content"].as_str().is_some_and(|text| text.contains("SHOUT")));
     assert!(served, "the healthy plugin's tool ran");
+}
+
+/// The Plugins page shows why a plugin did not start while another operation holds the packages.
+#[tokio::test]
+async fn the_plugin_inventory_names_a_busy_install_lock() {
+    assert!(python_host().is_some(), "build mercury-python-host first (cargo test --workspace builds it)");
+    let fixture = tempfile::tempdir().unwrap();
+    let (root, sources) = (fixture.path().join("profile"), fixture.path().join("sources"));
+    install(&root, &sources, "fine", "Fine fixture", "", SHOUT, false);
+    let lock = open_install_lock(&root).unwrap();
+    lock.lock().unwrap();
+    let statuses = PluginRuntime::new(root.clone(), None).inventory().await;
+    assert_eq!(statuses.len(), 1);
+    assert_eq!(statuses[0].issue.as_deref(), Some("The plugin is being installed or changed"));
 }
 
 /// An exclusive memory plugin never used the bridge. Its failure stays in the memory settings.
