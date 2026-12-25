@@ -624,10 +624,15 @@ impl PluginRuntime {
 
 impl Activation {
     fn reusable(&self) -> bool {
+        self.reusable_at(Instant::now())
+    }
+
+    /// `now` is an argument so that a test can name the exact end of the failed-start window.
+    fn reusable_at(&self, now: Instant) -> bool {
         match self.running.get() {
             Some(Ok(running)) => running.worker.is_live(),
             // A busy lock ends with the other plugin operation, so the next turn tries again.
-            Some(Err(error)) => !error.is::<StartupBusy>() && self.created.elapsed() < Duration::from_secs(5),
+            Some(Err(error)) => !error.is::<StartupBusy>() && now.saturating_duration_since(self.created) < Duration::from_secs(5),
             None => true,
         }
     }
@@ -838,6 +843,25 @@ mod tests {
             test_start_gate: None,
             test_unload_gate: None,
         })
+    }
+
+    #[test]
+    fn a_failed_start_is_kept_for_less_than_five_seconds() {
+        let failed = |error: anyhow::Error| {
+            let slot = activation("kit");
+            assert!(slot.running.set(Err(error)).is_ok());
+            slot
+        };
+        let broken = failed(anyhow::anyhow!("load failed"));
+        let kept_at = |age| broken.reusable_at(broken.created + age);
+        assert!(kept_at(Duration::ZERO));
+        assert!(kept_at(Duration::from_secs(5) - Duration::from_nanos(1)));
+        assert!(!kept_at(Duration::from_secs(5)));
+        // A busy lock is not kept at all: the next turn starts the plugin again.
+        let busy = failed(anyhow::Error::msg(StartupBusy));
+        assert!(!busy.reusable_at(busy.created));
+        assert!(!busy.reusable());
+        assert!(activation("kit").reusable(), "a start that has not run yet is kept");
     }
 
     #[tokio::test]
