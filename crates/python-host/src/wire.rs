@@ -5,13 +5,16 @@ use std::{
     io::{BufRead, BufReader, Read, Write},
     sync::{
         Arc, Mutex,
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
         mpsc::{self, Receiver, SyncSender, TrySendError},
     },
     time::Duration,
 };
 
 const MAX_MESSAGE: usize = 2 * 1024 * 1024;
+/// The error code of a host that refused its plugin's packages as built for another Python. The
+/// engine reads it (`plugin_worker.rs`), so the answer does not depend on any error text.
+const STALE_PACKAGES_ERROR: i64 = -32010;
 type Reply = Result<Value, String>;
 type Cancel = Box<dyn FnOnce() + Send>;
 
@@ -62,9 +65,15 @@ pub struct Wire {
     service_id: AtomicU64,
     pending: Mutex<Pending>,
     tools: Mutex<BTreeMap<String, ToolState>>,
+    stale_packages: AtomicBool,
 }
 
 impl Wire {
+    /// When true, every error reply from now on carries the refusal's code.
+    pub fn refuse_stale_packages(&self, refused: bool) {
+        self.stale_packages.store(refused, Ordering::Relaxed);
+    }
+
     /// Requests, and cancellation callbacks to run outside the read pump.
     pub fn read_requests(self: &Arc<Self>, input: impl Read + Send + 'static) -> (Receiver<Request>, Receiver<Cancel>) {
         let (send, requests) = mpsc::sync_channel(64);
@@ -197,9 +206,10 @@ impl Wire {
     }
 
     pub fn reply(&self, id: &Value, result: Reply) -> std::io::Result<()> {
+        let code = if self.stale_packages.load(Ordering::Relaxed) { STALE_PACKAGES_ERROR } else { -32000 };
         let message = match result {
             Ok(result) => json!({"jsonrpc": "2.0", "id": id, "result": result}),
-            Err(message) => json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32000, "message": message}}),
+            Err(message) => json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}}),
         };
         match self.write(&message) {
             Err(error) if error.kind() == std::io::ErrorKind::InvalidData => self.write(&json!({

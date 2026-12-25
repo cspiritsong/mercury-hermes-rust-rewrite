@@ -108,7 +108,7 @@ async fn a_retired_runtime_cannot_open_a_startup_lock_in_the_replacement() {
         ..Default::default()
     };
     save(&profile.root, &[plugin]).unwrap();
-    let (connections, errors) = runtime.tool_connections().await;
+    let (connections, errors, _) = runtime.tool_connections().await;
     assert!(connections.is_empty());
     assert!(!profile.root.join("plugins/.install.lock").exists());
     assert!(!profile.root.join("plugin-data").exists());

@@ -20,6 +20,8 @@ use std::{collections::BTreeMap, fs, path::{Component, Path, PathBuf}, process::
 
 mod provenance;
 mod python_packages;
+mod refusal;
+pub(crate) use refusal::{RefusalNotices, RefusedPlugin};
 mod runtime;
 pub mod contract;
 pub mod updates;
@@ -28,6 +30,8 @@ mod desktop;
 mod profile_tests;
 #[cfg(test)]
 mod provenance_tests;
+#[cfg(test)]
+mod refusal_tests;
 pub use provenance::{
     DependencyApproval, PluginPolicy, PluginProvenance, PluginSource, ProvenanceState,
     ProvenanceStatus, Revocation, provenance_status, write_policy,
@@ -197,9 +201,19 @@ fn wait_for_installation(root: &Path) -> Result<InstallationLock> {
     }
 }
 
+/// Another plugin operation holds the packages, so a start cannot check them.
+#[derive(Clone, Copy, Debug)]
+struct StartupBusy;
+
+impl std::fmt::Display for StartupBusy {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("The plugin is being installed or changed")
+    }
+}
+
 fn lock_plugin_startup(root: &Path) -> Result<InstallationLock> {
     let lock = open_install_lock(root)?;
-    crate::file_lock::shared(&lock).context("The plugin is being installed or changed")?;
+    crate::file_lock::shared(&lock).context(StartupBusy)?;
     Ok(InstallationLock(lock))
 }
 
@@ -1353,7 +1367,8 @@ fn tool_config_stamp(root: &Path, id: &str) -> std::io::Result<Option<String>> {
 
 #[cfg(test)]
 async fn connect_all(root: &Path) -> (Vec<Mcp>, Vec<String>) {
-    PluginRuntime::new(root.to_path_buf(), None).tool_connections().await
+    let (live, errors, _) = PluginRuntime::new(root.to_path_buf(), None).tool_connections().await;
+    (live, errors)
 }
 
 /// Connect Agent Plugins v1 servers. Embedded Python has its own profile-owned activation.

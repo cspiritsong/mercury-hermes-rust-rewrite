@@ -19,6 +19,31 @@ const DEADLINE_CHECK: Duration = Duration::from_secs(5);
 const ABANDONED_CHECK: Duration = Duration::from_millis(250);
 const MAX_REQUESTS: usize = 32;
 const MAX_SERVICES: usize = 4;
+/// The host's code for packages built by another Python (`python-host/src/wire.rs`). It comes from a
+/// check the host makes before any plugin code runs, not from an error text.
+const STALE_PACKAGES_ERROR: i64 = -32010;
+
+/// The host did not load this plugin: another Python built its compiled packages.
+#[derive(Clone, Debug)]
+pub(crate) struct StalePackages(String);
+
+impl std::fmt::Display for StalePackages {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for StalePackages {}
+
+/// A host's error reply. Only its code, never its text, selects the refusal.
+fn host_error(error: &Value) -> anyhow::Error {
+    let message = error["message"].as_str().unwrap_or("Plugin request failed").to_owned();
+    if error["code"] == STALE_PACKAGES_ERROR {
+        StalePackages(message).into()
+    } else {
+        anyhow::Error::msg(message)
+    }
+}
 
 tokio::task_local! { static CHAT_ROUTE: std::sync::Mutex<ProviderRoute>; }
 
@@ -321,7 +346,7 @@ async fn exchange(
                     }
                     drop(hosted_reply);
                     let result = if let Some(error) = message.get("error") {
-                        Err(anyhow::anyhow!("{}", error["message"].as_str().unwrap_or("Plugin request failed")))
+                        Err(host_error(error))
                     } else {
                         message.get("result").cloned().context("Missing Python host result")
                     };

@@ -8,10 +8,10 @@
 set -eu
 cd "$(dirname "$0")/.."
 release=20261026
-version=3.13.18
+version=3.14.10
 case "$(uname -s)-$(uname -m)" in
-  Darwin-arm64) triple=aarch64-apple-darwin; sha=8392b6ea51d94391befb2c31ebe75463f045d0b69dfcf5e1bb3234e1f5fa3405 ;;
-  Linux-x86_64) triple=x86_64-unknown-linux-gnu; sha=df15fe60d3ff55bf9dcf25824b5572756bb8816ff93865a273d3301d7066a8b7 ;;
+  Darwin-arm64) triple=aarch64-apple-darwin; sha=95eb8c87d16af37c54e9765e31d8c56c0d8ffa9968ea0f704f73a9b83f84e9f9 ;;
+  Linux-x86_64) triple=x86_64-unknown-linux-gnu; sha=4d3c16c59ed0802a3d1d34d8bce504b15ceeaff39d62dadecc6a9fa803412aed ;;
   *) echo "No pinned Python runtime for $(uname -s)-$(uname -m)" >&2; exit 1 ;;
 esac
 root="$PWD/target/python-runtime/$version-$triple"

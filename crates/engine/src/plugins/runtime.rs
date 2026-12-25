@@ -1,13 +1,13 @@
 //! Profile-owned activations of the embedded Python plugin host.
 use super::{
-    InstallationLock, Installed, config, config_schema, connect_mcp, dir, installed,
+    InstallationLock, Installed, RefusedPlugin, StartupBusy, config, config_schema, connect_mcp, dir, installed,
     lock_plugin_startup, prefix, python_host, python_packages, valid_name, yaml_field,
     provenance::{PluginAdmission, ProvenanceState, provenance_status},
 };
 use crate::{
     Config, inference::ProviderRoute,
     mcp::{Mcp, Stdio},
-    plugin_worker::{Worker, WorkerAdmission},
+    plugin_worker::{StalePackages, Worker, WorkerAdmission},
     settings::{MemoryProvider, ProfileSettings},
 };
 use anyhow::{Context, Result, ensure};
@@ -175,6 +175,10 @@ pub struct PythonMemory {
     pub selection_revision: u64,
 }
 
+/// What a test runs when a plugin start has failed, with that plugin's name.
+#[cfg(test)]
+type StartFailed = Box<dyn Fn(&str) + Send + Sync>;
+
 pub struct PluginRuntime {
     root: PathBuf,
     profile_identity: Option<String>,
@@ -182,6 +186,12 @@ pub struct PluginRuntime {
     chat: Option<ProviderRoute>,
     activations: Mutex<ActivationRegistry>,
     closed: AtomicBool,
+    /// Tests name their own installed agent here; a build otherwise looks it up on this machine.
+    #[cfg(test)]
+    pub(super) test_upstream: std::sync::OnceLock<(PathBuf, PathBuf)>,
+    /// Runs when a plugin start has failed, before anything acts on the failure.
+    #[cfg(test)]
+    pub(super) test_start_failed: std::sync::OnceLock<StartFailed>,
 }
 
 // Connector refreshes and plugin startup belong to the profile that opened the runtime.
@@ -242,7 +252,7 @@ struct Activation {
     active: AtomicBool,
     allow_unload: AtomicBool,
     created: Instant,
-    running: OnceCell<Result<Running, String>>,
+    running: OnceCell<Result<Running, anyhow::Error>>,
     lifecycle: Mutex<()>,
     worker: Mutex<Option<Worker>>,
     startup_cancel: CancellationToken,
@@ -312,6 +322,10 @@ impl PluginRuntime {
             chat,
             activations: Mutex::new(ActivationRegistry::default()),
             closed: AtomicBool::new(false),
+            #[cfg(test)]
+            test_upstream: Default::default(),
+            #[cfg(test)]
+            test_start_failed: Default::default(),
         })
     }
 
@@ -501,12 +515,13 @@ impl PluginRuntime {
         }))
     }
 
-    pub(crate) async fn tool_connections(&self) -> (Vec<Mcp>, Vec<String>) {
+    pub(crate) async fn tool_connections(&self) -> (Vec<Mcp>, Vec<String>, Vec<RefusedPlugin>) {
         let candidates = self.reconcile().await;
         // Python plugin tools keep their prefix (a running worker cannot be renamed), so servers
         // avoid it: no two tools may share a name.
         let reserved = candidates.iter().filter(|candidate| candidate.activation.is_some()).map(|candidate| prefix(&candidate.installed.name)).collect();
         let (mut live, mut errors) = connect_mcp(self, &self.root, reserved).await;
+        let mut refused = Vec::new();
         for candidate in candidates {
             if let Some(issue) = candidate.policy_issue
                 && candidate.installed.enabled && candidate.installed.servers.iter().any(|kind| kind == "python")
@@ -518,7 +533,14 @@ impl PluginRuntime {
                 Ok(running) => {
                     running.connection.plugin_view().await
                 }
-                Err(error) if !candidate.exclusive && slot.admission.check().is_ok() => {
+                // The installed agent would serve these tools without the plugin's hooks.
+                Err(error) if !candidate.exclusive && error.is::<StalePackages>() => {
+                    errors.push(format!("{}: {error}", candidate.installed.title));
+                    refused.push(RefusedPlugin { id: candidate.installed.name.clone(), title: candidate.installed.title.clone() });
+                    None
+                }
+                // A busy lock means that nothing checked the packages: no bridge either.
+                Err(error) if !candidate.exclusive && !error.is::<StartupBusy>() && slot.admission.check().is_ok() => {
                     match slot.bridge(self).await {
                         Ok(bridge) => Some(bridge),
                         Err(bridge) => {
@@ -549,7 +571,7 @@ impl PluginRuntime {
                 }));
             }
         }
-        (live, errors)
+        (live, errors, refused)
     }
 
     pub async fn unload(&self) {
@@ -602,9 +624,15 @@ impl PluginRuntime {
 
 impl Activation {
     fn reusable(&self) -> bool {
+        self.reusable_at(Instant::now())
+    }
+
+    /// `now` is an argument so that a test can name the exact end of the failed-start window.
+    fn reusable_at(&self, now: Instant) -> bool {
         match self.running.get() {
             Some(Ok(running)) => running.worker.is_live(),
-            Some(Err(_)) => self.created.elapsed() < Duration::from_secs(5),
+            // A busy lock ends with the other plugin operation, so the next turn tries again.
+            Some(Err(error)) => !error.is::<StartupBusy>() && now.saturating_duration_since(self.created) < Duration::from_secs(5),
             None => true,
         }
     }
@@ -616,10 +644,12 @@ impl Activation {
         if self.running.get().is_some() {
             self.admission.check()?;
         }
-        let result = self.running.get_or_init(|| async {
-            self.start(runtime).await.map_err(|error| error.to_string())
-        }).await;
-        result.as_ref().map_err(|error| anyhow::anyhow!("{error}"))
+        let result = self.running.get_or_init(|| self.start(runtime)).await;
+        #[cfg(test)]
+        if result.is_err() && let Some(then) = runtime.test_start_failed.get() {
+            then(&self.id);
+        }
+        result.as_ref().map_err(load_error)
     }
 
     async fn lock_packages(
@@ -726,7 +756,10 @@ impl Activation {
         let _lifecycle = self.lifecycle.lock().await;
         ensure!(!runtime.closed.load(Ordering::Acquire), "Plugin runtime is closed");
         ensure!(self.active.load(Ordering::Acquire), "Plugin activation has ended");
-        let (python, agent) = super::upstream_python().context("The installed upstream agent is unavailable")?;
+        let upstream = super::upstream_python();
+        #[cfg(test)]
+        let upstream = runtime.test_upstream.get().cloned().or(upstream);
+        let (python, agent) = upstream.context("The installed upstream agent is unavailable")?;
         let (_installation, packages) = self.lock_packages(runtime, super::prepare_python_bridge).await?;
         let plugin = dir(&runtime.root).join(&self.id);
         let data = runtime.root.join("plugin-data").join(&self.id);
@@ -810,6 +843,25 @@ mod tests {
             test_start_gate: None,
             test_unload_gate: None,
         })
+    }
+
+    #[test]
+    fn a_failed_start_is_kept_for_less_than_five_seconds() {
+        let failed = |error: anyhow::Error| {
+            let slot = activation("kit");
+            assert!(slot.running.set(Err(error)).is_ok());
+            slot
+        };
+        let broken = failed(anyhow::anyhow!("load failed"));
+        let kept_at = |age| broken.reusable_at(broken.created + age);
+        assert!(kept_at(Duration::ZERO));
+        assert!(kept_at(Duration::from_secs(5) - Duration::from_nanos(1)));
+        assert!(!kept_at(Duration::from_secs(5)));
+        // A busy lock is not kept at all: the next turn starts the plugin again.
+        let busy = failed(anyhow::Error::msg(StartupBusy));
+        assert!(!busy.reusable_at(busy.created));
+        assert!(!busy.reusable());
+        assert!(activation("kit").reusable(), "a start that has not run yet is kept");
     }
 
     #[tokio::test]
@@ -950,6 +1002,14 @@ mod tests {
         assert!(runtime.reconcile().await.is_empty());
     }
 
+}
+
+/// The kept load failure, with a busy lock and the host's refusal of old packages still told apart.
+fn load_error(error: &anyhow::Error) -> anyhow::Error {
+    if error.is::<StartupBusy>() {
+        return anyhow::Error::msg(StartupBusy);
+    }
+    error.downcast_ref::<StalePackages>().map_or_else(|| anyhow::anyhow!("{error}"), |stale| stale.clone().into())
 }
 
 fn python_env(root: &Path, id: &str) -> Vec<(String, String)> {

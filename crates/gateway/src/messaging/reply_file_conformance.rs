@@ -1,4 +1,5 @@
 use super::*;
+use mercury_engine::plugins::{CatalogEntry, Installed, PluginProvenance, PluginSource};
 
 async fn fixture(
     root: &Path,
@@ -218,4 +219,194 @@ async fn only_the_reincluded_csv_reaches_storage_outbox_and_delivery() {
         sent.finish(confirmed("summary"));
         gateway.shutdown().await.unwrap();
     }
+}
+
+/// An installed plugin whose compiled packages a Python 3.13 install left behind.
+fn install_old_plugin(root: &Path) {
+    let plugin = root.join("plugins/old");
+    fs::create_dir_all(&plugin).unwrap();
+    fs::write(plugin.join("plugin.yaml"), "name: old\nversion: 1.0.0\n").unwrap();
+    fs::write(plugin.join("__init__.py"), "def register(ctx):\n    ctx.register_hook('pre_tool_call', lambda **_: None)\n").unwrap();
+    let generation = "generation-0000000000000000";
+    let packages = root.join("plugin-data/old/python-package-generations").join(generation);
+    fs::create_dir_all(&packages).unwrap();
+    fs::write(packages.join("native.cpython-313-x86_64-linux-gnu.so"), "").unwrap();
+    let source = PluginSource::from_catalog(&CatalogEntry {
+        repo: "https://example.test/fixtures/plugins".into(), sha: "f".repeat(40), ..Default::default()
+    }).unwrap();
+    let record = Installed {
+        name: "old".into(), title: "Old fixture".into(), version: "1.0.0".into(), sha: source.commit.clone(),
+        enabled: true, servers: vec!["python".into()], python_package_generation: Some(generation.into()),
+        provenance: Some(PluginProvenance::capture(source, &plugin, &[], Some(&packages)).unwrap()),
+        ..Default::default()
+    };
+    fs::write(root.join("plugins/installed.json"), serde_json::to_vec(&[record]).unwrap()).unwrap();
+}
+
+#[tokio::test]
+async fn a_channel_reply_says_once_that_a_plugin_with_old_packages_is_off() {
+    let root = TempDir::new().unwrap();
+    install_old_plugin(root.path());
+    let model = Model::new().await;
+    let push = Driver::new(Transport::Push, "old-packages", false);
+    let mut access = policy();
+    access.direct_tools = true;
+    let gateway = model.gateway(root.path(), vec![push.config(access)]).await;
+    push.ready().await;
+
+    push.push(dm("one", "a", "hello")).await;
+    let first = reply(&push.sent().await.attempt).to_owned();
+    for part in ["Old fixture", "tools and its checks are off", "install it again"] {
+        assert!(first.contains(part), "{part:?} is missing: {first}");
+    }
+    assert!(first.ends_with("\n\nanswer hello"), "{first}");
+    status(&gateway, |state| input(state, "one").is_some_and(|row| row["state"] == "done")).await;
+
+    push.push(dm("two", "a", "again")).await;
+    assert_eq!(reply(&push.sent().await.attempt), "answer again");
+    let state = status(&gateway, |state| input(state, "two").is_some_and(|row| row["state"] == "done")).await;
+
+    // A desktop that watches this conversation gets the same line as a warning event.
+    let session = gateway.shared.session(input(&state, "two").unwrap()["session"].as_str().unwrap()).await.unwrap();
+    let warnings: Vec<String> = lock(&session.view).replay.iter()
+        .filter(|event| event["type"] == "message.warning")
+        .map(|event| event["payload"]["message"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(first.starts_with(&warnings[0]), "{warnings:?}");
+    gateway.shutdown().await.unwrap();
+}
+
+/// A channel with room tools for direct messages and no interactive prompts. Its turns are
+/// unattended for the gateway, so a reply may be silent, while the chat still gets the warning.
+async fn quiet_channel(root: &Path, model: &Model, account: &str) -> (RunningGateway, Driver) {
+    install_old_plugin(root);
+    let mut push = Driver::new(Transport::Push, account, false);
+    push.fixture.capabilities.interactive_prompts = false;
+    let mut access = policy();
+    access.direct_tools = true;
+    let gateway = model.gateway(root, vec![push.config(access)]).await;
+    push.ready().await;
+    (gateway, push)
+}
+
+/// The next message gets a reply that leads with the warning, and the one after it does not.
+async fn warned_once_from_here(gateway: &RunningGateway, push: &Driver) {
+    push.push(dm("next", "a", "hello")).await;
+    let sent = push.sent().await;
+    let warned = reply(&sent.attempt);
+    assert!(warned.starts_with("The plugin \"Old fixture\" is off:"), "{warned}");
+    assert_eq!(warned.matches("Old fixture").count(), 1, "{warned}");
+    assert!(warned.ends_with("\n\nanswer hello"), "{warned}");
+    status(gateway, |state| input(state, "next").is_some_and(|row| row["state"] == "done")).await;
+    push.push(dm("last", "a", "again")).await;
+    assert_eq!(reply(&push.sent().await.attempt), "answer again");
+}
+
+/// How many warning events a desktop that watches the conversation of this input has seen.
+async fn warning_events(gateway: &RunningGateway, id: &str) -> usize {
+    let state = status(gateway, |state| input(state, id).is_some()).await;
+    let session = gateway.shared.session(input(&state, id).unwrap()["session"].as_str().unwrap()).await.unwrap();
+    lock(&session.view).replay.iter().filter(|event| event["type"] == "message.warning").count()
+}
+
+#[tokio::test]
+async fn a_silent_turn_sends_no_plugin_warning_and_the_next_reply_has_it() {
+    // One silent turn, two silent turns, and a blank answer, which is no reply either.
+    for silent in [&["[SILENT]"][..], &["`[SILENT]`", "[SILENT]"], &[" \n "]] {
+        let root = TempDir::new().unwrap();
+        let model = Model::new().await;
+        let (gateway, push) = quiet_channel(root.path(), &model, "silent-turns").await;
+        for (turn, answer) in silent.iter().enumerate() {
+            let id = format!("silent-{turn}");
+            model.set_waiting_reply(answer);
+            model.release_waiting_turn();
+            push.push(dm(&id, "a", "steer wait")).await;
+            let state = status(&gateway, |state| input(state, &id).is_some_and(|row| row["state"] == "done")).await;
+            assert_eq!(input(&state, &id).unwrap()["reason"], "no_final_reply", "{answer}: {state}");
+        }
+        assert!(push.sent.try_recv().is_err(), "a silent turn sends nothing");
+        warned_once_from_here(&gateway, &push).await;
+        assert_eq!(warning_events(&gateway, "last").await, 1, "the desktop event is not repeated");
+        gateway.shutdown().await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn an_interrupted_turn_sends_no_plugin_warning_and_the_next_reply_has_it() {
+    let root = TempDir::new().unwrap();
+    let model = Model::new().await;
+    let (gateway, push) = quiet_channel(root.path(), &model, "interrupted-turn").await;
+    push.push(dm("stopped", "a", "hold")).await;
+    wait_for_model(&model, "hold").await;
+    let generation = active_generation(&gateway, "stopped").await;
+    push.push(control("stop", "a", Control::Interrupt { execution_generation: generation })).await;
+    status(&gateway, |state| input(state, "stopped").is_some_and(|row| row["state"] == "done")).await;
+    assert!(push.sent.try_recv().is_err(), "an interrupted turn sends nothing");
+    warned_once_from_here(&gateway, &push).await;
+    gateway.shutdown().await.unwrap();
+}
+
+/// A reply that is only a file is a reply: the warning is its text.
+#[tokio::test]
+async fn a_reply_with_only_a_file_carries_the_plugin_warning_of_a_silent_turn() {
+    let root = TempDir::new().unwrap();
+    let model = Model::new().await;
+    let (gateway, push) = quiet_channel(root.path(), &model, "file-reply").await;
+    model.set_waiting_reply("[SILENT]");
+    model.release_waiting_turn();
+    push.push(dm("silent", "a", "steer wait")).await;
+    let state = status(&gateway, |state| input(state, "silent").is_some_and(|row| row["state"] == "done")).await;
+    let session = input(&state, "silent").unwrap()["session"].as_str().unwrap().to_owned();
+    let workspace = gateway.shared.library.session(&session).unwrap().directory.join("workspace");
+    fs::create_dir_all(&workspace).unwrap();
+    fs::write(workspace.join("report.txt"), "total 25").unwrap();
+    model.set_waiting_reply("MEDIA:report.txt");
+    model.release_waiting_turn();
+    push.push(dm("file", "a", "steer wait")).await;
+    let sent = push.sent().await;
+    assert!(reply(&sent.attempt).starts_with("The plugin \"Old fixture\" is off:"), "{}", reply(&sent.attempt));
+    assert!(!reply(&sent.attempt).contains('\n'), "{}", reply(&sent.attempt));
+    assert_eq!(message(&sent).attachments.len(), 1);
+    gateway.shutdown().await.unwrap();
+}
+
+/// No command binds a channel to a group chat today, so this builds that binding by hand. It holds
+/// one rule: the warning comes from the engine that ran the turn, which in a group chat is the
+/// member's engine. A channel runs only the first turn of a round, so there is one reply to read.
+#[tokio::test]
+async fn a_channel_reply_from_a_group_member_says_that_its_plugin_is_off() {
+    let root = TempDir::new().unwrap();
+    let model = Model::new().await;
+    let push = Driver::new(Transport::Push, "group-old-packages", false);
+    let connection = store::key("connection", &("fixture", "group-old-packages")).unwrap();
+    let event = dm("one", "a", "hello");
+    let route = store::Route::new(&connection, event.room.clone(), None).unwrap();
+
+    let setup = model.gateway(root.path(), vec![]).await;
+    let library = &setup.shared.library;
+    let bots = ["Ada", "Bo"].map(|name| library.create_bot(name, "", "", "").unwrap().name);
+    install_old_plugin(&library.bot_profile(&bots[0]).unwrap());
+    let registrations = bots.map(|name| library.bot_registration(&name).unwrap());
+    let group = library.create_registered_group("Room", &registrations).unwrap();
+    let chat = library.group_chat(&group.id).unwrap();
+    let db = store::Store::open(root.path()).unwrap();
+    let candidate = store::Candidate { event, decision: Ok(route.clone()), protection: None };
+    db.intake(&connection, 0, vec![candidate], None).unwrap().unwrap();
+    let key = store::key("channel-session", &(&route.id, route.revision)).unwrap();
+    Settings { source: "channel".into(), channel_route: Some(route.id.clone()), creation_key: Some(key), ..Default::default() }
+        .save(&chat.directory)
+        .unwrap();
+    db.bind(&route, &chat.id).unwrap();
+    setup.shutdown().await.unwrap();
+
+    let mut access = policy();
+    access.direct_tools = true;
+    let gateway = model.gateway(root.path(), vec![push.config(access)]).await;
+    push.ready().await;
+    let first = reply(&push.sent().await.attempt).to_owned();
+    assert!(first.starts_with("The plugin \"Old fixture\" is off:"), "{first}");
+    assert_eq!(first.matches("Old fixture").count(), 1, "{first}");
+    assert!(first.contains("\n\nanswer hello"), "{first}");
+    gateway.shutdown().await.unwrap();
 }

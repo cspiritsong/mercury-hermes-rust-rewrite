@@ -216,6 +216,7 @@ pub struct Session { processes: Option<processes::Registry>, child: bool, profil
     memory_retention: Option<Arc<dyn Fn() -> Result<String> + Send + Sync>>,
     plugin_runtime: Option<Arc<plugins::PluginRuntime>>,
     python_memory: Option<plugins::PythonMemory>,
+    refusal_notices: plugins::RefusalNotices,
     reasoning_summaries: Vec<memory_capture::CapturedReasoningSummary>,
     effective_route: Option<inference::ModelIdentity>,
     cache_clock: Option<prompt_cache::Clock>,
@@ -373,7 +374,7 @@ impl Session {
         let memory = Self::open_notes(profile_root,config.clone())?;
         let mut tools=tools::Context::new(&workspace)?.with_checkpoints(profile_root,settings.checkpoints_enabled && input != SessionInput::TextOnly,settings.checkpoint_max_snapshots)?;
         tools.configure(&settings);
-        Ok(Self { #[cfg(feature = "warlock")] warlock: None, processes:None, child: false, profile_root:profile_root.into(), scheduled, input, settings, directory: dir.into(), store: Arc::new(store), history, tools, memory, notes_config:config, native_enrolled, native_query: None, native_ego: None, memory_retention:None, plugin_runtime:None, python_memory:None, reasoning_summaries:Vec::new(), effective_route:None, cache_clock:None, optimization_plugin:None, summary_plan:None, delegation, delegation_grant:None, bot_chat:None, dm_chain: Default::default() })
+        Ok(Self { #[cfg(feature = "warlock")] warlock: None, processes:None, child: false, profile_root:profile_root.into(), scheduled, input, settings, directory: dir.into(), store: Arc::new(store), history, tools, memory, notes_config:config, native_enrolled, native_query: None, native_ego: None, memory_retention:None, plugin_runtime:None, python_memory:None, refusal_notices:Default::default(), reasoning_summaries:Vec::new(), effective_route:None, cache_clock:None, optimization_plugin:None, summary_plan:None, delegation, delegation_grant:None, bot_chat:None, dm_chain: Default::default() })
     }
     /// Create an independently configured profile view over this session's
     /// exclusive writer and transcript. The caller serializes all turns.
@@ -386,7 +387,7 @@ impl Session {
             .with_checkpoints(profile_root, settings.checkpoints_enabled, settings.checkpoint_max_snapshots)?;
         tools.configure(&settings);
         let mut session = Self { #[cfg(feature = "warlock")] warlock: None, processes: None, child: false, profile_root: profile_root.into(), scheduled: false, input: SessionInput::Native,
-            settings, directory: self.directory.clone(), store: self.store.clone(), history: self.history.clone(), tools, memory, notes_config, native_enrolled:false, native_query:None, native_ego:None, memory_retention:None, plugin_runtime:None, python_memory:None, reasoning_summaries:Vec::new(), effective_route:None, cache_clock:None, optimization_plugin:None, summary_plan:None,
+            settings, directory: self.directory.clone(), store: self.store.clone(), history: self.history.clone(), tools, memory, notes_config, native_enrolled:false, native_query:None, native_ego:None, memory_retention:None, plugin_runtime:None, python_memory:None, refusal_notices:Default::default(), reasoning_summaries:Vec::new(), effective_route:None, cache_clock:None, optimization_plugin:None, summary_plan:None,
             delegation: self.delegation.clone(), delegation_grant: None, bot_chat: None, dm_chain: Default::default() };
         // Terminals belong to the gateway's authorized profile while tools and
         // memory continue to use the member's profile.
@@ -396,6 +397,9 @@ impl Session {
         Ok(session)
     }
     pub fn history(&self) -> &History { &self.history }
+    /// The plugin warning for the reply of the last turn, for a chat surface that receives only replies.
+    /// `sent` says that this reply goes out. Without that, the next reply carries the warning.
+    pub fn take_plugin_warning(&mut self, sent: bool) -> Option<String> { self.refusal_notices.take(sent) }
 
     /// OpenCode Go's `x-opencode-session`, stable for this conversation. It hashes the profile
     /// root and conversation directory, so compaction cannot change it and delegated children
@@ -668,6 +672,7 @@ impl Session {
             Some(Err(err)) => Status::Failed(format!("{err:#}")),
         };
         let completed = matches!(status, Status::Complete);
+        self.refusal_notices.settle(completed);
         self.history.turns[index].status = status;
         // A completed Bot Chat turn that claimed teammate mail settles each
         // expecting-reply delivery with its final response (upstream v3
@@ -852,7 +857,9 @@ impl Session {
         }
         // Enabled catalog plugins (Agent Plugins v1) add their MCP servers; one that fails is skipped.
         if let Some(runtime) = &runtime && self.settings.mcp_tools {
-            let (live, errors) = runtime.tool_connections().await;
+            let (live, errors, refused) = runtime.tool_connections().await;
+            let unread = [self.child, self.scheduled, controls.unattended, controls.hosted_lease_expires_at_ms.is_some()];
+            self.refusal_notices.warn(&refused, unread, |text| events.try_send(Event::Warning(text.into())).is_ok());
             let (_, conversation) = db::place(&self.directory);
             let session_id = conversation.strip_prefix("sessions/")
                 .map(str::to_owned).unwrap_or_else(|| self.opencode_session_id());

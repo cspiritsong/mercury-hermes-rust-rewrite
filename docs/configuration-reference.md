@@ -222,13 +222,13 @@ The runner accepts one to eight distinct advisor slots, a question up to 32 KiB 
 Mercury runs compatible Python plugins (`plugin.yaml` and `__init__.py` with `register(ctx)`) using the bundled interpreter. Check the [plugin SDK contract](../crates/engine/assets/plugin-sdk-contract.json) or `plugins.list` for supported registrations and when they take effect.
 
 - `mercury-python-host`, a small Rust program, embeds CPython through [PyO3](https://pyo3.rs). Each enabled Python plugin runs in its own host process, so a crashing plugin can't take the app down.
-- Each package ships a pinned, checksummed CPython 3.13 runtime from [python-build-standalone](https://github.com/astral-sh/python-build-standalone), with tests, IDLE, Tk and headers removed:
+- Each package ships a pinned, checksummed CPython 3.14 runtime from [python-build-standalone](https://github.com/astral-sh/python-build-standalone), with tests, IDLE, Tk and headers removed:
 
   | Platform | Interpreter library | Where it ships |
   | --- | --- | --- |
-  | Windows | `python313.dll` | `python\` next to `Mercury.exe` |
-  | macOS | `libpython3.13.dylib` | `Mercury.app/Contents/Resources/python` |
-  | Linux | `libpython3.13.so.1.0` | `lib/mercury/python` |
+  | Windows | `python314.dll` | `python\` next to `Mercury.exe` |
+  | macOS | `libpython3.14.dylib` | `Mercury.app/Contents/Resources/python` |
+  | Linux | `libpython3.14.so.1.0` | `lib/mercury/python` |
 
 - A plugin can register tools, slash commands, hooks, a memory provider, system prompt sections and `@` references. Prompt sections and references take effect at the next prompt snapshot. Mercury records a Python messaging platform registration without starting a native adapter.
 - Mercury keeps its own provider API key and CLIProxyAPI settings out of plugin processes, including when a plugin's own configuration names one of those variables. Python plugin code sees the rest of the app's environment, so a tool whose `requires_env` names a variable you exported still appears. A stdio MCP server that a plugin declares starts with less, as in Hermes Agent: `PATH`, `HOME`, `USER`, `LANG`, `LC_ALL`, `TERM`, `SHELL`, `TMPDIR`, `XDG_*`, the Windows system and location variables, `HERMES_HOME` for the profile, and the `env` and settings the plugin configures.
@@ -236,6 +236,8 @@ Mercury runs compatible Python plugins (`plugin.yaml` and `__init__.py` with `re
 - A desktop page (`desktop/plugin.js`) opens from **Capabilities › Plugins** in a web view without network, files or access to your chats. It gets React and the page part of the plugin SDK. Docked panes, themes, command palette and composer extensions remain unsupported.
 - Tool hooks include `pre_tool_call` (which can block a call), `transform_tool_result` and `post_tool_call`. The host also supports `on_session_end` and `on_session_delete`.
 - Approved Python dependency declarations are installed as wheels into a package generation in the plugin's data folder. Plugin entry points load when the harness uses the plugin.
+- Compiled Python packages work with one Python version. After an update that changes the bundled version, a plugin with older compiled packages does not load in the built-in Python, and its status says so. To install the packages again, remove the plugin under **Capabilities › Plugins**, then install it again. Its data folder and settings are kept. Pure-Python packages keep loading. So do stable-ABI (`abi3`) packages on macOS and Linux. On Windows their file names carry no version, so older ones are refused too.
+- **Until you install it again, such a plugin does not protect you.** Its tools and its hooks are off. When the built-in Python host finds the old packages, Mercury does not serve its tools through an installed upstream agent either. The host does not find two rare layouts (on Linux, an extension with no tag in its name, and a build behind a symlinked folder). For those, and when the host itself cannot start, an installed upstream agent can still serve the tools, without the hooks. Mercury's own tools still run, without that plugin's `pre_tool_call` check. A chat that you attend gets one warning in each session (in a group chat, one from each member that has the plugin), and a channel gets it at the start of the first reply that it sends (a silent, empty, failed or stopped turn leaves it for the next one). Child, scheduled and unattended turns get no warning. An exclusive memory plugin shows the reason only in its status.
 - An import of an unavailable private Hermes module fails activation. Check the reported compatibility details or run that plugin through a compatible upstream installation.
 
 The [Python host reference](../crates/python-host/README.md) documents process startup, protocol versioning, framing, cancellation, and verification.

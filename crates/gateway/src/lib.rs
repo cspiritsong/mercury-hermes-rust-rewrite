@@ -4301,9 +4301,6 @@ impl Shared {
         } else if admission.group.is_some() {
             engine.accept_committed_history(history.clone());
         }
-        drop(members);
-        let preparation = engine.take_summary_preparation();
-        let mut committing_engine = (hosted || admission.loop_occurrence.is_some()).then_some(engine);
         let unconfirmed_effect = result.as_ref().is_err_and(|error| error.is::<mercury_engine::HostedEffectUnconfirmed>());
         let (status, error) = match result {
             Err(error) => ("error", Some(format!("{error:#}"))),
@@ -4321,6 +4318,12 @@ impl Shared {
         // A routine's intentional silence stays in the transcript and the receipt, but it is
         // not a reply a viewer or a replay may receive.
         let (text, quiet) = settled_reply(&stream, history.turns.get(initial_count), status);
+        // The warning is in the engine that ran the turn: in a group chat, the member's engine.
+        let member = admission.group.as_ref().and_then(|group| members.get_mut(&group.name));
+        let plugin_warning = member.unwrap_or(&mut engine).take_plugin_warning(messaging::plugin_warning::goes_out(status, &text));
+        drop(members);
+        let preparation = engine.take_summary_preparation();
+        let mut committing_engine = (hosted || admission.loop_occurrence.is_some()).then_some(engine);
         let verdict = if status == "complete" && let Some(config) = &judge_config {
             tokio::select! {
                 biased;
@@ -4338,6 +4341,7 @@ impl Shared {
         let mut payload =
             json!({"text":text,"status":status,"error":error,"partial":status!="complete"});
         mark_delivery(&mut payload, quiet, stream.hold.steered());
+        messaging::plugin_warning::keep(&mut payload, admission.channel.is_some(), plugin_warning);
         if !restricted && let Some(route) = effective_route {
             payload["route"] = json!(route);
         }

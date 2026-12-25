@@ -484,7 +484,8 @@ async fn advance_message(
                         .is_some_and(|(_, kind)| kind == super::ActorKind::Person)
                         && state.policy.room_policy(&work.event.room).is_some_and(|policy| policy.tools))
                 })?;
-                let message = outbound_message(scope, &session.dir, text, tools);
+                let mut message = outbound_message(scope, &session.dir, text, tools);
+                super::plugin_warning::lead(&mut message, &receipt["result"]);
                 if !message.text.trim().is_empty() || !message.attachments.is_empty() {
                     let intent = DeliveryIntent {
                         id: db(store::key("reply", &native_id))?,

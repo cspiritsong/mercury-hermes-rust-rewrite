@@ -3,9 +3,9 @@
 # path. Build with PYO3_PYTHON set to it:  $env:PYO3_PYTHON = ./scripts/python-runtime.ps1
 $ErrorActionPreference = "Stop"
 $release = "20261026"
-$version = "3.13.18"
+$version = "3.14.10"
 $triple = "x86_64-pc-windows-msvc"
-$sha = "7369f7a35f261222a6ac8b3a87c1c88eeebee8af945d85346202591a64038dd3"
+$sha = "c1876a9795d3a94ee49a1499a69cd91e26ca3e2829593f93fa6e4db90d05402b"
 $root = Join-Path (Join-Path $PSScriptRoot "..") "target/python-runtime/$version-$triple"
 $python = Join-Path $root "python/python.exe"
 if (!(Test-Path $python)) {

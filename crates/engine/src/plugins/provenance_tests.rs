@@ -514,3 +514,55 @@ fn a_profile_replaced_while_dependencies_download_never_receives_the_install() {
     assert!(!home.join("plugins/installed.json").exists());
     assert!(!home.join("plugin-data").exists());
 }
+
+/// The packages a Mercury on Python 3.13 left behind, then what a user does about them.
+#[tokio::test]
+async fn packages_of_an_older_python_report_a_reinstall_and_load_after_it() {
+    assert!(python_host().is_some(), "build mercury-python-host first (cargo test --workspace builds it)");
+    let fixture = tempfile::tempdir().unwrap();
+    let root = fixture.path().join("profile");
+    fs::create_dir_all(root.join("plugins")).unwrap();
+    let package = fixture.path().join("plugin-source");
+    fs::create_dir_all(&package).unwrap();
+    fs::write(package.join("plugin.yaml"), "name: tiny\npython_dependencies: [tiny==1.0]\n").unwrap();
+    fs::write(
+        package.join("__init__.py"),
+        "from tiny import VALUE\ndef register(ctx):\n    ctx.register_command('value', lambda raw: VALUE)\n",
+    )
+    .unwrap();
+    let catalog = entry(&"6".repeat(40), "");
+    let source = PluginSource::from_catalog(&catalog).unwrap();
+    policy(&root, &repo_approval(&source, &["tiny==1.0"]));
+    let install = |compiled: bool| {
+        install_checkout(&root, &catalog, &package, None, move |stage, _| {
+            fs::write(stage.join("tiny.py"), "VALUE = 'ready'\n")?;
+            if compiled {
+                fs::write(stage.join("native.cpython-313-x86_64-linux-gnu.so"), "")?;
+                fs::write(stage.join(".mercury-python-abi"), ".cpython-313-x86_64-linux-gnu.so")?;
+            }
+            Ok(())
+        })
+    };
+    let issue = async || {
+        let statuses = PluginRuntime::new(root.clone(), None).inventory().await;
+        statuses.into_iter().find(|status| status.id == "tiny").unwrap()
+    };
+
+    let old = install(true).unwrap();
+    let message = issue().await.issue.expect("the old packages must not load");
+    assert!(message.contains("install it again"), "the reason reaches the Plugins page: {message}");
+
+    // A reinstall that fails (offline, or no wheel for this Python) changes nothing.
+    let failed = install_checkout(&root, &catalog, &package, None, |_, _| anyhow::bail!("no wheel"));
+    assert!(failed.is_err());
+    assert_eq!(installed(&root).unwrap(), vec![old]);
+    assert!(issue().await.issue.is_some_and(|message| message.contains("install it again")));
+
+    // Remove, then install again: what the Plugins page offers.
+    uninstall(&root, "tiny").unwrap();
+    install(false).unwrap();
+    let status = issue().await;
+    assert!(status.issue.is_none(), "{:?}", status.issue);
+    // The command is registered only if the plugin's import of its new package worked.
+    assert_eq!(status.commands.iter().map(|command| command.name.as_str()).collect::<Vec<_>>(), ["value"]);
+}

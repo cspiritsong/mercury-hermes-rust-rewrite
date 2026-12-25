@@ -10,6 +10,7 @@ mod intake;
 pub mod media;
 mod observations;
 mod mutes;
+pub(crate) mod plugin_warning;
 mod policy;
 pub mod prepared_threads;
 mod producer_results;
