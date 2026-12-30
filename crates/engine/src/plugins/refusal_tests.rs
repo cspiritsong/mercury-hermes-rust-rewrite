@@ -11,6 +11,8 @@ use std::{fs, path::{Path, PathBuf}, sync::{Arc, Mutex}};
 mod sdk_load;
 #[path = "sdk_edge_tests.rs"]
 mod sdk_edge;
+#[path = "sdk_run_tests.rs"]
+mod sdk_run;
 
 /// The package that a plugin of the upstream SDK imports.
 const SDK: &str = "hermes_sdk";
