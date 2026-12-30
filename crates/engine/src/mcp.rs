@@ -8,6 +8,8 @@ use std::{collections::BTreeMap, path::{Path, PathBuf}, sync::Arc, time::Duratio
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 
 const MAX_TOOLS: usize = 128;
+/// The longest tool name that a model takes, with the server's prefix.
+const MAX_TOOL_NAME: usize = 64;
 
 #[cfg(test)]
 mod client_tests;
@@ -278,7 +280,9 @@ impl Mcp {
             for tool in tools {
                 let name = tool["name"].as_str().context("MCP tool without name")?;
                 let exposed = format!("{}__{name}", self.prefix);
-                ensure!(!name.is_empty() && exposed.len() <= 64 && name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b,b'_'|b'-')), "MCP tool name cannot be exposed to this model");
+                ensure!(!name.is_empty() && name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b,b'_'|b'-')), "MCP tool name cannot be exposed to this model");
+                // After the check of the letters, so the name is safe to show. A very long one is cut.
+                ensure!(exposed.len() <= MAX_TOOL_NAME, "MCP tool name \"{name:.128}\" is too long: {} characters with its prefix, and the limit is {MAX_TOOL_NAME}", exposed.len());
                 ensure!(tool["inputSchema"].is_object(), "Missing MCP tool input schema");
                 if !self.filter.allows(name) {
                     continue;
@@ -302,7 +306,7 @@ impl Mcp {
             if self.tools.len() == MAX_TOOLS { break; }
             let name = tool["name"].as_str().unwrap_or_default();
             let exposed = format!("{}__{name}", self.prefix);
-            if exposed.len() <= 64 && self.filter.allows(name) {
+            if exposed.len() <= MAX_TOOL_NAME && self.filter.allows(name) {
                 self.tools.entry(exposed).or_insert(tool);
             }
         }
