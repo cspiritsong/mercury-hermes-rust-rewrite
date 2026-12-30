@@ -803,6 +803,9 @@ impl Activation {
         } {
             Ok(started) => started,
             Err(error) => {
+                // The host can have loaded the plugin, so it gets to run its cleanup. A host whose load failed
+                // has run it already and does not run it again.
+                self.run_cleanup(&worker).await;
                 worker.stop_and_wait().await.context("Could not stop a failed Python plugin startup")?;
                 *self.worker.lock().await = None;
                 return Err(error);
@@ -841,6 +844,13 @@ impl Activation {
         Ok(bridge)
     }
 
+    /// The plugin's cleanup, while its code may still run. Three seconds, then the caller stops the host.
+    async fn run_cleanup(&self, worker: &Worker) {
+        if self.allow_unload.load(Ordering::Acquire) {
+            let _ = tokio::time::timeout(Duration::from_secs(3), worker.unload()).await;
+        }
+    }
+
     fn revoke(&self) {
         self.active.store(false, Ordering::Release);
         self.startup_cancel.cancel();
@@ -855,8 +865,8 @@ impl Activation {
         }
         let worker = self.worker.lock().await.clone();
         if let Some(worker) = worker {
-            if self.allow_unload.load(Ordering::Acquire) && self.running.get().is_some_and(Result::is_ok) {
-                let _ = tokio::time::timeout(Duration::from_secs(3), worker.unload()).await;
+            if self.running.get().is_some_and(Result::is_ok) {
+                self.run_cleanup(&worker).await;
             }
             worker.stop_and_wait().await?;
             *self.worker.lock().await = None;
