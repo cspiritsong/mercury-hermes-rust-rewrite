@@ -6,6 +6,7 @@
 //! it). A recorded name that [`parts::OFFERED`] lacks is refused by name. Declarations and messages follow
 //! the upstream SDK (MIT, Copyright (c) 2025 Nous Research, see `LICENSE-UPSTREAM-AGENT`).
 
+mod activation;
 mod parts;
 mod plugin;
 mod reader;
@@ -26,7 +27,9 @@ const PACKAGE: &str = "hermes_sdk";
 const TOOLS: &str = include_str!("sdk/tools.py");
 const SURFACE: &str = include_str!("sdk/surface.json");
 
-const NOT_RUN: &str = "This plugin uses the plugin SDK. Mercury can import the SDK, but it does not run SDK plugins yet.";
+const GUARD_NOT_RUN: &str = "This plugin checks tool calls with the plugin SDK, and Mercury does not run such a check yet.";
+const NOTHING_DECLARED: &str =
+    "This plugin uses the plugin SDK, but it declares nothing that Mercury can run or list.";
 
 /// Sentences about parts that the plugin asked for and did not get. Nothing clears them: the plugin can hide the error
 /// and remember it, and only the plugin knows if its check of tool calls is then weaker.
@@ -97,6 +100,9 @@ fn a_check_asks(py: Python<'_>) -> PyResult<bool> {
 
 /// Keep that the plugin did not get a part, and return the sentence. Only a part of the record has a name here.
 fn miss(py: Python<'_>, part: Option<&str>) -> String {
+    if let Some(part) = part {
+        activation::missed_by_a_check(part);
+    }
     let sentence = part.map_or_else(
         || "This plugin asked for a part of the plugin SDK that Mercury does not offer".into(),
         |part| format!("SDK part {part} is not offered by Mercury"),
@@ -126,7 +132,7 @@ fn asked_for_sdk() -> bool {
 #[pyfunction]
 fn load_fault() -> Option<String> {
     if GUARD_DECLARED.load(Ordering::Relaxed) {
-        return Some(NOT_RUN.into());
+        return Some(GUARD_NOT_RUN.into());
     }
     missed().last.clone()
 }
@@ -153,7 +159,7 @@ fn is_action(answer: &Bound<'_, PyAny>) -> PyResult<bool> {
 // an `AttributeError`, so that a plugin can use `hasattr` and a default.
 create_exception!(mercury_plugin_sdk, RefusedName, PyImportError);
 create_exception!(mercury_plugin_sdk, RefusedMember, PyAttributeError);
-// The module declares an SDK plugin with no part that Mercury can list.
+// The module declares an SDK plugin with no part that Mercury can serve or list.
 create_exception!(mercury_plugin_sdk, NotRun, PyException);
 
 /// The error for a part that Mercury does not offer.
@@ -173,7 +179,8 @@ fn refusal_note(error: &Bound<'_, PyAny>) -> Option<String> {
     if kind.is(RefusedName::type_object(py)) || kind.is(RefusedMember::type_object(py)) {
         return missed().last.clone();
     }
-    kind.is(NotRun::type_object(py)).then(|| NOT_RUN.into())
+    kind.is(NotRun::type_object(py))
+        .then(|| load_fault().unwrap_or_else(|| NOTHING_DECLARED.into()))
 }
 
 /// The public names of the pinned SDK, by module. The package itself has an empty name.
@@ -402,6 +409,7 @@ pub fn install(py: Python<'_>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(is_action, &module)?)?;
     module.add_function(wrap_pyfunction!(refusal_note, &module)?)?;
     module.add_function(wrap_pyfunction!(reader::read_entry, &module)?)?;
+    activation::export(&module)?;
     // A worker process sends these errors to the plugin's process by name.
     module.add("RefusedName", py.get_type::<RefusedName>())?;
     module.add("RefusedMember", py.get_type::<RefusedMember>())?;
