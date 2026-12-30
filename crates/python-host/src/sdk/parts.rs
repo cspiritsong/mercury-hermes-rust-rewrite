@@ -31,7 +31,7 @@ pub const OFFERED: &[(&str, &[&str])] = &[
     ("invocation", &["HookContext", "ToolCall"]),
     ("plugin", &["Plugin", "Subscription"]),
     ("projection", &["Arguments", "Event", "Json"]),
-    ("services", &["Services"]),
+    ("services", &["Services", "SetupContext"]),
     ("snapshots", &["Call", "ToolProposed", "TracedCall"]),
     (
         "tools",
@@ -374,6 +374,19 @@ const RECORDS: &[Record] = &[
         ],
     ),
     record(
+        "services",
+        "SetupContext",
+        &[
+            field("plugin_id", "str"),
+            field("services", "Services"),
+            hidden("_on_unload", "Callable[[Callable[[], None]], object]"),
+            hidden(
+                "_spawn",
+                "Callable[[Coroutine[object, object, object], str | None], None]",
+            ),
+        ],
+    ),
+    record(
         "snapshots",
         "Call",
         &[
@@ -408,6 +421,7 @@ fn library(py: Python<'_>) -> PyResult<&Bound<'_, PyDict>> {
         let names = PyDict::new(py);
         for (module, name) in [
             ("collections.abc", "Callable"),
+            ("collections.abc", "Coroutine"),
             ("collections.abc", "Mapping"),
             ("pathlib", "Path"),
             ("typing", "Generic"),

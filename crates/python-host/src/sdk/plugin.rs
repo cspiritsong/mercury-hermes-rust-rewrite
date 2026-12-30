@@ -9,6 +9,9 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList, PyString, PyTuple};
 use std::sync::atomic::Ordering;
 
+/// The declarations that a plugin keeps in the order of their declaration. Its tools are in `_tools`, by name.
+const LISTS: [&str; 4] = ["_subscriptions", "_commands", "_memory", "_functions"];
+
 fn argument<'py>(arguments: &Bound<'py, PyDict>, name: &str) -> PyResult<Bound<'py, PyAny>> {
     arguments.as_any().get_item(name)
 }
@@ -40,9 +43,8 @@ fn is_name(value: &Bound<'_, PyAny>) -> PyResult<bool> {
 fn start<'py>(arguments: &Bound<'py, PyDict>) -> PyResult<Bound<'py, PyAny>> {
     let (py, plugin) = (arguments.py(), argument(arguments, "self")?);
     plugin.setattr("_tools", PyDict::new(py))?;
-    plugin.setattr("_subscriptions", PyList::empty(py))?;
     plugin.setattr("_setup", py.None())?;
-    for list in ["_commands", "_memory", "_functions"] {
+    for list in LISTS {
         plugin.setattr(list, PyList::empty(py))?;
     }
     Ok(py.None().into_bound(py))
@@ -82,11 +84,11 @@ fn setup<'py>(arguments: &Bound<'py, PyDict>) -> PyResult<Bound<'py, PyAny>> {
     }
     let (name, fields) = parameters(&callback)?;
     let refuse = |problem: &str| Err(PyTypeError::new_err(format!("{name}: setup {problem}")));
-    // `SetupContext` is not offered, so no plugin can name it as the type yet.
     let [context] = fields.as_slice() else {
         return refuse("expects (ctx: SetupContext)");
     };
-    if !is_untyped(context)? {
+    let kind = attribute(plugin.py(), "services", "SetupContext")?;
+    if !is_untyped(context)? && !context.getattr("annotation")?.eq(kind)? {
         return refuse("expects (ctx: SetupContext)");
     }
     if !is_positional(context)? {
@@ -95,6 +97,35 @@ fn setup<'py>(arguments: &Bound<'py, PyDict>) -> PyResult<Bound<'py, PyAny>> {
     plugin.setattr("_setup", &callback)?;
     keep(arguments, "_functions", &callback)?;
     Ok(callback)
+}
+
+/// Copy the declarations of a feature group, as upstream. Only the root plugin owns setup.
+fn include<'py>(arguments: &Bound<'py, PyDict>) -> PyResult<Bound<'py, PyAny>> {
+    let (plugin, group) = (argument(arguments, "self")?, argument(arguments, "group")?);
+    if group.is(&plugin) || !group.getattr("_setup")?.is_none() {
+        return Err(PyValueError::new_err(
+            "Include a separate feature group without setup",
+        ));
+    }
+    let tools = plugin.getattr("_tools")?.cast_into::<PyDict>()?;
+    let added = group.getattr("_tools")?.cast_into::<PyDict>()?;
+    let duplicates = PyList::empty(arguments.py());
+    for name in added.keys() {
+        if tools.contains(&name)? {
+            duplicates.append(name)?;
+        }
+    }
+    if !duplicates.is_empty() {
+        duplicates.sort()?;
+        let message = format!("Duplicate tools: {duplicates}");
+        return Err(PyValueError::new_err(message));
+    }
+    tools.update(added.as_mapping())?;
+    for list in LISTS {
+        let part = group.getattr(list)?;
+        plugin.getattr(list)?.call_method1("extend", (part,))?;
+    }
+    Ok(arguments.py().None().into_bound(arguments.py()))
 }
 
 /// What `Plugin.tool(...)` and `Plugin.on(...)` return: it declares a function and gives it back.
@@ -294,8 +325,14 @@ fn command_decorator() -> String {
 pub fn class<'py>(scope: &Bound<'py, PyDict>) -> PyResult<Bound<'py, PyAny>> {
     let own = || field("self", "");
     let available = "Callable[[], bool] | Callable[[Services], bool] | None";
-    let methods: [(&str, Vec<Field>, &str, Run); 5] = [
+    let methods: [(&str, Vec<Field>, &str, Run); 6] = [
         ("__init__", vec![own()], "None", start),
+        (
+            "include",
+            vec![own(), field("group", "'Plugin'")],
+            "None",
+            include,
+        ),
         ("setup", vec![own(), field("fn", "_Setup")], "_Setup", setup),
         (
             "tool",
