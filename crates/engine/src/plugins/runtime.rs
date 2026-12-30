@@ -1031,6 +1031,33 @@ mod tests {
         assert!(slot.open(&runtime).await.is_err());
     }
 
+    /// The host gets no request to unload: it answers after that, and the cleanup of the plugin did not run.
+    #[tokio::test]
+    async fn a_cleanup_that_is_not_allowed_is_not_asked_for() {
+        let home = tempdir().unwrap();
+        let (plugin, mark) = (home.path().join("kit"), home.path().join("mark"));
+        fs::create_dir(&plugin).unwrap();
+        let code = format!("def end(): open({mark:?}, 'w').close()\ndef register(ctx): ctx.on_unload(end)\n");
+        fs::write(plugin.join("__init__.py"), code).unwrap();
+        let host = python_host().expect("build mercury-python-host first (cargo test --workspace builds it)");
+        let worker = Worker::start(Stdio {
+            command: host.to_string_lossy().into_owned(),
+            args: vec!["serve".into(), plugin.to_string_lossy().into_owned()],
+            env: vec![],
+            cwd: home.path().into(),
+            inherit: crate::environment::Inherit::Plugin,
+        }, home.path().into(), None, None).unwrap();
+        let slot = activation("kit");
+        slot.allow_unload.store(false, Ordering::Release);
+        slot.run_cleanup(&worker).await;
+        worker.request("ping", json!({})).await.expect("the host was asked to unload");
+        assert!(!mark.exists(), "the cleanup ran");
+        slot.allow_unload.store(true, Ordering::Release);
+        slot.run_cleanup(&worker).await;
+        assert!(mark.exists(), "the cleanup did not run");
+        worker.stop_and_wait().await.unwrap();
+    }
+
     #[tokio::test]
     async fn close_waits_for_a_retirement_already_in_progress() {
         let home = tempdir().unwrap();
