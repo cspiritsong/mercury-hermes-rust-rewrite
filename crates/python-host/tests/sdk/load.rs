@@ -1,5 +1,6 @@
-//! What the host does with a plugin that declares its parts on an SDK `Plugin`: it lists the parts that it recognises,
-//! runs none of them, and refuses each other part by name. A module with its own `register` keeps it.
+//! What the host does with a plugin that declares its parts on an SDK `Plugin`: it serves its tools (see `run.rs`),
+//! lists the other parts that it recognises and runs none of them, and refuses each other part by name. A module with
+//! its own `register` keeps it.
 use super::{GUARD_OFF, HOOK, request, talk};
 use serde_json::{Value, json};
 
@@ -32,7 +33,8 @@ from SDK.hooks import tool
 @plugin.on(tool.before_call)
 def guard(ctx, event): ran()
 ";
-const NOT_RUN: &str = "RuntimeError: This plugin uses the plugin SDK. Mercury can import the SDK, but it does not run SDK plugins yet.";
+const NOT_RUN: &str = "RuntimeError: This plugin checks tool calls with the plugin SDK, and Mercury does not run such a check yet.";
+const NOTHING: &str = "RuntimeError: This plugin uses the plugin SDK, but it declares nothing that Mercury can run or list.";
 
 /// Load a plugin with a profile. Returns its replies to `tools/list`, `describe`, a call of the tool `act` and two
 /// openings of its memory. No code of a declared part may run in that time.
@@ -89,11 +91,31 @@ fn a_plugin_with_a_cli_command_is_on_and_lists_it() {
     lists(&format!("{START}{COMMAND}"), &["sdk:cli_command"]);
 }
 
+/// The plugin is on. It serves one tool, which returns its argument, and it lists exactly these parts as not
+/// supported.
+fn serves(plugin: &str, tool: &str, parts: &[&str]) {
+    let [tools, described, called, ..] = load(plugin);
+    assert_eq!(
+        tools["result"]["tools"][0]["name"], tool,
+        "{plugin}: {tools}"
+    );
+    let described = &described["result"];
+    assert_eq!(described["unsupported"], json!(parts), "{plugin}");
+    let contributions = json!([{"kind": "tool", "key": tool}]);
+    assert_eq!(described["contributions"], contributions, "{plugin}");
+    if tool == "act" {
+        let text = &called["result"]["content"][0]["text"];
+        assert_eq!(*text, "x", "{plugin}: {called}");
+    }
+}
+
+/// The function of the served tool leaves no mark, so `load` still sees that no other part ran.
 #[test]
-fn a_plugin_with_a_tool_is_on_and_lists_it() {
-    lists(&format!("{START}{TOOL}"), &["sdk:tool"]);
-    let all = ["sdk:cli_command", "sdk:memory", "sdk:tool"];
-    lists(&format!("{START}{TOOL}{MEMORY}{COMMAND}"), &all);
+fn a_plugin_with_a_tool_is_on_and_serves_it() {
+    let tool = TOOL.replace("    ran()\n", "");
+    serves(&format!("{START}{tool}"), "act", &[]);
+    let listed = ["sdk:cli_command", "sdk:memory"];
+    serves(&format!("{START}{tool}{MEMORY}{COMMAND}"), "act", &listed);
 }
 
 #[test]
@@ -203,12 +225,10 @@ def register(ctx):
 /// A declared function can have the name `register`. It is a part of the plugin and no entry of the module.
 #[test]
 fn a_declared_function_with_the_name_register_is_no_entry() {
-    for part in [
-        SETUP.replace("ready", "register") + TOOL,
-        TOOL.replace("act(", "register("),
-    ] {
-        lists(&format!("{START}{part}"), &["sdk:tool"]);
-    }
+    let setup = SETUP.replace("ready", "register") + TOOL;
+    lists(&format!("{START}{setup}"), &["sdk:tool"]);
+    let tool = TOOL.replace("act(", "register(");
+    serves(&format!("{START}{tool}"), "register", &[]);
 }
 
 /// The availability check of a tool is a part too. The SDK keeps a check with no parameter in a wrapper, and a decorator
@@ -216,12 +236,15 @@ fn a_declared_function_with_the_name_register_is_no_entry() {
 #[test]
 fn an_availability_check_with_the_name_register_is_no_entry() {
     for check in [
-        "def register(services): ran()\navailable = register",
-        "def register(): ran()\navailable = register",
-        "from functools import wraps\ndef register(services): ran()\n@wraps(register)\ndef available(services): ran()",
+        "def register(services): return True\navailable = register",
+        "def register(): return True\navailable = register",
+        "from functools import wraps\ndef register(services): return True\n\
+         @wraps(register)\ndef available(services): return True",
     ] {
-        let tool = TOOL.replace("@plugin.tool", "@plugin.tool(available=available)");
-        lists(&format!("{START}{check}{tool}"), &["sdk:tool"]);
+        let tool = TOOL
+            .replace("@plugin.tool", "@plugin.tool(available=available)")
+            .replace("    ran()\n", "");
+        serves(&format!("{START}{check}{tool}"), "act", &[]);
     }
 }
 
@@ -246,10 +269,12 @@ def register(ctx): ctx.register_tool('act', 'kit', {}, lambda args, **_: 'own ' 
     }
 }
 
-/// With no part to list, the plugin would look ready and do nothing. So it stays off, whatever the function is called.
+/// With nothing to run or to list, the plugin would look ready and do nothing. So it stays off, whatever the function is
+/// called. When it only declares a guard, the reason names the guard.
 #[test]
 fn a_plugin_with_only_a_setup_function_stays_off() {
     for parts in ["", SETUP, &SETUP.replace("ready", "register")] {
-        refuses(&format!("{START}{parts}"), NOT_RUN);
+        refuses(&format!("{START}{parts}"), NOTHING);
     }
+    refuses(&format!("{START}{GUARD}"), NOT_RUN);
 }

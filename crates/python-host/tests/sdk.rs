@@ -6,6 +6,8 @@ use std::process::{Command, Stdio};
 
 #[path = "sdk/load.rs"]
 mod load;
+#[path = "sdk/run.rs"]
+mod run;
 
 /// The package that a plugin imports. The Python fixtures name it `SDK`.
 const SDK: &str = "hermes_sdk";
@@ -472,7 +474,7 @@ answer({
 
 #[test]
 fn a_plugin_that_only_declares_an_sdk_plugin_says_what_is_missing() {
-    let expected = "This plugin uses the plugin SDK. Mercury can import the SDK, but it does not run SDK plugins yet.";
+    let expected = "This plugin checks tool calls with the plugin SDK, and Mercury does not run such a check yet.";
     assert_eq!(reason(PLUGIN), expected);
     // Another module without `register`, also one with a `plugin` of its own, keeps the earlier message.
     for other in [
@@ -835,7 +837,7 @@ fn a_failed_load_that_saw_a_guard_says_so() {
     let list = request(1, "tools/list", json!({}));
     let guard = "    ctx.register_hook('pre_tool_call', lambda **_: None)\n";
     let declared = "from SDK import Plugin\nfrom SDK.hooks import tool\nkit = Plugin()\n";
-    let not_run = "This plugin uses the plugin SDK. Mercury can import the SDK, but it does not run SDK plugins yet.";
+    let not_run = "This plugin checks tool calls with the plugin SDK, and Mercury does not run such a check yet.";
     let missed = "SDK part CliResult is not offered by Mercury";
     let failed = "Plugin activation failed: ValueError";
     for (code, saw, reason) in [
