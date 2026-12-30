@@ -1073,7 +1073,7 @@ mod tests {
             let runtime = runtime.clone();
             tokio::spawn(async move { runtime.unload().await })
         };
-        started.notified().await;
+        timeout(Duration::from_secs(10), started.notified()).await.expect("the retirement does not unload the plugin");
         let closing = {
             let runtime = runtime.clone();
             tokio::spawn(async move { runtime.close().await })
