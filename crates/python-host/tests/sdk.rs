@@ -4,6 +4,8 @@ use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+#[path = "sdk/declare.rs"]
+mod declare;
 #[path = "sdk/load.rs"]
 mod load;
 #[path = "sdk/run.rs"]
@@ -20,7 +22,7 @@ const PIN: &str = "ce0bcaefec7fa86ccf41bdda627aa5f2328a6493";
 const OFFERED: &str = "API_VERSION actions.RequestApproval actions.ToolBlock commands.CliArgument commands.CliContext hooks.Hook hooks.tool \
     ids.ApiRequestId ids.ConversationId ids.SessionId ids.TaskId ids.ToolCallId ids.TurnId \
     invocation.HookContext invocation.ToolCall plugin.Plugin plugin.Subscription \
-    projection.Arguments projection.Event projection.Json services.Services \
+    projection.Arguments projection.Event projection.Json services.Services services.SetupContext \
     snapshots.Call snapshots.ToolProposed snapshots.TracedCall \
     tools.ArgumentError tools.Tool tools.ToolError tools.ToolParams tools.availability_check \
     tools.declaration tools.declare_tool tools.parameters";
