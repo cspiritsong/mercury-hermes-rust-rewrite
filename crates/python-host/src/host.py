@@ -16,7 +16,8 @@ import types
 from contextlib import nullcontext, suppress
 from enum import Enum
 from importlib.machinery import EXTENSION_SUFFIXES
-from mercury_plugin_sdk import ToolCheck, asked_for_sdk, check_fault, enter_check, is_action, load_fault, read_entry, refusal_note
+from mercury_plugin_sdk import (ToolCheck, ToolHandler, asked_for_sdk, check_fault, enter_check, is_action, load_fault,
+                                read_entry, refusal_note, start_tools)
 from mercury_registration_compat import ProviderReplay, RegistrationBoundary
 
 # The protocol owns stdout; anything a plugin prints goes to stderr.
@@ -137,6 +138,10 @@ class _Running:
                     loop.call_soon_threadsafe(task.cancel)
                 except RuntimeError:
                     pass  # It has just finished.
+
+    def interrupted(self):
+        """Whether the caller asked the call to stop. A function that blocks can ask."""
+        return self._cancelled
 
 
 def dumps(value):
@@ -357,10 +362,13 @@ class PluginHost(RegistrationBoundary):
         self._module = f"hermes_plugins.{module_name}"
         with self._refusal_diagnostics():
             try:
-                self._register, parts = read_entry(load(plugin_dir, module_name))
+                self._register, plugin, parts = read_entry(load(plugin_dir, module_name))
                 self._unsupported.update(parts)
                 if self._register is not None:
                     call(self._register, (self,), {})
+                # No more code of a plugin with a guard or a missed part runs. `start` then refuses it.
+                elif plugin is not None and load_fault() is None:
+                    start_tools(self, plugin)
             except BaseException as exc:
                 provided = self._compat.provided() if self._compat is not None else []
                 raise RuntimeError(failure_note(exc, provided, self._registrar_note(exc))) from exc
@@ -522,9 +530,14 @@ class PluginHost(RegistrationBoundary):
         if entry is None or not self._tool_available(entry):
             raise ValueError(f"Unknown tool: {name}")
         try:
-            with self._scope(params.get("context", {})):
-                kwargs = {"task_id": params["task_id"]} if "task_id" in params else {}
-                text = dumps(call(entry[1], (params.get("arguments", {}),), kwargs, running))
+            context, handler = params.get("context", {}), entry[1]
+            with self._scope(context):
+                if isinstance(handler, ToolHandler):
+                    text = handler(params.get("arguments", {}), context.get("session_id") or "",
+                                   params.get("task_id"), running.interrupted if running is not None else bool)
+                else:
+                    kwargs = {"task_id": params["task_id"]} if "task_id" in params else {}
+                    text = dumps(call(handler, (params.get("arguments", {}),), kwargs, running))
             try:
                 decoded = json.loads(text)
             except ValueError:

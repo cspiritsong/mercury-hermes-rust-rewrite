@@ -803,6 +803,9 @@ impl Activation {
         } {
             Ok(started) => started,
             Err(error) => {
+                // The host can have loaded the plugin, so it gets to run its cleanup. A host whose load failed
+                // has run it already and does not run it again.
+                self.run_cleanup(&worker).await;
                 worker.stop_and_wait().await.context("Could not stop a failed Python plugin startup")?;
                 *self.worker.lock().await = None;
                 return Err(error);
@@ -841,6 +844,13 @@ impl Activation {
         Ok(bridge)
     }
 
+    /// The plugin's cleanup, while its code may still run. Three seconds, then the caller stops the host.
+    async fn run_cleanup(&self, worker: &Worker) {
+        if self.allow_unload.load(Ordering::Acquire) {
+            let _ = tokio::time::timeout(Duration::from_secs(3), worker.unload()).await;
+        }
+    }
+
     fn revoke(&self) {
         self.active.store(false, Ordering::Release);
         self.startup_cancel.cancel();
@@ -855,8 +865,8 @@ impl Activation {
         }
         let worker = self.worker.lock().await.clone();
         if let Some(worker) = worker {
-            if self.allow_unload.load(Ordering::Acquire) && self.running.get().is_some_and(Result::is_ok) {
-                let _ = tokio::time::timeout(Duration::from_secs(3), worker.unload()).await;
+            if self.running.get().is_some_and(Result::is_ok) {
+                self.run_cleanup(&worker).await;
             }
             worker.stop_and_wait().await?;
             *self.worker.lock().await = None;
@@ -1021,6 +1031,33 @@ mod tests {
         assert!(slot.open(&runtime).await.is_err());
     }
 
+    /// The host gets no request to unload: it answers after that, and the cleanup of the plugin did not run.
+    #[tokio::test]
+    async fn a_cleanup_that_is_not_allowed_is_not_asked_for() {
+        let home = tempdir().unwrap();
+        let (plugin, mark) = (home.path().join("kit"), home.path().join("mark"));
+        fs::create_dir(&plugin).unwrap();
+        let code = format!("def end(): open({mark:?}, 'w').close()\ndef register(ctx): ctx.on_unload(end)\n");
+        fs::write(plugin.join("__init__.py"), code).unwrap();
+        let host = python_host().expect("build mercury-python-host first (cargo test --workspace builds it)");
+        let worker = Worker::start(Stdio {
+            command: host.to_string_lossy().into_owned(),
+            args: vec!["serve".into(), plugin.to_string_lossy().into_owned()],
+            env: vec![],
+            cwd: home.path().into(),
+            inherit: crate::environment::Inherit::Plugin,
+        }, home.path().into(), None, None).unwrap();
+        let slot = activation("kit");
+        slot.allow_unload.store(false, Ordering::Release);
+        slot.run_cleanup(&worker).await;
+        worker.request("ping", json!({})).await.expect("the host was asked to unload");
+        assert!(!mark.exists(), "the cleanup ran");
+        slot.allow_unload.store(true, Ordering::Release);
+        slot.run_cleanup(&worker).await;
+        assert!(mark.exists(), "the cleanup did not run");
+        worker.stop_and_wait().await.unwrap();
+    }
+
     #[tokio::test]
     async fn close_waits_for_a_retirement_already_in_progress() {
         let home = tempdir().unwrap();
@@ -1036,7 +1073,7 @@ mod tests {
             let runtime = runtime.clone();
             tokio::spawn(async move { runtime.unload().await })
         };
-        started.notified().await;
+        timeout(Duration::from_secs(10), started.notified()).await.expect("the retirement does not unload the plugin");
         let closing = {
             let runtime = runtime.clone();
             tokio::spawn(async move { runtime.close().await })

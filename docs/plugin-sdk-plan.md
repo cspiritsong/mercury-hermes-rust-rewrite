@@ -230,8 +230,9 @@ Caution: a legacy guard plugin that runs through the bridge today will stop. Thi
 
 | Part | Item | Host | Desktop/dashboard | State |
 |---|---|---|---|---|
-| Load an unchanged SDK plugin | B2b, C1 | partly: a plugin that declares only tools, CLI commands or a memory factory loads, and none of them runs. A plugin with a hook, middleware or another part stays off | shows the list | C2 runs tools, F1 runs guards |
-| Tool, setup, cleanup, cancellation | C2 | not started | not started | open |
+| Load an unchanged SDK plugin | B2b, C1 | partly: a plugin that declares only tools, CLI commands or a memory factory loads. Its tools run when it has no setup function. A plugin with a hook, middleware or another part stays off | shows the list | F1 runs guards |
+| Tool, `include`, `available`, cancellation | C2, first PR | works for a plugin with no guard and no setup function | in the plugin's status, the window is not tested | tested on Linux |
+| Setup, cleanup, `spawn` | C2, second PR | not started: a plugin with a setup function lists its tools and serves none | not started | open |
 | Guard (`tool.before_call`) | F1 | not started | not started | open |
 | Disable the affected plugin’s tools when its guard cannot load | C4 | bridge refusal and chat warning | not started | legacy host follow-up open |
 | State, settings and secrets read | C3 | not started | not started | open |
@@ -348,13 +349,14 @@ Each owner is open, unless the card shows a claim.
 
 - **Result:** `Plugin.tool`, `include`, `setup`, cleanup, `spawn`, `ToolCall`, `ToolError` and `available` work. A `Services` member that is not ready gives a clear error.
 - **Needs first:** C1.
-- **Facts:** cancel reaches only awaitables (`py/host.py:104-126`), and SDK tools are synchronous. `requires_env` hides a tool today (`:470-477`), but only describes it in the SDK (`nous:hermes_sdk/plugin.py:566-569`).
+- **Split:** two pull requests. The first one runs tools: `Plugin.tool`, `include`, `ToolCall`, `ToolError`, `available`, cancellation and the message for a long name. The second one runs `setup`, cleanup and `spawn`, and gives the error of a `Services` member. Until then, a plugin with a setup function serves no tool.
+- **Facts:** cancel stops only awaitables, and SDK tools are synchronous, so an SDK tool reads `ctx.interrupted`. `requires_env` hides a tool of a `register(ctx)` plugin, but only describes it in the SDK (`nous:hermes_sdk/plugin.py:566-569`).
 - **Done when (red on base):**
   - A test installs a local plugin through `install_checkout` (`eng/plugins.rs:438-446`), and the tool runs.
   - Bad arguments give a tool error, and the function does not run.
   - A cancelled call shows `interrupted`.
   - Cleanup runs one time on unload, also after a `setup` failure.
-  - A tool name that is too long gives a message with the limit (`eng/mcp.rs:279-281`).
+  - A tool name that is too long gives a message with the limit.
 
 ### F1. The guard: `tool.before_call`
 

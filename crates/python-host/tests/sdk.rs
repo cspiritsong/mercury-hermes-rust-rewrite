@@ -4,8 +4,12 @@ use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+#[path = "sdk/declare.rs"]
+mod declare;
 #[path = "sdk/load.rs"]
 mod load;
+#[path = "sdk/run.rs"]
+mod run;
 
 /// The package that a plugin imports. The Python fixtures name it `SDK`.
 const SDK: &str = "hermes_sdk";
@@ -18,7 +22,7 @@ const PIN: &str = "ce0bcaefec7fa86ccf41bdda627aa5f2328a6493";
 const OFFERED: &str = "API_VERSION actions.RequestApproval actions.ToolBlock commands.CliArgument commands.CliContext hooks.Hook hooks.tool \
     ids.ApiRequestId ids.ConversationId ids.SessionId ids.TaskId ids.ToolCallId ids.TurnId \
     invocation.HookContext invocation.ToolCall plugin.Plugin plugin.Subscription \
-    projection.Arguments projection.Event projection.Json services.Services \
+    projection.Arguments projection.Event projection.Json services.Services services.SetupContext \
     snapshots.Call snapshots.ToolProposed snapshots.TracedCall \
     tools.ArgumentError tools.Tool tools.ToolError tools.ToolParams tools.availability_check \
     tools.declaration tools.declare_tool tools.parameters";
@@ -472,7 +476,7 @@ answer({
 
 #[test]
 fn a_plugin_that_only_declares_an_sdk_plugin_says_what_is_missing() {
-    let expected = "This plugin uses the plugin SDK. Mercury can import the SDK, but it does not run SDK plugins yet.";
+    let expected = "This plugin checks tool calls with the plugin SDK, and Mercury does not run such a check yet.";
     assert_eq!(reason(PLUGIN), expected);
     // Another module without `register`, also one with a `plugin` of its own, keeps the earlier message.
     for other in [
@@ -835,7 +839,7 @@ fn a_failed_load_that_saw_a_guard_says_so() {
     let list = request(1, "tools/list", json!({}));
     let guard = "    ctx.register_hook('pre_tool_call', lambda **_: None)\n";
     let declared = "from SDK import Plugin\nfrom SDK.hooks import tool\nkit = Plugin()\n";
-    let not_run = "This plugin uses the plugin SDK. Mercury can import the SDK, but it does not run SDK plugins yet.";
+    let not_run = "This plugin checks tool calls with the plugin SDK, and Mercury does not run such a check yet.";
     let missed = "SDK part CliResult is not offered by Mercury";
     let failed = "Plugin activation failed: ValueError";
     for (code, saw, reason) in [
