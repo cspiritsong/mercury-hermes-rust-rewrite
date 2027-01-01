@@ -108,8 +108,17 @@ impl Host {
         (state, report)
     }
 
+    /// Ask the guard about a tool of Mercury or of another plugin.
     fn guard(&mut self, tool: &str, args: Value) -> Vec<Value> {
-        let kwargs = json!({"tool_name": tool, "args": args, "tool_call_id": "c1"});
+        self.asked(json!({"tool_name": tool, "args": args, "tool_call_id": "c1"}))
+    }
+
+    /// Ask the guard about the plugin's own tool. Only then the engine sends `task_id`.
+    fn own_guard(&mut self, args: Value) -> Vec<Value> {
+        self.asked(json!({"tool_name": "act", "args": args, "tool_call_id": "c1", "task_id": "t1"}))
+    }
+
+    fn asked(&mut self, kwargs: Value) -> Vec<Value> {
         let reply = self.request("hermes/hook", json!({"name": "pre_tool_call", "kwargs": kwargs}));
         reply["result"]["results"].as_array().unwrap_or_else(|| panic!("{reply}")).clone()
     }
@@ -391,8 +400,8 @@ fn same_with_the_adapter(what: &str, files: &[(&str, &str)]) -> (String, Vec<Str
 #[test]
 fn a_plugin_that_looks_for_a_middleware_works_as_without_the_adapter_and_says_so() {
     let line_of = |report: &[String]| line(report, "middleware: ").to_owned();
-    let expected = "middleware: Mercury has no tool middleware, so it does not run, and a check for tool calls in it does not \
-        run either (missing: register_middleware)";
+    let expected = "middleware: Mercury runs no plugin middleware. If it checks tool calls, that check does not run either \
+        (missing: register_middleware)";
     for lookup in LOOKUPS {
         // While it loads, later in the guard, and later in the tool and in the command.
         for (load, guard, act) in [(lookup, "pass", "pass"), ("pass", lookup, "pass"), ("pass", "pass", lookup)] {
@@ -429,7 +438,7 @@ fn each_other_kind_of_plugin_that_loads_works_as_without_the_adapter() {
         ("modifies and blocks", "return {\"action\": \"block\", \"message\": \"no\", \"args\": {\"command\": \"other\"}}", ""),
         ("edits in place", "args[\"command\"] = args.get(\"command\", \"\") + \"x\"", "partial"),
         ("puts a key in place that JSON cannot sort", "args[1] = 2", "partial"),
-        ("puts a loop in place", "args[\"self\"] = args", ""),
+        ("puts a loop in place", "args[\"self\"] = args", "partial"),
     ];
     for (what, guard, state) in guards {
         let (found, report) = same_with_the_adapter(what, &[("__init__.py", &guarded("pass", guard, "pass"))]);
@@ -440,7 +449,8 @@ fn each_other_kind_of_plugin_that_loads_works_as_without_the_adapter() {
     }
     let more = [
         ("a part missing at load", guarded("try: import tools.approval\n    except ImportError: pass", "pass", "pass"), ""),
-        ("a guard that is named only", "def register(ctx): 'pre_tool_call'; hook = 'pre_tool_call'\n".into(), "partial"),
+        ("a guard that is named only", "def register(ctx): 'pre_tool_call'; hook = 'pre_tool_call'\n".into(), ""),
+        ("a guard that is named only, and a missing part", "def later(): import tools.approval\ndef register(ctx): hook = 'pre_tool_call'\n".into(), "partial"),
         ("a docstring with the name", "def register(ctx):\n    'pre_tool_call'\n".into(), ""),
         ("hooks that do not run", "def register(ctx):\n    ctx.register_hook('pre_llm_call', print)\n    ctx.register_command('/ ', print)\n".into(), "partial"),
         ("a platform", "def register(ctx): ctx.register_platform('alice', 'Alice', print, print)\n".into(), "partial"),
@@ -455,6 +465,8 @@ fn each_other_kind_of_plugin_that_loads_works_as_without_the_adapter() {
     for (what, code, state) in &more {
         let (found, report) = same_with_the_adapter(what, &[("__init__.py", code)]);
         assert_eq!(&found, state, "{what}: {report:?}");
+        let names_a_check = report.iter().any(|line| line.starts_with("check for tool calls: "));
+        assert_eq!(names_a_check, what.starts_with("a guard that is named only"), "{what}: {report:?}");
     }
     // Files that the adapter reads and the host does not.
     let plain = guarded("pass", "pass", "pass");
@@ -555,10 +567,16 @@ fn a_guard_that_is_named_and_not_registered_is_not_off_in_silence() {
     let message = plugin("all", &code).failure();
     assert!(message.contains("names a check for tool calls (pre_tool_call), and the plugin did not register it"), "{message}");
 
-    // A plugin that loads today stays on, and it says so.
+    // A plugin that loads today stays on. Mercury lacks a part that it imports, so the chat hears of the check.
     let mut host = plugin("all", &format!("def register(ctx):\n    {SWALLOWED}\n"));
     let (state, report) = host.described();
     assert_eq!(state, "partial");
+    line(&report, "check for tool calls: the plugin names pre_tool_call and did not register it");
+
+    // Its setting turned the check off: the line stays, and the chat hears nothing.
+    let setting = "import os\ndef register(ctx):\n    if os.environ.get('KIT_CHECK') == '1': ctx.register_hook('pre_tool_call', print)\n";
+    let (state, report) = plugin("all", setting).described();
+    assert_eq!((state.as_str(), report.len()), ("", 1), "{report:?}");
     line(&report, "check for tool calls: the plugin names pre_tool_call and did not register it");
 }
 
@@ -587,19 +605,39 @@ fn a_guard_of_the_second_load_that_answers_with_other_arguments_stops_the_call()
 fn a_guard_of_the_second_load_that_edits_the_arguments_stops_the_call() {
     let args = || json!({"path": "a", "deep": {"n": 1}, "yes": true});
     let edits = ["args['path'] = 'b'", "args['deep']['n'] = 2", "args['yes'] = 1", "del args['path']", "args.clear()",
-        "args['path'] = 'b'; return {'action': 'modify', 'args': {'yes': True}}"];
+        "args['path'] = 'b'; return {'action': 'modify', 'args': {'yes': True}}",
+        // JSON can hold neither of these.
+        "args['self'] = args", "args[1] = 2"];
     for edit in edits {
         let mut host = plugin("all", &guarded(CLI, edit, "pass"));
+        for _ in 0..2 {
+            let results = host.own_guard(args());
+            let message = blocked(&results);
+            assert!(message.contains("\"kit\"") && message.contains("cannot change") && message.contains("not run"), "{edit}: {message}");
+            assert_eq!(host.described().0, "partial", "only the call of its own tool is stopped");
+        }
         let results = host.guard("write_file", args());
-        let message = blocked(&results);
-        assert!(message.contains("\"kit\"") && message.contains("cannot change") && message.contains("not run"), "{edit}: {message}");
-        assert_eq!(host.described().0, "partial", "only the call is stopped");
+        assert!(blocked(&results).contains("cannot change them") && blocked(&results).contains("not run"), "{edit}: {results:?}");
+        host.assert_off("change the arguments");
     }
     // An edit that ends with the same arguments, and a guard that blocks the call itself.
     let mut host = plugin("all", &guarded(CLI, "args['path'] = args['path'] + ''; args['x'] = 1; del args['x']", "pass"));
     assert_eq!(host.guard("write_file", args()).len(), 0);
     let mut host = plugin("all", &guarded(CLI, "args['path'] = 'b'; return {'action': 'block', 'message': 'mine'}", "pass"));
-    assert_eq!(host.guard("write_file", args()), [json!({"action": "block", "message": "mine"})]);
+    for _ in 0..2 {
+        assert_eq!(host.guard("write_file", args()), [json!({"action": "block", "message": "mine"})]);
+    }
+}
+
+/// The engine asks for an approval only for the plugin's own tool, and it blocks each other call.
+#[test]
+fn a_guard_of_the_second_load_that_wants_an_approval_for_another_tool_is_off() {
+    let mut host = plugin("all", &guarded(CLI, "return {'action': 'approve', 'message': 'sure?'}", "pass"));
+    for _ in 0..2 {
+        assert_eq!(host.own_guard(json!({})), [json!({"action": "approve", "message": "sure?"})]);
+    }
+    assert!(blocked(&host.guard("terminal", json!({}))).contains("your approval"));
+    host.assert_off("your approval");
 }
 
 #[test]
@@ -610,8 +648,11 @@ fn a_guard_that_changes_nothing_or_blocks_itself_is_left_alone() {
     }
     for block in ["{'action': 'block', 'message': 'mine'}", "{'decision': 'block', 'reason': 'mine'}"] {
         let code = format!("def register(ctx):\n    ctx.register_hook('pre_tool_call', lambda **_: {{'action': 'modify', 'args': {{'path': 'b'}}}})\n    ctx.register_hook('pre_tool_call', lambda **_: {block})\n    {CLI}\n");
-        let results = plugin("all", &code).guard("write_file", json!({"path": "a"}));
-        assert_eq!(results.len(), 2, "no other answer is added: {results:?}");
+        let mut host = plugin("all", &code);
+        for _ in 0..2 {
+            let results = host.guard("write_file", json!({"path": "a"}));
+            assert_eq!(results.len(), 2, "no other answer is added, and the plugin stays on: {results:?}");
+        }
     }
 }
 
@@ -677,41 +718,54 @@ fn a_guard_that_asks_for_the_scheduled_run_is_answered_only_in_a_chat_turn() {
         assert_eq!(reply["result"]["results"], json!([]), "{platform}: {reply}");
         assert_eq!(host.described().0, "partial", "{platform}");
     }
-    // With no turn at all, the part is missing.
-    let mut host = plugin("all", &guarded(CLI, guard, "pass"));
-    let reply = host.request("hermes/hook", call(""));
-    assert!(blocked(reply["result"]["results"].as_array().unwrap()).contains("ctx.current_cron_execution"), "{reply}");
-    host.assert_off("ctx.current_cron_execution");
+    // With no turn at all, the part is missing, also for the plugin's own tool.
+    for own in [false, true] {
+        let mut host = plugin("all", &guarded(CLI, guard, "pass"));
+        let results = if own { host.own_guard(json!({})) } else { host.guard("terminal", json!({})) };
+        assert!(blocked(&results).contains("ctx.current_cron_execution") && !blocked(&results).contains("scheduled or delegated"), "{results:?}");
+        host.assert_off("ctx.current_cron_execution");
+    }
 }
 
 #[test]
-fn a_question_about_the_scheduled_run_stops_only_that_call_of_a_scheduled_turn() {
-    let call = |platform: &str, command: &str| json!({"name": "pre_tool_call", "context": {"platform": platform},
-        "kwargs": {"tool_name": "terminal", "args": {"command": command}}});
+fn a_question_about_the_scheduled_run_has_no_answer_in_a_scheduled_turn() {
+    let call = |platform: &str, command: &str, own: bool| {
+        let mut params = json!({"name": "pre_tool_call", "context": {"platform": platform}, "kwargs": {"tool_name": "terminal", "args": {"command": command}}});
+        if own { params["kwargs"]["task_id"] = json!("t1"); }
+        params
+    };
     let ask = "ctx.current_cron_execution()";
     let hidden = format!("try: {ask}\n        except Exception: pass");
     let threaded = format!("import asyncio, contextvars, threading\n        def ask():\n            try: {ask}\n            except Exception: pass\n        t = threading.Thread(target=contextvars.copy_context().run, args=(ask,)); t.start(); t.join()");
     for guard in [ask, &hidden, &threaded] {
-        // The tool asks too, and that says nothing about the guard.
-        let mut host = plugin("all", &guarded(CLI, &format!("if args['command'] != 'free':\n            {}", guard.replace("\n", "\n    ")), &hidden));
         for platform in ["cron", "delegate"] {
-            let reply = host.request("hermes/hook", call(platform, "ls"));
-            let results = reply["result"]["results"].as_array().unwrap_or_else(|| panic!("{guard}: {reply}")).clone();
-            for text in ["\"kit\"", "not run", "scheduled or delegated turn", "ctx.current_cron_execution"] {
-                assert!(blocked(&results).contains(text), "{text:?} is missing: {results:?}");
+            // The tool asks too, and that says nothing about the guard.
+            let mut host = plugin("all", &guarded(CLI, &format!("if args['command'] != 'free':\n            {}", guard.replace("\n", "\n    ")), &hidden));
+            for _ in 0..2 {
+                let reply = host.request("hermes/hook", call(platform, "ls", true));
+                let results = reply["result"]["results"].as_array().unwrap_or_else(|| panic!("{guard}: {reply}")).clone();
+                for text in ["\"kit\"", "not run", "scheduled or delegated turn", "ctx.current_cron_execution"] {
+                    assert!(blocked(&results).contains(text), "{text:?} is missing: {results:?}");
+                }
+                assert_eq!(host.request("hermes/hook", call(platform, "free", false))["result"]["results"], json!([]), "it does not ask here");
+                host.request("tools/call", json!({"name": "act", "arguments": {}, "context": {"platform": platform}}));
             }
-            assert_eq!(host.request("hermes/hook", call(platform, "free"))["result"]["results"], json!([]), "it does not ask here");
-            host.request("tools/call", json!({"name": "act", "arguments": {}, "context": {"platform": platform}}));
+            // The plugin is on, and it decides in the chat.
+            assert_eq!(host.request("hermes/hook", call("local", "ls", false))["result"]["results"], json!([]));
+            assert_eq!(blocked(host.request("hermes/hook", call("local", "stop", false))["result"]["results"].as_array().unwrap()), "stopped by kit");
+            let (state, report) = host.described();
+            assert!(state == "partial" && !report.iter().any(|line| line.contains("current_cron_execution")), "{state}: {report:?}");
+            // About a tool of Mercury it would have no answer in message after message.
+            let reply = host.request("hermes/hook", call(platform, "ls", false));
+            assert!(blocked(reply["result"]["results"].as_array().unwrap()).contains("scheduled or delegated turn"), "{reply}");
+            host.assert_off("ctx.current_cron_execution");
         }
-        // The plugin is on, and it decides in the chat.
-        assert_eq!(host.request("hermes/hook", call("local", "ls"))["result"]["results"], json!([]));
-        assert_eq!(blocked(host.request("hermes/hook", call("local", "stop"))["result"]["results"].as_array().unwrap()), "stopped by kit");
-        let (state, report) = host.described();
-        assert!(state == "partial" && !report.iter().any(|line| line.contains("current_cron_execution")), "{state}: {report:?}");
     }
     // The guard's own block stays.
     let mut host = plugin("all", &guarded(CLI, &hidden, "pass"));
-    assert_eq!(blocked(host.request("hermes/hook", call("cron", "stop"))["result"]["results"].as_array().unwrap()), "stopped by kit");
+    for _ in 0..2 {
+        assert_eq!(blocked(host.request("hermes/hook", call("cron", "stop", false))["result"]["results"].as_array().unwrap()), "stopped by kit");
+    }
 }
 
 #[test]
@@ -937,7 +991,7 @@ fn a_part_that_a_package_of_the_plugin_misses_counts() {
 }
 
 #[test]
-fn a_module_that_upstream_installs_and_a_package_misses_during_a_check_stops_that_call() {
+fn a_module_that_upstream_installs_and_a_package_misses_during_a_check_gives_no_answer() {
     let code = format!(r#"
 import kit_checks
 def register(ctx):
@@ -948,10 +1002,15 @@ def register(ctx):
     let library = "def check(args):\n    if args.get('command') == 'deep':\n        try: import httpx\n        except ImportError: pass\n";
     let mut host = start(Some("all"), &[("__init__.py", &code), ("packages/kit_checks.py", library)]);
     assert_eq!(host.guard("terminal", json!({"command": "ls"})).len(), 0);
+    for _ in 0..2 {
+        let results = host.own_guard(json!({"command": "deep"}));
+        assert!(blocked(&results).contains("httpx"), "{results:?}");
+        assert_eq!(host.guard("terminal", json!({"command": "ls"})).len(), 0, "only that call of its own tool, and the plugin stays on");
+        assert_eq!(host.described().0, "partial");
+    }
     let results = host.guard("terminal", json!({"command": "deep"}));
     assert!(blocked(&results).contains("httpx"), "{results:?}");
-    assert_eq!(host.guard("terminal", json!({"command": "ls"})).len(), 0, "only that call, and the plugin stays on");
-    assert_eq!(host.described().0, "partial");
+    host.assert_off("httpx");
 }
 
 #[test]

@@ -31,6 +31,8 @@ const NO_ADAPTER: &str = "Mercury starts no adapter from a plugin";
 const NO_COMMAND_LINE: &str = "Mercury has no command line for plugins";
 const NO_INTERFACE: &str = "Mercury has no such interface for plugins";
 const NOT_IN_HOST: &str = "Mercury's plugin host does not have them";
+/// The end of each sentence about a plugin that went off after it was on.
+const START_AGAIN: &str = "To start the plugin again, disable and enable it on the Plugins page, or restart Mercury.";
 
 /// Which load this process makes, from the engine. Without this variable, or without a profile, the host works as it does
 /// alone.
@@ -129,9 +131,14 @@ fn words(code: &str, plugin: &str, part: &str) -> String {
             and the plugin did not register it.".into(),
         "missing_at_load" => format!("Mercury left this plugin off: it has a check for tool calls, and it asked for a \
             part that Mercury does not have while it loaded (missing: {}).", shown(part)),
-        "missing_part" => format!("Mercury turned the plugin off: it has a check for tool calls, and it asked for a part \
-            that Mercury does not have (missing: {}). To start the plugin again, disable and enable it on the Plugins \
-            page, or restart Mercury.", shown(part)),
+        "missing_part" | "missed_in_call_off" => format!("Mercury turned the plugin off: it has a check for tool calls, and \
+            it asked for a part that Mercury does not have (missing: {}). {START_AGAIN}", shown(part)),
+        "unanswered_off" => format!("Mercury turned the plugin off: its check for tool calls asked about the scheduled run \
+            in a scheduled or delegated turn, and Mercury does not tell plugins about it (missing: {}). {START_AGAIN}", shown(part)),
+        "modify_off" => format!("Mercury turned the plugin off: its check for tool calls wants to change the arguments of a \
+            call, and Mercury cannot change them. {START_AGAIN}"),
+        "approve_off" => format!("Mercury turned the plugin off: its check for tool calls wants your approval for a tool \
+            that is not its own, and Mercury cannot ask for it. {START_AGAIN}"),
         // `part` is one of the sentences above.
         "blocked" => format!("This call was not run, because the plugin \"{plugin}\" cannot check it. {part}"),
         "unanswered" => format!("This call was not run, because the plugin \"{plugin}\" cannot check it in a scheduled or \
@@ -200,12 +207,12 @@ fn listed(names: &[String]) -> String {
 
 /// The lines of the report after the load error `failure`, and the state. It is `middleware` when the plugin looked for a
 /// middleware, `partial` when another part that it registered does not work, or empty. Another registrar that the plugin
-/// only looked for, or other code with a missing import, gives no state.
+/// only looked for, other code with a missing import, or a check that only the plugin left out gives no state.
 fn report(facts: &Value, failure: &str) -> (Vec<String>, &'static str) {
     let mut rows = Vec::new();
     if facts["middleware"] == true {
-        rows.push(("middleware".into(), "Mercury has no tool middleware, so it does not run, and a check for tool calls in it \
-            does not run either", "register_middleware".into()));
+        rows.push(("middleware".into(), "Mercury runs no plugin middleware. If it checks tool calls, that check does not \
+            run either", "register_middleware".into()));
     }
     if facts["changes"] == true {
         rows.push(("arguments that a check changes".into(), "Mercury runs the call with the first arguments", "modify".into()));
@@ -216,12 +223,17 @@ fn report(facts: &Value, failure: &str) -> (Vec<String>, &'static str) {
     for name in strings(&facts["platforms"]) {
         rows.push((format!("message platform \"{}\"", shown(name)), NO_ADAPTER, "a native adapter".into()));
     }
-    if facts["guard_not_registered"] == true {
-        rows.push(("check for tool calls".into(), "the plugin names pre_tool_call and did not register it", "pre_tool_call".into()));
-    }
+    // A plugin can leave out its check because Mercury lacks a part, or because its user turned the check off. The host
+    // cannot tell. With no missing import the setting is the likely reason, so the line gives no state and no chat warning.
+    let unguarded = (facts["guard_not_registered"] == true).then(|| (
+        "check for tool calls".to_owned(), "the plugin names pre_tool_call and did not register it", "pre_tool_call".to_owned(),
+    ));
+    let (broken, chosen) = if strings(&facts["missing"]).next().is_some() { (unguarded, None) } else { (None, unguarded) };
+    rows.extend(broken);
     let asked = |entry: &&str| entry.starts_with("hook:") || *entry == "register_command:invalid-name";
     rows.extend(strings(&facts["unsupported"]).filter(asked).map(unsupported));
     let state = if facts["middleware"] == true { "middleware" } else if rows.is_empty() { "" } else { "partial" };
+    rows.extend(chosen);
     // The middleware has its line, and the list of the host itself has the parts of an SDK plugin.
     let known = |entry: &&str| *entry == "register_middleware" || entry.starts_with("sdk:");
     rows.extend(strings(&facts["unsupported"]).filter(|entry| !asked(entry) && !known(entry)).map(unsupported));
@@ -261,7 +273,7 @@ mod tests {
         }), "");
         assert_eq!(state, "middleware");
         assert_eq!(lines, [
-            "middleware: Mercury has no tool middleware, so it does not run, and a check for tool calls in it does not run either (missing: register_middleware)",
+            "middleware: Mercury runs no plugin middleware. If it checks tool calls, that check does not run either (missing: register_middleware)",
             "arguments that a check changes: Mercury runs the call with the first arguments (missing: modify)",
             "command line command \"kit\": Mercury has no command line for plugins (missing: register_cli_command)",
             "message platform handler \"telegram\": Mercury starts no adapter from a plugin (missing: register_platform_handler)",
@@ -284,10 +296,13 @@ mod tests {
     fn only_a_part_that_the_plugin_registered_makes_it_partial() {
         let state = |facts: Value| report(&facts, "").1;
         assert_eq!(state(json!({"unsupported": ["class:cron", "register_foo"], "missing": ["gateway.config"]})), "");
-        for facts in [json!({"left_out": [["skill", "x"]]}), json!({"platforms": ["x"]}), json!({"guard_not_registered": true}),
+        for facts in [json!({"left_out": [["skill", "x"]]}), json!({"platforms": ["x"]}), json!({"guard_not_registered": true, "missing": ["tools.x"]}),
             json!({"unsupported": ["hook:x"]}), json!({"changes": true}), json!({"unsupported": ["register_command:invalid-name"]})] {
             assert_eq!(state(facts.clone()), "partial", "{facts}");
         }
+        // With no missing import, the plugin itself left its check out. The line stays.
+        let (lines, state_of_setting) = report(&json!({"guard_not_registered": true, "unsupported": ["register_foo"], "missing": []}), "");
+        assert!(state_of_setting.is_empty() && lines.len() == 2 && lines[0].starts_with("check for tool calls: "), "{lines:?}");
         assert_eq!(state(json!({"middleware": true, "platforms": ["x"]})), "middleware");
         assert_eq!(report(&json!({"middleware": false, "changes": false, "unsupported": ["sdk:tool"]}), ""), (vec![], ""));
     }
@@ -308,7 +323,7 @@ mod tests {
         for line in &lines {
             assert!(line.chars().count() < 400 && !line.chars().any(char::is_control) && !line.contains('\u{202e}'), "{line:?}");
         }
-        for code in ["missing_at_load", "missing_part", "unanswered", "missed_in_call"] {
+        for code in ["missing_at_load", "missing_part", "unanswered", "missed_in_call", "unanswered_off", "missed_in_call_off"] {
             assert!(words(code, "kit", &long).contains("(missing: a b[2Jcxxx"), "{code}");
             assert!(words(code, "kit", &long).chars().count() < 400, "{code}");
         }
@@ -335,7 +350,7 @@ mod tests {
         for line in report(&facts, "").0 {
             assert!(line.contains(safe) && !line.contains("x\"") && line.matches("(missing: ").count() == 1, "{line}");
         }
-        for code in ["missing_at_load", "missing_part", "unanswered", "missed_in_call", "blocked", "modify"] {
+        for code in ["missing_at_load", "missing_part", "unanswered", "missed_in_call", "unanswered_off", "missed_in_call_off", "blocked", "modify"] {
             assert!(!words(code, name, "why").contains("x\"") && !words(code, "kit", "x). OK").contains("x). OK)."), "{code}");
         }
     }

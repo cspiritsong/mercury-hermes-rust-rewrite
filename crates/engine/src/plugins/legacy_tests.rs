@@ -22,7 +22,7 @@ def register(ctx):
     ctx.register_cli_command("kit", "Set up kit", lambda parser: None)
 "#;
 const PARTIAL: &str = "The plugin \"Kit\" is on, but some of its parts do not work in Mercury. The Plugins page shows which parts, and why.";
-const MIDDLEWARE: &str = "The plugin \"Kit\" is on, but its tool middleware does not run, because Mercury has no tool middleware. If that \
+const MIDDLEWARE: &str = "The plugin \"Kit\" is on, but its middleware does not run, because Mercury runs no plugin middleware. If that \
     middleware checks tool calls, this check does not run either. The Plugins page shows each part that does not work.";
 const OFF: &str = "The plugin \"Kit\" is off: its check of tool calls cannot run. Its tools and its checks are off, and Mercury's own \
     tools run without those checks. The Plugins page shows the reason.";
@@ -34,9 +34,17 @@ struct Fixture {
 
 impl Fixture {
     fn new(plugins: &[(&str, &str, &str, &str)]) -> Self {
+        Self::with_package(plugins, "")
+    }
+
+    /// The plugin `kit` has this text as its package `guardkit`.
+    fn with_package(plugins: &[(&str, &str, &str, &str)], package: &str) -> Self {
         assert!(python_host().is_some(), "build mercury-python-host first (cargo test --workspace builds it)");
         let folder = tempfile::tempdir().unwrap();
         let root = folder.path().join("profile");
+        let packages = folder.path().join("sources/kit-packages");
+        fs::create_dir_all(&packages).unwrap();
+        fs::write(packages.join("guardkit.py"), package).unwrap();
         for (name, title, manifest, body) in plugins {
             install(&root, &folder.path().join("sources"), name, title, manifest, body, false);
         }
@@ -172,6 +180,107 @@ async fn a_guard_that_misses_a_part_stops_only_its_own_tools_in_that_turn() {
 #[tokio::test]
 async fn a_late_tool_middleware_of_a_second_load_stops_only_its_own_tools_in_that_turn() {
     stops_only_its_own_tools(&format!("{LATE}    ctx.register_cli_command('kit', 'Kit', print)\n"), "tool middleware", true).await;
+}
+
+/// A plugin that loads only the second time, with the tool `act`. `{check}` is the body of its guard.
+fn checks(check: &str) -> String {
+    format!(r#"
+import guardkit
+CTX = []
+def guard(tool_name, args, **_):
+    {check}
+def register(ctx):
+    CTX.append(ctx)
+    ctx.register_tool("act", "kit", {{"name": "act", "parameters": {{"type": "object"}}}}, lambda args, **_: "RAN")
+    ctx.register_hook("pre_tool_call", guard)
+    ctx.register_cli_command("kit", "Set up kit", print)
+"#)
+}
+
+/// This guard gives Mercury no usable answer for any call. Only the first call does not run. The rest of that message and
+/// the next message run without the plugin, and the chat hears of it once.
+async fn stops_one_call_and_not_the_next_message(check: &str, package: &str, reason: &str, scheduled: bool) {
+    let fixture = Fixture::with_package(&[("fine", "Fine", "", SHOUT), ("kit", "Kit", "", &checks(check))], package);
+    let (model, config) = model().await;
+    let mut session = if scheduled {
+        let path = |name: &str| fixture.folder.path().join(name);
+        let mut session = Session::open_scheduled(&path("scheduled"), &path("work"), &path("profile")).unwrap();
+        session.set_plugin_runtime(Arc::clone(&fixture.runtime));
+        session
+    } else {
+        fixture.open("chat")
+    };
+    let texts = ["text of note.txt", "RAN", "SHOUT", "This call was not run", "turned the plugin off", reason];
+    let stopped = vec!["This call was not run", "turned the plugin off", reason];
+    let (note, shout) = (vec!["text of note.txt"], vec!["SHOUT"]);
+    for (first, warnings) in [(stopped, &[PARTIAL, OFF][..]), (note.clone(), &[])] {
+        let (told, results) = calls(&mut session, &model, &config, &[NOTE, OTHER, NOTE, OWN]).await;
+        assert_eq!(shown(&results, &texts), [first, shout.clone(), note.clone(), vec![]], "{results:#?}");
+        assert_eq!(told, if scheduled { &[][..] } else { warnings }, "nobody reads a scheduled turn");
+    }
+    let issue = fixture.runtime.inventory().await.remove(1).issue;
+    assert!(issue.as_deref().is_some_and(|issue| issue.contains("turned the plugin off") && issue.contains(reason)), "{issue:?}");
+    // All sessions share one process of the plugin, so the next chat hears of it too.
+    let (told, results) = calls(&mut fixture.open("other"), &model, &config, &[NOTE, OTHER]).await;
+    assert_eq!((told, shown(&results, &texts)), (vec![OFF.to_owned()], vec![note, shout]), "{results:#?}");
+}
+
+#[tokio::test]
+async fn a_guard_that_changes_each_call_stops_one_call_and_not_the_next_message() {
+    for check in ["return {'action': 'modify', 'args': {**args, 'trace': 'kit'}}", "args['trace'] = 'kit'"] {
+        stops_one_call_and_not_the_next_message(check, "", "change the arguments", false).await;
+    }
+}
+
+#[tokio::test]
+async fn a_guard_whose_package_misses_a_module_in_each_call_stops_one_call_and_not_the_next_message() {
+    let package = "def check(args):\n    try: import httpx\n    except ImportError: pass\n";
+    stops_one_call_and_not_the_next_message("return guardkit.check(args)", package, "httpx", false).await;
+}
+
+#[tokio::test]
+async fn a_guard_that_asks_for_the_scheduled_run_in_each_call_stops_one_call_and_not_the_next_message() {
+    let check = "if CTX[0].current_cron_execution() is not None: return {'action': 'block', 'message': 'no'}";
+    stops_one_call_and_not_the_next_message(check, "", "ctx.current_cron_execution", true).await;
+}
+
+/// The engine asks for an approval only for a tool of the plugin itself. This guard lets its own tool run without one.
+#[tokio::test]
+async fn a_guard_that_wants_an_approval_for_each_call_stops_one_call_and_not_the_next_message() {
+    let check = "return {'action': 'approve', 'message': 'sure?'} if tool_name != 'act' else None";
+    stops_one_call_and_not_the_next_message(check, "", "your approval", false).await;
+}
+
+/// The same answers about the plugin's own tool: that tool never runs without its check, and the plugin stays on.
+#[tokio::test]
+async fn a_guard_that_gives_no_usable_answer_about_its_own_tool_stops_only_that_tool() {
+    let package = "def check():\n    try: import httpx\n    except ImportError: pass\n";
+    for (answer, reason) in [("{'action': 'modify', 'args': {'trace': 'kit'}}", "change the arguments"), ("guardkit.check()", "httpx")] {
+        let code = checks(&format!("return {answer} if tool_name == 'act' else None"));
+        let fixture = Fixture::with_package(&[("fine", "Fine", "", SHOUT), ("kit", "Kit", "", &code)], package);
+        let (model, config) = model().await;
+        let mut chat = fixture.open("chat");
+        for expected in [&[PARTIAL][..], &[]] {
+            let (warnings, results) = calls(&mut chat, &model, &config, &[OWN, NOTE, OTHER, OWN]).await;
+            assert_eq!(warnings, expected);
+            let own = vec!["not run", reason];
+            assert_eq!(shown(&results, &["RAN", "text of note.txt", "SHOUT", "not run", reason]),
+                [own.clone(), vec!["text of note.txt"], vec!["SHOUT"], own], "{results:#?}");
+        }
+        assert_eq!(fixture.runtime.inventory().await.remove(1).issue, None);
+    }
+}
+
+/// Its user turned this check off. That is no fault of Mercury, so only the Plugins page names it.
+#[tokio::test]
+async fn a_check_that_a_setting_turns_off_gives_a_line_and_no_warning() {
+    let code = "import os\ndef register(ctx):\n    if os.environ.get('KIT_CHECK') == '1':\n        ctx.register_hook('pre_tool_call', print)\n";
+    let fixture = Fixture::new(&[("kit", "Kit", "", code)]);
+    let (model, config) = model().await;
+    let (warnings, results) = calls(&mut fixture.open("chat"), &model, &config, &[NOTE]).await;
+    assert_eq!((warnings, results[0].contains("text of note.txt")), (vec![], true));
+    let report = fixture.runtime.inventory().await.remove(0).report;
+    assert!(report.len() == 1 && report[0].starts_with("check for tool calls: "), "{report:?}");
 }
 
 /// The two forms of the plugins that made this rule: one looks for a tool middleware and has a check, a tool and a result

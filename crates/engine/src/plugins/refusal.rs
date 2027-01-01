@@ -18,7 +18,7 @@ pub(crate) enum Fault {
     GuardOff,
     /// legacy: the plugin is on, and a part of it does not run.
     Partial,
-    /// legacy: the same, and it looked for a tool middleware. A check can be in there.
+    /// legacy: the same, and it looked for a middleware. A check can be in there.
     Middleware,
 }
 
@@ -204,12 +204,12 @@ fn fault_warning(fault: Fault, plugins: &[&RefusedPlugin]) -> Option<String> {
         )),
         // legacy: from here to the end of the match
         (1, Fault::Middleware) => Some(format!(
-            "The plugin {names} is on, but its tool middleware does not run, because Mercury has no tool middleware. If \
+            "The plugin {names} is on, but its middleware does not run, because Mercury runs no plugin middleware. If \
              that middleware checks tool calls, this check does not run either. The Plugins page shows each part that \
              does not work."
         )),
         (_, Fault::Middleware) => Some(format!(
-            "These plugins are on, but their tool middleware does not run, because Mercury has no tool middleware: \
+            "These plugins are on, but their middleware does not run, because Mercury runs no plugin middleware: \
              {names}. If that middleware checks tool calls, this check does not run either. The Plugins page shows each \
              part that does not work."
         )),
@@ -373,7 +373,7 @@ mod tests {
         for (fault, expected) in [
             (Fault::Partial, "The plugin \"kit\" is on, but some of its parts do not work in Mercury. The Plugins page shows \
                 which parts, and why."),
-            (Fault::Middleware, "The plugin \"kit\" is on, but its tool middleware does not run, because Mercury has no tool \
+            (Fault::Middleware, "The plugin \"kit\" is on, but its middleware does not run, because Mercury runs no plugin \
                 middleware. If that middleware checks tool calls, this check does not run either. The Plugins page shows \
                 each part that does not work."),
             (Fault::GuardOff, "The plugin \"kit\" is off: its check of tool calls cannot run. Its tools and its checks are off, \
@@ -386,8 +386,8 @@ mod tests {
             assert_eq!((told(&mut notices, &plugins, CHAT), notices.take(true)), (None, None), "{expected}");
         }
         let many = [with("a", Fault::Partial), with("b", Fault::Middleware), with("c", Fault::Partial), with("d", Fault::Middleware)];
-        assert_eq!(told(&mut notices, &many, CHAT).unwrap(), "These plugins are on, but their tool middleware does not run, \
-            because Mercury has no tool middleware: \"b\", \"d\". If that middleware checks tool calls, this check does not run \
+        assert_eq!(told(&mut notices, &many, CHAT).unwrap(), "These plugins are on, but their middleware does not run, \
+            because Mercury runs no plugin middleware: \"b\", \"d\". If that middleware checks tool calls, this check does not run \
             either. The Plugins page shows each part that does not work. These plugins are on, but some of their parts do \
             not work in Mercury: \"a\", \"c\". The Plugins page shows which parts, and why.");
     }

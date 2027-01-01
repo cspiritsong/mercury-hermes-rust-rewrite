@@ -75,7 +75,7 @@ _MOST_MISSING = 200
 # without the adapter, so it must not wait. The second load reads all.
 _FIRST_READ = 2, 1_000_000
 _FULL_READ = float("inf"), float("inf")
-# In a guarded call: the questions of the guard that this turn has no answer to. They stop that call only.
+# In a guarded call: the questions of the guard that this turn has no answer to. That call does not run.
 _unanswered = ContextVar("unanswered", default=None)
 
 
@@ -264,8 +264,7 @@ class LegacyHost(base.PluginHost):
         args = params.get("kwargs", {}).get("args")
         given = copy.deepcopy(args)  # A guard can change the arguments in place.
         answer = super()._run_hook(params)
-        with suppress(Exception):
-            self._wants_changes = not _blocks(answer["results"]) and _changes(given, answer["results"], args)
+        self._wants_changes = not _blocks(answer["results"]) and _changes(given, answer["results"], args)
         return answer
 
     def legacy_facts(self):
@@ -298,11 +297,26 @@ def _changes(given, results, edited):
     """Whether the guard wants other arguments. `edited` is `given` after the guard ran."""
     given = given if isinstance(given, dict) else {}
     wanted = dict(edited) if isinstance(edited, dict) else {}
-    for result in results:
-        if isinstance(result, dict) and result.get("action") == "modify" and isinstance(result.get("args"), dict):
-            wanted.update(result["args"])
-    # As text, because True == 1 in Python.
-    return json.dumps(wanted, sort_keys=True, default=str) != json.dumps(given, sort_keys=True, default=str)
+    try:
+        for result in results:
+            if isinstance(result, dict) and result.get("action") == "modify" and isinstance(result.get("args"), dict):
+                wanted.update(result["args"])
+        # As text, because True == 1 in Python.
+        return json.dumps(wanted, sort_keys=True, default=str) != json.dumps(given, sort_keys=True, default=str)
+    except Exception:
+        return True  # `given` came as JSON, so the guard put something else in.
+
+
+def _not_usable(results, unanswered, given, edited, own_tool):
+    """Why Mercury cannot use what the guard said about this call: the code of a sentence in mod.rs and the missing part.
+    The code is None for an answer that Mercury can use."""
+    if unanswered:
+        return "unanswered" if unanswered[0] == "ctx.current_cron_execution" else "missed_in_call", unanswered[0]
+    if _changes(given, results, edited):
+        return "modify", ""
+    # The engine asks for an approval only for a tool of the plugin itself, and it blocks each other call.
+    asks = any(isinstance(result, dict) and result.get("action") == "approve" for result in results)
+    return ("approve" if asks and not own_tool else None), ""
 
 
 class _LeftOut(str, Enum):
@@ -364,7 +378,8 @@ class RetryHost(LegacyHost):
     def _run_hook(self, params):
         if params["name"] != "pre_tool_call" or not self._has_guard():
             return base.PluginHost._run_hook(self, params)
-        args = params.get("kwargs", {}).get("args")
+        kwargs = params.get("kwargs", {})
+        args = kwargs.get("args")
         given = copy.deepcopy(args)
         unanswered = []
         token = _unanswered.set(unanswered)
@@ -377,18 +392,18 @@ class RetryHost(LegacyHost):
         finally:
             _unanswered.reset(token)
         doubt = self._doubt()
+        if doubt is None and not _blocks(answer["results"]):
+            own_tool = "task_id" in kwargs  # The engine sends it only for a tool of this plugin.
+            code, part = _not_usable(answer["results"], unanswered, given, args, own_tool)
+            if code is not None and own_tool:
+                return _block(_words(code, self.plugin_id, part))
+            # A tool of Mercury or of another plugin: this guard would stop such calls in message after message.
+            doubt = None if code is None else _words(f"{code}_off", self.plugin_id, part)
         if doubt is not None:
             self._turn_off(doubt)
             if not _blocks(answer["results"]):
                 answer = _block(_words("blocked", self.plugin_id, doubt))
             answer["guard_off"] = doubt
-        elif _blocks(answer["results"]):
-            pass
-        elif unanswered:
-            code = "unanswered" if unanswered[0] == "ctx.current_cron_execution" else "missed_in_call"
-            answer = _block(_words(code, self.plugin_id, unanswered[0]))
-        elif _changes(given, answer["results"], args):
-            answer["results"].append({"action": "block", "message": _words("modify", self.plugin_id, "")})
         return answer
 
     def _describe(self):
@@ -399,8 +414,8 @@ class RetryHost(LegacyHost):
 
     def current_cron_execution(self):
         """In a chat turn no scheduled run is executing. In any other turn this host cannot tell, and a made-up `None`
-        would tell a guard that a person can approve. A scheduled or delegated turn is normal, so there only the guarded
-        call that asks is stopped. With no turn, the part is missing."""
+        would tell a guard that a person can approve. A scheduled or delegated turn is normal, so the part is not missing
+        there, and only a guarded call that asks has no answer. With no turn, the part is missing."""
         platform = _compat.get_session_env("HERMES_SESSION_PLATFORM")
         if platform in ("local", "channel"):
             return None
