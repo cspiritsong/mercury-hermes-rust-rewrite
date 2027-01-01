@@ -87,7 +87,7 @@ The [adapter](src/legacy/mod.rs) helps plugins that were written before the plug
 
 **A plugin that loads without the adapter works the same with it.** Its first load only watches. The plugin keeps each tool, hook and check, and every answer to the client is the same. `hermes/describe` gets two more fields.
 
-**Mercury has no tool middleware, with or without the adapter.** A plugin that loads and looks for `register_middleware` stays on, and its tools run without that middleware. A check for tool calls inside the middleware does not run either. The report and one chat warning say so.
+**Mercury runs no plugin middleware, with or without the adapter.** A plugin that loads and looks for `register_middleware` stays on, and its tools run without that middleware. If the middleware checks tool calls, that check does not run either. The report and one chat warning say so. The host does not tell the chat which kind of middleware it is.
 
 The variable `MERCURY_LEGACY_PLUGINS` turns the adapter on, for a host with a profile. The engine sets it. Without the variable the host works as the rest of this page says.
 
@@ -104,31 +104,37 @@ These parts exist in the second load:
 
 - `ctx.register_cli_command` and `ctx.register_platform_handler` do nothing, and the report names them. `ctx.register_skill` accepts the skill at `skills/<name>/SKILL.md`, which Mercury already took from the package. The report names any other skill.
 - `hermes_cli.plugins.VALID_HOOKS` has the hooks that this host runs. `hermes_cli.config.get_env_value` and `gateway.platforms._shared.get_scoped_secret` read the process environment, then the plugin's setting of that name, then the profile's `.env`. `agent.secret_scope.current_secret_scope` returns `None`, and `UnscopedSecretError` exists.
-- `ctx.current_cron_execution()` returns `None` in a chat turn. In a scheduled or delegated turn the host cannot tell. It raises an error, and a guarded call that asks does not run, also when the guard hides the error. The plugin stays on.
+- `ctx.current_cron_execution()` returns `None` in a chat turn. In a scheduled or delegated turn the host cannot tell. It raises an error, and a guarded call that asks does not run, also when the guard hides the error. What happens to the plugin is below, under "When a guard cannot be trusted".
 
-No other part is added, and nothing pretends to work.
+No other part is added. A part that does nothing is named in the report.
 
-**The report.** `hermes/describe` also returns `report`, a list of lines, and `state`. A load error has the same lines after its first line. The host reads the plugin's code for imports of the upstream agent that it does not have, and it runs nothing for that. Tests, samples and imports for type checks do not count. In the first load this read stops after two seconds and leaves out files above 1 MB, so the report can have fewer lines.
+**The report.** `hermes/describe` also returns `report`, a list of lines, and `state`. A load error has the same lines after its first line. The host reads the plugin's code for imports of the upstream agent that it does not have, and it runs nothing for that. Tests, samples and imports for type checks do not count. In the first load this read stops after about two seconds and leaves out files above 1 MB, so the report can have fewer lines. The host looks at the time only between files, so one large file can take longer: a generated file of 980 KB added 3 seconds on a busy laptop.
 
 | `state` | Meaning |
 | --- | --- |
-| empty | Nothing that the plugin registered was left out. |
-| `partial` | The plugin is on. A hook, a command name, a platform or another part that it registered does not work, it did not register a `pre_tool_call` check that it names, or its check wants to change the arguments of a call. |
+| empty | Nothing that the plugin registered was left out. The report can have lines, for example about a `pre_tool_call` check that the plugin names and did not register. Its user can have turned that check off. |
+| `partial` | The plugin is on. A hook, a command name, a platform or another part that it registered does not work, or its check wants to change the arguments of a call. Or it did not register a `pre_tool_call` check that it names, and it imports an upstream part that Mercury does not have. |
 | `middleware` | The plugin is on, and it looked for a middleware or its manifest declares a tool middleware. Other parts can be missing too. |
 
 **When a guard cannot be trusted.** These rules apply only to the second load, so only to a plugin that is off without the adapter:
 
 - A plugin that names a tool middleware and looks up `register_middleware` stays off. Mercury never gets the function, so it cannot tell whether that middleware is a check.
 - A plugin that names a `pre_tool_call` check, or had one in the first load, and does not register it stays off.
-- A `pre_tool_call` answer `{"action":"modify","args":{...}}`, or an edit of `args` in place, stops the call when it changes the arguments, because Mercury cannot change them. A check that blocks the call itself keeps its answer.
 - The host records each upstream part, and each attribute of `ctx`, that the plugin or one of its packages asks for and does not get, also when the code hides the error. It records any other missing module only when the plugin's own code asks for it. A plugin with a guard stays off when this happens while it loads. Later, the current or the next guarded call does not run, and the plugin is off.
-- When a package of the plugin asks, during a guarded call, for a missing module from a short list of packages that the upstream agent installs (for example `httpx` or `requests`), that call does not run. The plugin stays on.
+- Mercury cannot use some answers of a guard, and then the guarded call does not run. **If it is a call of the plugin's own tool, the plugin stays on. If it is a call of any other tool, the plugin is off after that one call**, so that it cannot stop the tools of Mercury and of other plugins in message after message. A guard that blocks the call itself keeps its answer, and the plugin stays on. These are the answers:
+  - `{"action":"modify","args":{...}}`, or an edit of `args` in place, that changes the arguments. Mercury cannot change them.
+  - Any answer after a package of the plugin asked, in that call, for a missing module from a short list of packages that the upstream agent installs (for example `httpx` or `requests`).
+  - Any answer after the guard asked for `ctx.current_cron_execution()` in a scheduled or delegated turn.
+  - `{"action":"approve"}` for a tool that is not the plugin's own. The engine asks for an approval only for the plugin's own tool.
 
 A plugin that goes off after its second load takes the path of a check that missed a part of the SDK: code `-32011`, and `guard_off` beside the block of that one call. The engine takes the plugin out of the turn and warns an attended chat. Mercury's own tools and other plugins go on without its checks and its result filter.
 
 **Limits.**
 
 - In a first load, a check that wants other arguments has no effect on them: the call runs with the first arguments, as without the adapter. The report says so after the first such call.
+- A guard that raises for its own reason blocks that call, and the plugin stays on, in each load. So a guard that raises for each call blocks each call. One example is a guard that needs data from `on_session_start`, a hook that Mercury does not run.
+- All chats, scheduled turns and delegated turns of a profile share one process of the plugin. A guard that gives no usable answer in a scheduled turn turns the plugin off for the chats too. It stays off until the user disables and enables it, or until the process starts again.
+- The host cannot tell why a plugin did not register a check that it names. The chat hears of it only when the plugin also imports an upstream part that Mercury does not have. Otherwise only the report says it.
 - The host sees the name of a guard only when it is written in one piece in the plugin's own code or manifest.
 - The host does not record what a session replay asks of `ctx`. An optional package that a package of the plugin tries while the plugin loads does not count.
 - The short list of packages is written by hand. A guard can still decide without a missing module that is not on the list, that a package tried while it loaded, or that a worker thread asks for.
